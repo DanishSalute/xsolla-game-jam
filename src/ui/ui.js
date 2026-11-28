@@ -29,9 +29,12 @@ export class Ui {
     // After CHAMPION: let the victory screen sit for a moment, then play the "home sweet home" epilogue over it.
     this.epilogueIn = 0;
     this.bus.on(EVENTS.RUN_END, (e) => { this.epilogueIn = e.won && this.story.enabled() ? UI_TUNING.story.epilogueDelay : 0; });
-    this.bus.on(EVENTS.RUN_START, () => { this.epilogueIn = 0; this.turningIn = 0; });
+    this.bus.on(EVENTS.RUN_START, () => { this.epilogueIn = 0; this.turningIn = 0; this.zombieIn = 0; });
     // Act 5: right after the Zombie falls, pause the game for the old woman's scene, then resume the between-rounds timer.
     this.turningIn = 0;
+    // The zombie encounter: when the Zombie enters, pause for a short scene played over the live arena.
+    this.zombieIn = 0;
+    this.bus.on(EVENTS.ROUND_INTRO, (e) => { this.zombieIn = e.mobId === 'zombie' && this.story.enabled() ? UI_TUNING.story.zombieDelay : 0; });
     this.bus.on(EVENTS.ROUND_CLEAR, (e) => { this.turningIn = e.index === 1 && this.story.enabled() ? UI_TUNING.story.turningDelay : 0; });
     this.bus.on(EVENTS.PLAYER_HURT, () => this.hud.hurt());
     this.screens.show(this.game.state);
@@ -49,6 +52,10 @@ export class Ui {
     this.fitToCanvas();
     if (this.game.state === 'title' && this.input.consume('confirm')) this.requestStart();
     if (this.epilogueIn > 0 && (this.epilogueIn -= realDt) <= 0 && this.game.state === 'victory') this.story.play('epilogue');
+    if (this.zombieIn > 0 && (this.zombieIn -= realDt) <= 0 && (this.game.state === 'intro' || this.game.state === 'fighting')) {
+      this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {});
+      this.story.play('zombie', () => { if (this.game.state === 'paused') this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); });
+    }
     if (this.turningIn > 0 && (this.turningIn -= realDt) <= 0 && this.game.state === 'between') {
       this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {});
       this.story.play('turning', () => { if (this.game.state === 'paused') this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); });
