@@ -98,6 +98,18 @@ export function makePlaceholderTextures(scene) {
     eye(g, 13, 23, 1.5); eye(g, 19, 23, 1.5);
   });
 
+  // Projectiles under their manifest keys, so ProjectileViews uses them until real sprites exist.
+  make('projectile.bubble', 12, 12, (g) => {
+    g.fillStyle(0x8fd3ff, 0.9); g.fillCircle(6, 6, 5.5);
+    g.lineStyle(1, 0xe8f7ff, 1); g.strokeCircle(6, 6, 5);
+    g.fillStyle(0xffffff, 1); g.fillCircle(4, 4, 1.5);
+  });
+  make('projectile.magicBall', 12, 12, (g) => {
+    g.fillStyle(0x5a2a7a, 1); g.fillCircle(6, 6, 6);
+    g.fillStyle(0xb36bff, 1); g.fillCircle(6, 6, 4.5);
+    g.fillStyle(0xf3e2ff, 1); g.fillCircle(5, 5, 2);
+  });
+
   // Any other mob id: a coloured round body with eyes.
   make('ph.mob.default', 32, 32, (g) => {
     g.fillStyle(INK, 1); g.fillCircle(16, 16, 15);

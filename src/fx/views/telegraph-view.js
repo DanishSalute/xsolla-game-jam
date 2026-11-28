@@ -1,61 +1,61 @@
-// Telegraph view (lane B): draws every world.telegraphs entry. The shape IS the hitbox the resolver
-// tests, so what the player sees is exactly what hits them. Fill grows with t / duration;
-// orange while the aim tracks, red and blinking once locked. One Graphics, redrawn each frame.
+// Telegraph view (lane B): one Graphics object redrawn each frame for every live telegraph.
+// Fill grows with t/duration; once locked the shape turns red and blinks slowly (<= 3 Hz).
+import Phaser from 'phaser';
 import { LAYERS } from '../../core/config.js';
 import { FX_TUNING } from '../tuning.js';
 
-const TRACK = 0xff8c5a;
-const LOCK = 0xff4646;
+const hex = (css) => Phaser.Display.Color.HexStringToColor(css).color;
 
 export class TelegraphView {
   /** @param {Phaser.Scene} scene */
   constructor(scene) {
     this.g = scene.add.graphics().setDepth(LAYERS.DECAL * FX_TUNING.depth.perLayer);
-    this.time = 0;
+    this.drawn = 0;
   }
 
-  /** @param {import('../../core/types.js').TelegraphView[]} telegraphs @param {number} dt */
-  sync(telegraphs, dt) {
-    this.time += dt;
+  /** @param {import('../../core/types.js').TelegraphView[]} list @param {number} time real seconds */
+  sync(list, time) {
+    const T = FX_TUNING.telegraph;
     const g = this.g;
     g.clear();
-    for (const t of telegraphs) {
-      const p = Math.min(1, t.t / t.duration);
-      const color = t.locked ? LOCK : TRACK;
-      const blink = t.locked && Math.floor(this.time * 20) % 2 === 0 ? 0.15 : 0;
-      const s = t.shape;
-      if (s.type === 'circle') {
-        g.fillStyle(color, 0.12 + blink).fillCircle(s.x, s.y, s.r);
-        g.fillStyle(color, 0.38).fillCircle(s.x, s.y, s.r * p);
-        g.lineStyle(1, color, 0.9).strokeCircle(s.x, s.y, s.r);
-      } else if (s.type === 'capsule') {
-        this.capsule(s, color, 0.12 + blink, 1);
-        this.capsule(s, color, 0.38, p);
-      } else if (s.type === 'rays') {
-        const n = s.ring ? s.count : s.count;
-        const len = 20 + s.length * p;
-        g.lineStyle(2, color, 0.35 + 0.5 * p);
-        for (let i = 0; i < n; i++) {
-          const a = s.ring ? s.angle + (i * Math.PI * 2) / n : s.angle + (i - (n - 1) / 2) * s.spread;
-          g.lineBetween(s.x, s.y, s.x + Math.cos(a) * len, s.y + Math.sin(a) * len);
-        }
-      }
+    this.drawn = list.length;
+    for (const tg of list) {
+      const k = Math.min(1, tg.t / tg.duration);
+      const blinkOff = tg.locked && Math.floor(time * T.lockBlinkHz * 2) % 2 === 1;
+      const color = hex(tg.locked ? T.lockColor : T.color);
+      const a = blinkOff ? T.lockLow : 1;
+      g.lineStyle(1, color, T.outlineAlpha * a);
+      g.fillStyle(color, T.fillAlpha * a);
+      this._shape(g, tg.shape, k);
     }
   }
 
-  /** Filled lane from (x1,y1) toward (x2,y2), `frac` of its length, width 2r with round ends. */
-  capsule(s, color, alpha, frac) {
-    const dx = s.x2 - s.x1, dy = s.y2 - s.y1;
-    const len = Math.hypot(dx, dy) || 1;
-    const ux = dx / len, uy = dy / len;
-    const ex = s.x1 + dx * frac, ey = s.y1 + dy * frac;
-    const nx = -uy * s.r, ny = ux * s.r;
-    this.g.fillStyle(color, alpha);
-    this.g.fillPoints([
-      { x: s.x1 + nx, y: s.y1 + ny }, { x: ex + nx, y: ey + ny },
-      { x: ex - nx, y: ey - ny }, { x: s.x1 - nx, y: s.y1 - ny },
-    ], true);
-    this.g.fillCircle(ex, ey, s.r);
+  /** @param {Phaser.GameObjects.Graphics} g @param {any} s @param {number} k fill 0..1 */
+  _shape(g, s, k) {
+    if (s.type === 'circle') {
+      g.strokeCircle(s.x, s.y, s.r);
+      g.fillCircle(s.x, s.y, s.r * k);
+    } else if (s.type === 'capsule') {
+      const dx = s.x2 - s.x1, dy = s.y2 - s.y1;
+      const len = Math.hypot(dx, dy) || 1;
+      const px = (-dy / len) * s.r, py = (dx / len) * s.r;
+      const ex = s.x1 + dx * k, ey = s.y1 + dy * k; // fill grows from the start toward the end
+      g.strokeCircle(s.x1, s.y1, s.r).strokeCircle(s.x2, s.y2, s.r);
+      g.lineBetween(s.x1 + px, s.y1 + py, s.x2 + px, s.y2 + py);
+      g.lineBetween(s.x1 - px, s.y1 - py, s.x2 - px, s.y2 - py);
+      g.fillCircle(s.x1, s.y1, s.r);
+      g.fillPoints([{ x: s.x1 + px, y: s.y1 + py }, { x: ex + px, y: ey + py },
+        { x: ex - px, y: ey - py }, { x: s.x1 - px, y: s.y1 - py }], true);
+      g.fillCircle(ex, ey, s.r);
+    } else if (s.type === 'rays') {
+      const n = s.count;
+      for (let i = 0; i < n; i++) {
+        const ang = s.ring ? s.angle + (i / n) * Math.PI * 2
+          : s.angle + (n > 1 ? (i / (n - 1) - 0.5) * 2 * s.spread : 0);
+        const len = s.length * (0.3 + 0.7 * k);
+        g.lineBetween(s.x, s.y, s.x + Math.cos(ang) * len, s.y + Math.sin(ang) * len);
+      }
+    }
   }
 
   destroy() { this.g.destroy(); }
