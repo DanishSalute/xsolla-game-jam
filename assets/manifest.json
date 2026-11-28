@@ -100,14 +100,66 @@
     },
     "mob.slime": {
       "src": "sprites/slime.png",
-      "frameW": 48,
-      "frameH": 40,
+      "frameW": 53,
+      "frameH": 42,
       "anims": {
         "idle": {
           "frames": [
+            0,
+            0,
+            1,
+            0,
+            3
+          ],
+          "fps": 5
+        },
+        "move": {
+          "frames": [
+            1,
+            2,
+            2,
+            3,
             0
           ],
-          "fps": 1
+          "fps": 10
+        },
+        "telegraph": {
+          "frames": [
+            0,
+            1
+          ],
+          "fps": 6,
+          "loop": false
+        },
+        "attack": {
+          "frames": [
+            2
+          ],
+          "fps": 1,
+          "loop": false
+        },
+        "recover": {
+          "frames": [
+            3,
+            1,
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        },
+        "stagger": {
+          "frames": [
+            3,
+            1
+          ],
+          "fps": 12
+        },
+        "dead": {
+          "frames": [
+            3
+          ],
+          "fps": 1,
+          "loop": false
         }
       }
     },
@@ -139,14 +191,66 @@
     },
     "mob.slime.p2": {
       "src": "sprites/slime-p2.png",
-      "frameW": 48,
-      "frameH": 40,
+      "frameW": 53,
+      "frameH": 42,
       "anims": {
         "idle": {
           "frames": [
+            0,
+            0,
+            1,
+            0,
+            3
+          ],
+          "fps": 6
+        },
+        "move": {
+          "frames": [
+            1,
+            2,
+            2,
+            3,
             0
           ],
-          "fps": 1
+          "fps": 12
+        },
+        "telegraph": {
+          "frames": [
+            0,
+            1
+          ],
+          "fps": 8,
+          "loop": false
+        },
+        "attack": {
+          "frames": [
+            2
+          ],
+          "fps": 1,
+          "loop": false
+        },
+        "recover": {
+          "frames": [
+            3,
+            1,
+            0
+          ],
+          "fps": 10,
+          "loop": false
+        },
+        "stagger": {
+          "frames": [
+            3,
+            1
+          ],
+          "fps": 15
+        },
+        "dead": {
+          "frames": [
+            3
+          ],
+          "fps": 1,
+          "loop": false
         }
       }
     },
