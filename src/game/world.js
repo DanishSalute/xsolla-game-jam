@@ -63,6 +63,14 @@ export class World {
     return this.mob;
   }
 
+  /** End of a round: drop mob projectiles, telegraphs, hazards and mob hitboxes. */
+  clearRound() {
+    this.projectilePool.clear('mob');
+    this.telegraphs.length = 0;
+    this.hazards.length = 0;
+    for (const a of this.attacks) if (a.team === 'mob') { a.activeTo = this.time; a.checked = true; }
+  }
+
   /** @param {number} step @param {import('../core/input.js').Input} input */
   update(step, input) {
     this.time += step;
