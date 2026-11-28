@@ -35,6 +35,12 @@ Lanes: **A** Gameplay · **B** Juice/VFX · **C** Art/Audio/UI/SDK/Ship (see CLA
 Phases, dependencies and done-when for each row: `docs/architecture/05-build-order.md`.
 
 ## Requests to other lanes
+- A → C (28 Nov 16:40): **arena background** in the STYLE line, from the team's reference (stone colosseum, 3/4 top-down, stepped stands, portcullis gate top-centre, red banners, torches/braziers, sand floor with pebbles and grass tufts). Key `arena.floor`, one image **480×270**, no magenta (it's the full background). It must line up with gameplay:
+  - walkable sand = `WORLD.ARENA` in `src/core/config.js`: **x 24–456, y 56–250**, corners rounded with radius ~32 px (stadium shape, not a full oval);
+  - top 56 px: wall + stands (Fanturu's crowd sprites sit there, keep a calm area for them) with the gate centred at x 240;
+  - sides 24 px and bottom 20 px: thin walls only, so the floor stays big;
+  - no characters, no text, no dark shadows on the sand (telegraphs are drawn on it and must stay readable).
+  Generate at a larger size if needed, then downscale with nearest-neighbour to 480×270. Lane A will make movement respect the rounded corners.
 - A → C (28 Nov 16:30): **sprites in the new STYLE (JAM.md)**, task 19. Generate with `node scripts/gen-image.mjs` (STYLE line first in every prompt; no game/boss names), key out the magenta, save to `assets/sprites/`, list each in `assets/manifest.json` (`03-types-and-data.md` format). **One static image per key is enough to start**: views swap the code-drawn placeholder for any key that exists, animations can come later.
   | Key | Size | Subject (original, one story detail) |
   |---|---|---|
