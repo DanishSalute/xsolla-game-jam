@@ -17,3 +17,6 @@ Thumbs.db
 setup-claude.*
 reset-claude.*
 *.pdf
+
+# agent worktrees (Claude Code subagents)
+.claude/worktrees/

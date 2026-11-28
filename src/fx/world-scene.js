@@ -1,6 +1,6 @@
 // The one Phaser scene (lane B). Phaser drives the frame: update() forwards to the frame function.
 import Phaser from 'phaser';
-import { queueManifest, createAnims } from './assets.js';
+import { queueManifest, createAnims, makePlaceholderTextures } from './assets.js';
 
 export class WorldScene extends Phaser.Scene {
   /** @param {import('./fx.js').Fx} fx */
@@ -15,6 +15,7 @@ export class WorldScene extends Phaser.Scene {
 
   create() {
     createAnims(this, this.fx.manifest);
+    makePlaceholderTextures(this);
     this.fx.onSceneCreate(this);
   }
 

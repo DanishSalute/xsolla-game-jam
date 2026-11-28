@@ -1,5 +1,6 @@
-// Shared base of PlayerView and MobView (lane B). Draws a sprite if its texture exists, otherwise a
-// coloured placeholder quad. Reads the actor, never writes it. Body at y - z, shadow at y.
+// Shared base of PlayerView and MobView (lane B). Body texture, in order of preference:
+// the real sprite (manifest), the code-drawn placeholder ('ph.*', see assets.js), else a coloured quad.
+// Reads the actor, never writes it. Body at y - z, shadow at y.
 import Phaser from 'phaser';
 import { LAYERS, PALETTE } from '../../core/config.js';
 import { FX_TUNING } from '../tuning.js';
@@ -11,37 +12,41 @@ const hex = (css) => Phaser.Display.Color.HexStringToColor(css).color;
 export class ActorView {
   /**
    * @param {Phaser.Scene} scene
-   * @param {{ spriteKey?: string, color: string, size: number, radius: number }} opts
+   * @param {{ spriteKey?: string, placeholderKey?: string, color: string, size: number, radius: number }} opts
    */
-  constructor(scene, { spriteKey, color, size, radius }) {
+  constructor(scene, { spriteKey, placeholderKey, color, size, radius }) {
     this.scene = scene;
-    this.spriteKey = spriteKey;
-    this.usesSprite = hasTexture(scene, spriteKey);
+    const key = hasTexture(scene, spriteKey) ? spriteKey : hasTexture(scene, placeholderKey) ? placeholderKey : null;
+    this.textureKey = key;
+    this.usesSprite = Boolean(key);
     this.shadow = new Shadow(scene, radius);
-    this.body = this.usesSprite
-      ? scene.add.sprite(0, 0, spriteKey)
+    this.body = key
+      ? scene.add.sprite(0, 0, key).setOrigin(0.5, 0.85)
       : scene.add.rectangle(0, 0, size, size, hex(color)).setStrokeStyle(1, hex(PALETTE.ink));
     this._fill = hex(color);
-    this._flashOn = false;
+    this._tintState = '';
     this.flashLeft = 0;
+    this.flashColor = 0xffffff;
     this.squashX = 1;
     this.squashY = 1;
     this.facing = 1;
-    this.currentAnim = null;
+    /** Set by subclasses each sync: null, or a FILL colour for warnings (e.g. locked telegraph). */
+    this.warnColor = null;
+    /** Extra rotation (stagger wobble, lying down). */
+    this.rotation = 0;
+    this.alphaMul = 1;
   }
 
-  /** White-flash the body for `s` seconds (juice hook for lane B task 14). */
-  flash(s) { this.flashLeft = s; }
+  /** Flash the body (white by default) for `s` real seconds. */
+  flash(s, color = 0xffffff) { this.flashLeft = s; this.flashColor = color; }
 
-  /** Squash & stretch: set the scale now; it eases back to 1 (juice hook). */
+  /** Squash & stretch: set the scale now; it eases back to 1. */
   squash(sx, sy) { this.squashX = sx; this.squashY = sy; }
 
   /** @param {import('../../core/types.js').ActorView} a @param {number} dt real seconds */
   sync(a, dt) {
     const t = FX_TUNING;
-    const x = Math.round(a.x);
-    const y = Math.round(a.y);
-    this.body.setPosition(x, Math.round(a.y - a.z));
+    this.body.setPosition(Math.round(a.x), Math.round(a.y - a.z));
     this.body.setDepth(LAYERS.ACTOR * t.depth.perLayer + a.y);
     this.shadow.sync(a.x, a.y, a.z);
 
@@ -50,23 +55,25 @@ export class ActorView {
     this.squashX += (1 - this.squashX) * k;
     this.squashY += (1 - this.squashY) * k;
     this.body.setScale(this.squashX * (this.usesSprite ? this.facing : 1), this.squashY);
+    this.body.setRotation(this.rotation);
 
     this.flashLeft = Math.max(0, this.flashLeft - dt);
-    this._applyFlash(this.flashLeft > 0);
+    this._applyTint();
 
     const blinking = a.invulnTime > 0 && Math.floor(a.invulnTime * t.blink.hz) % 2 === 0;
-    this.body.setAlpha(blinking ? t.blink.low : t.placeholder.alpha);
+    this.body.setAlpha((blinking ? t.blink.low : t.placeholder.alpha) * this.alphaMul);
   }
 
-  /** @param {boolean} on */
-  _applyFlash(on) {
-    if (on === this._flashOn) return; // only touch the game object when the state changes
-    this._flashOn = on;
+  _applyTint() {
+    const state = this.flashLeft > 0 ? `f${this.flashColor}` : this.warnColor !== null ? `w${this.warnColor}` : '';
+    if (state === this._tintState) return; // only touch the game object when it changes
+    this._tintState = state;
+    const color = this.flashLeft > 0 ? this.flashColor : this.warnColor;
     if (this.usesSprite) {
-      if (on) this.body.setTintMode(Phaser.TintModes.FILL).setTint(0xffffff);
+      if (state) this.body.setTintMode(Phaser.TintModes.FILL).setTint(color);
       else this.body.clearTint();
     } else {
-      this.body.setFillStyle(on ? 0xffffff : this._fill);
+      this.body.setFillStyle(state ? color : this._fill);
     }
   }
 

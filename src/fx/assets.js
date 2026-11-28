@@ -39,3 +39,69 @@ export function createAnims(scene, manifest) {
 export function hasTexture(scene, key) {
   return !!key && scene.textures.exists(key);
 }
+
+// ---------- placeholder art (drawn in code until lane C's sprites exist) ----------
+// Each texture faces right; views flip it. Keys: 'ph.player', 'ph.mob.<id>', 'px' (1 white pixel for particles).
+
+const INK = 0x0e0f17;
+
+/** @param {Phaser.Scene} scene */
+export function makePlaceholderTextures(scene) {
+  const make = (key, w, h, draw) => {
+    if (scene.textures.exists(key)) return;
+    const g = scene.make.graphics({ x: 0, y: 0 }, false);
+    draw(g, w, h);
+    g.generateTexture(key, w, h);
+    g.destroy();
+  };
+  const eye = (g, x, y, r = 2) => {
+    g.fillStyle(0xffffff, 1); g.fillCircle(x, y, r + 1);
+    g.fillStyle(INK, 1); g.fillCircle(x + 1, y, r - 0.5);
+  };
+
+  make('px', 2, 2, (g) => { g.fillStyle(0xffffff, 1); g.fillRect(0, 0, 2, 2); });
+
+  // Player: small gladiator with a helmet crest and a sword nub.
+  make('ph.player', 20, 20, (g) => {
+    g.fillStyle(INK, 1); g.fillEllipse(10, 11, 16, 16);
+    g.fillStyle(0xf1e9d2, 1); g.fillEllipse(10, 11, 14, 14);
+    g.fillStyle(0xc23b3b, 1); g.fillRect(6, 2, 7, 3);            // crest
+    g.fillStyle(0x6b6f80, 1); g.fillRect(4, 5, 12, 4);           // helmet
+    g.fillStyle(INK, 1); g.fillRect(12, 9, 3, 2);                 // visor slit
+    g.fillStyle(0xd9b87c, 1); g.fillRect(15, 12, 5, 2);           // sword
+  });
+
+  // Slime: glossy dome.
+  make('ph.mob.slime', 40, 32, (g) => {
+    g.fillStyle(INK, 1); g.fillEllipse(20, 19, 38, 26); g.fillRect(1, 19, 38, 11);
+    g.fillStyle(0x5fd35f, 1); g.fillEllipse(20, 19, 35, 23); g.fillRect(3, 19, 34, 9);
+    g.fillStyle(0x8ff08f, 1); g.fillEllipse(13, 12, 9, 5);       // shine
+    eye(g, 17, 18); eye(g, 27, 18);
+  });
+
+  // Zombie: hunched, square, arms forward.
+  make('ph.mob.zombie', 34, 38, (g) => {
+    g.fillStyle(INK, 1); g.fillRect(6, 4, 22, 32); g.fillRect(24, 18, 10, 6);
+    g.fillStyle(0x8fb36a, 1); g.fillRect(8, 6, 18, 28);
+    g.fillStyle(0x5e7a44, 1); g.fillRect(8, 22, 18, 12);         // torn shirt
+    g.fillStyle(0x8fb36a, 1); g.fillRect(25, 19, 8, 4);          // arm
+    g.fillStyle(0x3b2a20, 1); g.fillRect(8, 6, 18, 4);           // hair
+    eye(g, 15, 14, 2); eye(g, 22, 14, 2);
+  });
+
+  // Witch: robe + pointy hat.
+  make('ph.mob.witch', 32, 44, (g) => {
+    g.fillStyle(INK, 1); g.fillTriangle(16, 0, 4, 18, 28, 18); g.fillRect(2, 16, 28, 4); g.fillEllipse(16, 32, 24, 24);
+    g.fillStyle(0x2a1f3d, 1); g.fillTriangle(16, 2, 7, 17, 25, 17); g.fillRect(4, 17, 24, 2);  // hat
+    g.fillStyle(0xb38cff, 1); g.fillEllipse(16, 32, 21, 21);                                  // robe
+    g.fillStyle(0xd7f0c9, 1); g.fillRect(10, 20, 12, 7);                                      // face
+    eye(g, 13, 23, 1.5); eye(g, 19, 23, 1.5);
+  });
+
+  // Any other mob id: a coloured round body with eyes.
+  make('ph.mob.default', 32, 32, (g) => {
+    g.fillStyle(INK, 1); g.fillCircle(16, 16, 15);
+    g.fillStyle(0xcccccc, 1); g.fillCircle(16, 16, 13);
+    eye(g, 13, 14); eye(g, 21, 14);
+  });
+}
