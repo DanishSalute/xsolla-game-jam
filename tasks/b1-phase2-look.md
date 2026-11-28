@@ -25,3 +25,4 @@ Test (UI/UX, max 5 steps):
 plan: ok 28 Nov (user: proceed without asking; card self-approved)
 build: done; test: PASS steps 1-5 @fb698244 (headless Chrome CDP: phase 1 normal texture + no glow; phase 2 without .p2 -> tint #ff7a5c, texture unchanged; with a stand-in mob.slime.p2 -> swapped exactly once, and a later mob:phase event does not tint the p2 art; next round's mob starts clean; 200x phase spam objects flat 89, 0 errors). Bug found by testing: juice's mob:phase glow would have tinted real .p2 art; MobView.setGlow now skips it when .p2 art is showing
 review: 0🔴 1🟡 @fb698244 (self-review; 🟡 the .p2 path is only tested with a generated stand-in texture because no real .p2 sprites exist yet (lane C task C4); real manifest-loaded textures not exercised)
+ship: merged https://github.com/DanishSalute/xsolla-game-jam/pull/22
