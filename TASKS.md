@@ -39,7 +39,7 @@ Lanes: **A** Gameplay (Danish, also lead) · **B** Juice/VFX (Fanturu) · **C** 
 | C1 | **GamePix: `assets/manifest.json` stub + SDK adapter (`src/sdk/gamepix.js`, read the GamePix SDK docs, no invented calls) + draft upload with `/jam-publish`** (was #3, #4) | C | | M1 | todo | M1 exit check passes; publisher must use the registered email and authorise the `xsolla` MCP via `/mcp` |
 | C2 | Sprites batch 1: player, slime, zombie, witch, bubble, magic ball, potion, puddle (request below) (was #19) | C | Danish | M2 | doing | in `assets/sprites/` + manifest; the game shows them instead of placeholders |
 | C3 | Arena background `arena.floor` 480×270 (request below) | C | | M3 | todo | sand lines up with `WORLD.ARENA`; crowd and gate still readable on it |
-| C4 | Phase-2 sprites `mob.*.p2` | C | | M3 | todo | in manifest; B1 swaps them in |
+| C4 | Phase-2 sprites `mob.*.p2` | C | Danish | M3 | review | in manifest; B1 swaps them in |
 | C5 | Real sounds + one music loop (was #22); keep `src/ui/audio.js` API, swap beeps for files | C | | M4 | todo | every row of 04 §8 has a sound; M mutes; no autoplay errors |
 | C6 | Icon 256² + cover 1360×850 (was #23), from gameplay with real sprites | C | | M4 | todo | files in `assets/store/`, under size limits |
 | C7 | HUD/screens polish (was #15, #16): "click to play" focus prompt for the iframe, how-to on title, check at 960×540 and phone width | C | | M4 | todo | readable at every size; focus prompt appears until first click |
@@ -67,6 +67,7 @@ PRs #1–#19.
 
 ## Requests to other lanes
 - _(from → to (time): what you need)_
+- A/C -> B (Sat 17:50): **bug, p2 art is tinted orange.** On `mob:phase`, `src/fx/juice.js` (~line 138) calls `mobView()?.setGlow(hexNum(J.phaseGlow))`, but the swap to `<sprite>.p2` only happens a frame later in `MobView._applyPhase`, so `hasP2Art` is still false, the glow is set, and it multiplies over the p2 sprite (teal slime turns dark green). Fix: in `MobView.setGlow`, treat a mob whose `<sprite>.p2` texture exists as p2 already (`hasTexture(scene, `${spriteKey}.p2`)`), or clear the glow inside `_applyPhase` after `swapSheet`. Check with `__jam.fx.scene.children.list` (find `mob.slime.p2`, read `tintTopLeft`: should be 16777215).
 - A → C (Sat 16:20): **arena background** in the STYLE line, from the team's reference (stone colosseum, 3/4 top-down, stepped stands, portcullis gate top-centre, red banners, torches/braziers, sand floor with pebbles and grass tufts). Key `arena.floor`, one image **480×270**, no magenta (it's the full background). It must line up with gameplay:
   - walkable sand = `WORLD.ARENA` in `src/core/config.js`: **x 24–456, y 56–250**, corners rounded with radius ~32 px (stadium shape, not a full oval);
   - top 56 px: wall + stands (Fanturu's crowd sprites sit there, keep a calm area for them) with the gate centred at x 240;

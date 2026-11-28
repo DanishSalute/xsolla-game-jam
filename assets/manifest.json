@@ -90,6 +90,45 @@
           "fps": 1
         }
       }
+    },
+    "mob.slime.p2": {
+      "src": "sprites/slime-p2.png",
+      "frameW": 48,
+      "frameH": 40,
+      "anims": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 1
+        }
+      }
+    },
+    "mob.zombie.p2": {
+      "src": "sprites/zombie-p2.png",
+      "frameW": 40,
+      "frameH": 48,
+      "anims": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 1
+        }
+      }
+    },
+    "mob.witch.p2": {
+      "src": "sprites/witch-p2.png",
+      "frameW": 40,
+      "frameH": 52,
+      "anims": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 1
+        }
+      }
     }
   },
   "audio": {}
