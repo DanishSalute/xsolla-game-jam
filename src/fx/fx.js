@@ -8,6 +8,10 @@ import Phaser from 'phaser';
 import { WORLD, PALETTE } from '../core/config.js';
 import { WorldScene } from './world-scene.js';
 import { ViewSystem } from './views/view-system.js';
+import { Particles } from './particles.js';
+import { FloatText } from './float-text.js';
+import { CameraFx } from './camera-fx.js';
+import { installJuice } from './juice.js';
 
 export class Fx {
   /** @param {{ parent: HTMLElement, game: import('../game/game.js').Game,
@@ -69,6 +73,13 @@ export class Fx {
   onSceneCreate(scene) {
     this.scene = scene;
     this.views = new ViewSystem(scene, this.game);
+    this.particles = new Particles(scene);
+    this.text = new FloatText(scene);
+    this.cam = new CameraFx(scene);
+    installJuice({
+      bus: this.bus, clock: this.clock, game: this.game,
+      particles: this.particles, text: this.text, cam: this.cam, views: () => this.views,
+    });
     this._resolveLoad?.();
   }
 
