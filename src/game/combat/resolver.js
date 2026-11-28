@@ -42,6 +42,15 @@ export function resolve(world, bus) {
         bus.emit(EVENTS.PROJECTILE_END, { id: pr.id, x: pr.x, y: pr.y, reason: 'hit' });
       }
     }
+    // Puddles: plain ticking damage while inside (not perfect-dodgeable; i-frames still protect).
+    for (const h of world.hazards) {
+      if (now < h.nextTickAt || p.isInvulnerable || world.godMode) continue;
+      tmpCircle.x = h.x; tmpCircle.y = h.y; tmpCircle.r = h.radius;
+      if (!hits(tmpCircle, p.x, p.y, p.radius)) continue;
+      h.nextTickAt = now + h.tick;
+      hurtPlayer(world, bus, h.damage, 0, 'lob', h.x, h.y);
+      if (p.state === 'dead') break;
+    }
   }
 
   // 2. Player attacks against the mob (and the Skill clearing projectiles).

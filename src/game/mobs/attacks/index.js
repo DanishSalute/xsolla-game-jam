@@ -1,9 +1,10 @@
 // Attack pattern registry. A pattern never reads a mob's name: everything mob-specific comes in
 // through AttackDef.params, which is how three mobs share these patterns.
-// Task 9b adds swipe and lob.
 import { slam } from './slam.js';
 import { lunge } from './lunge.js';
 import { volley } from './volley.js';
+import { swipe } from './swipe.js';
+import { lob } from './lob.js';
 
 /**
  * @typedef {Object} AttackPattern
@@ -22,4 +23,4 @@ import { volley } from './volley.js';
  *   Called every step after execute; return true when the attack is over.
  */
 
-export const ATTACKS = Object.freeze({ slam, lunge, volley });
+export const ATTACKS = Object.freeze({ slam, lunge, volley, swipe, lob });
