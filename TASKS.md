@@ -50,7 +50,7 @@ Lanes: **A** Gameplay (Danish, also lead) · **B** Juice/VFX (Fanturu) · **C** 
 | B3 | Readability pass on the real arena background: telegraph contrast, shadows, float-text size | B | | M3 | todo | each telegraph is clear in a screenshot at 1× |
 | B4 | Performance: 60 fps on a mid laptop, particle cap respected, no per-frame allocations | B | Fanturu | M4 | done | 3-minute run without drops in the Performance panel |
 | A1 | **Lead:** review PRs, keep `main` green, run `/jam-test` on `main` at every milestone | A | Danish | all | doing | each milestone's exit check signed off in DECISIONS.md |
-| A2 | Fairness audit + sim check: every tell ≥ 0.35 s and recover ≥ 0.35 s at every level; a scripted perfect-dodge bot clears all 3 rounds without damage | A | Danish | M2 | review | new sim-test check passes |
+| A2 | Fairness audit + sim check: every tell ≥ 0.35 s and recover ≥ 0.35 s at every level; a scripted perfect-dodge bot clears all 3 rounds without damage | A | Danish | M2 | done | new sim-test check passes |
 | A3 | Tuning pass 1 from the 3 playtests (`src/game/tuning.js`, `mobs/defs.js`) | A | | M2 | todo | numbers changed + reasons logged in DECISIONS.md |
 | A4 | Rounded arena corners: movement, mob spawn and Blink spots respect a stadium-shaped floor (radius 32) | A | | M3 | todo | nobody stands in a corner the arena art shows as wall |
 | A5 | GamePix texts: title check, description (100–500 chars), how-to-play, tags incl. `vibe-coded` | A | | M4 | todo | text in `docs/store-page.md`, handed to C8 |
