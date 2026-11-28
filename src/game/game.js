@@ -67,6 +67,7 @@ export class Game {
     this.runIndex++;
     this.time = 0;
     this._world = new World({ bus: this.bus, rng: this.rng });
+    this._world.spawnMob('slime'); // task 10: RoundDirector runs Slime -> Zombie -> Witch
     this._score = { roundsCleared: 0, perfects: 0, time: 0, best: this._score.best };
     this.deathTimer = 0;
     this.clock.clearEffects();

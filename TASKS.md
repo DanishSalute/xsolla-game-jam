@@ -13,7 +13,7 @@ Lanes: **A** Gameplay · **B** Juice/VFX · **C** Art/Audio/UI/SDK/Ship (see CLA
 | 6 | Skeleton loop + facades (`main.js`, `Game`, `Fx`, `Ui`), Phaser vendored | A | Danish | done | #5 |
 | 7 | Player: move, dodge, strike, Focus | A | Danish | review | danish/7-player |
 | 8 | Health, attack instances, resolver, Perfect Dodge | A | Danish | review | danish/8-resolver |
-| 9 | Mob AI + slam/lunge/volley + Slime round | A | | todo | |
+| 9 | Mob AI + slam/lunge/volley + Slime round | A | Danish | review | danish/9-mob-ai |
 | 9b | swipe/lob, hazards, Rise Again, Blink + Zombie and Witch rounds | A | | todo | |
 | 10 | Flow, rounds, score, cheats | A | | todo | |
 | 11 | Stage, assets, sprite, view system (placeholders) | B | | todo | |
@@ -35,3 +35,4 @@ Phases, dependencies and done-when for each row: `docs/architecture/05-build-ord
 
 ## Requests to other lanes
 - _(from → to: what you need, e.g. "A → B: need a 'dash' trail effect on `player:dash`")_
+- A → B (28 Nov 18:10): the Slime now fights but is invisible. Tasks 11/12 should draw `world.mob` (placeholder box ok), `world.telegraphs` (circle / capsule / rays shapes, fill `t/duration`, red when `locked`) and `world.projectiles`. Read-only, see `src/core/types.js`.
