@@ -62,6 +62,8 @@ Lanes: **A** Gameplay (Danish, also lead) · **B** Juice/VFX (Fanturu) · **C** 
 | B3 | Readability on the real background: telegraph contrast, shadows, float-text size (test with `arena.floor` if in, else a screenshot of the C3 draft) | | M3 | todo | each telegraph is clear in a 1× screenshot |
 | B8 | Title + end screen juice hooks: camera drift / particles behind title, slow-mo + burst on CHAMPION, desaturate on FALLEN (fx only; screens stay lane C) | | M4 | todo | both end screens feel different; no effect runs during pause |
 | B9 | Final perf check with all art + sounds in: 3-minute run, particle cap, no per-frame allocations | | Sun 10:30 | todo | no drops in the Performance panel |
+| B10 | **Risen zombie eye trail** (lead request): after `mob:rise`, the zombie's glowing yellow eyes leave a short yellow streak while it moves. Card `tasks/b10-zombie-eye-trail.md` (eye positions, colour, tunables) | | M4 | todo | trail only in phase 2 and only while moving; gone after death; 60 fps |
+| B11 | **Enraged slime grows** (lead request): on the slime's `mob:phase`, tween the slime's sprite scale up (about 1.3x) and keep it for phase 2; new number in `fx/tuning.js` | | M4 | todo | phase-2 slime is visibly bigger than phase 1; squash & stretch still works |
 
 ## Lane C — Art, audio, UI, SDK, ship (lead holds it; claimable) — files `src/ui/**`, `src/sdk/**`, `assets/**`, `index.html`
 | # | Task | Owner | Milestone | Status | Done when |
@@ -92,5 +94,6 @@ PRs #1–#35.
 
 ## Requests to other lanes
 - _(from → to (time): what you need)_
+- Danish (C14) → lane B (Sun 04:45): rows **B10** (risen zombie eye trail) and **B11** (enraged slime grows). New mob art lands with C14.
 - The p2 tint bug request (Sat 17:50) is now row **B6**; the arena and sprite requests (Sat 16:15/16:20)
   are rows **C3**, **C11**, **C12** with specs in *Hand-off contracts*.

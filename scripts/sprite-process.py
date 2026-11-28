@@ -1,9 +1,13 @@
 """Turn a generated image on a flat magenta background into an engine-ready sprite (terminal tool).
 
-Usage: python scripts/sprite-process.py <in.png> <out.png> <W>x<H> [--colors 16] [--pad 1] [--outline]
+Usage: python scripts/sprite-process.py <in.png> <out.png> <W>x<H> [--colors 16] [--pad 1] [--outline] [--mode] [--outer] [--height N]
 
 --outline: repaint the outermost opaque pixels in the Cozy Meadow outline colour #3b2a1e (JAM.md),
 because the box downscale blends the 1px outline into the body.
+--mode: downscale by taking the most common colour of each block instead of the average (crisper colours,
+no muddy blends; best for detailed renders such as the Cozy Meadow zombie).
+--outer: draw the outline one pixel OUTSIDE the body instead of repainting the edge (thin arms survive).
+--height N: subject height in pixels including the --outer outline (match a mob to the player's ~39 px).
 
 Steps (create-game-assets skill, raster QA): key out magenta with a distance threshold, crop to the
 subject, fit it into W x H keeping aspect with a small pad, downscale with a box filter (averages
@@ -157,6 +161,57 @@ def add_outline(img, colour=(59, 42, 30, 255)):
     return img
 
 
+def mode_down(img, nw, nh, q=12):
+    """Downscale where each output pixel is the most common (quantised) colour of its source block."""
+    from collections import Counter
+    px = img.load()
+    out = Image.new("RGBA", (nw, nh))
+    o = out.load()
+    for y in range(nh):
+        y0 = int(y * img.height / nh); y1 = max(y0 + 1, int((y + 1) * img.height / nh))
+        for x in range(nw):
+            x0 = int(x * img.width / nw); x1 = max(x0 + 1, int((x + 1) * img.width / nw))
+            c = Counter()
+            for yy in range(y0, y1):
+                for xx in range(x0, x1):
+                    p = px[xx, yy]
+                    c[(p[0] // q, p[1] // q, p[2] // q, p[3] > 127)] += 1
+            (r, g, b, a), _ = c.most_common(1)[0]
+            o[x, y] = (r * q + q // 2, g * q + q // 2, b * q + q // 2, 255 if a else 0)
+    return out
+
+
+def add_outer_outline(img, colour=(59, 42, 30, 255)):
+    """Transparent pixels that touch the body (4-neighbour) become the outline colour."""
+    px = img.load()
+    w, h = img.size
+    ring = [(x, y) for y in range(h) for x in range(w) if px[x, y][3] == 0 and any(
+        0 <= x + dx < w and 0 <= y + dy < h and px[x + dx, y + dy][3] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+    for p in ring:
+        px[p] = colour
+    return img
+
+
+def mode_main(src, dst, W, H, opts, pad):
+    img, _ = key_out(Image.open(src))
+    if "--keep-specks" not in opts:
+        img = drop_specks(img, 0.02)
+    img = img.crop(img.getbbox())
+    outer = 2 if "--outer" in opts else 0
+    th = int(opts[opts.index("--height") + 1]) - outer if "--height" in opts else H - pad * 2 - outer
+    s = min(th / img.height, (W - pad * 2 - outer) / img.width)
+    nw, nh = max(1, round(img.width * s)), max(1, round(img.height * s))
+    small = mode_down(img, nw, nh)
+    canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    canvas.paste(small, ((W - nw) // 2, H - pad - outer // 2 - nh), small)  # bottom-centre anchor
+    if outer:
+        canvas = add_outer_outline(canvas)
+    elif "--outline" in opts:
+        canvas = add_outline(canvas)
+    canvas.save(dst)
+    print(f"saved {dst} {W}x{H}, subject {nw + outer}x{nh + outer} (mode downscale)")
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--") and not a.replace(".", "").isdigit()]
     opts = sys.argv[1:]
@@ -164,6 +219,8 @@ def main():
     W, H = (int(v) for v in size.lower().split("x"))
     colors = int(opts[opts.index("--colors") + 1]) if "--colors" in opts else 16
     pad = int(opts[opts.index("--pad") + 1]) if "--pad" in opts else 1
+    if "--mode" in opts:
+        return mode_main(src, dst, W, H, opts, pad)
 
     img, key = key_out(Image.open(src))
     if "--keep-pink" not in opts:
