@@ -55,3 +55,4 @@ Test (UI/UX):
 - plan 29 Nov 03:40: scope drafted for lead review. JAM.md STYLE line already updated in the branch.
 - plan 29 Nov 03:45: scope approved by lead (Danish, in chat). Slime test sprite first, lead reviews the style.
 - build 29 Nov 04:20: slime done. p1 = aqua recolour (lead's pick), p2 = lime recolour with a hand-pixelled grumpy face (lead: lime = phase 2), spare happy mint. sprite-process.py --outline added. Checked in game: p1 and p2 swap, no console errors.
+- build 29 Nov 04:55: zombie done. New render shrunk with `sprite-process.py --mode --outer --height 39` to the player's height (lead). p2 = grey-blue risen body + phase-1 yellow eyes (lead's pick). Eye trail and slime growth requested from lane B as B10, B11. Checked p1 in round 2, no console errors.
