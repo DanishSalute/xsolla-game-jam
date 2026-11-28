@@ -11,11 +11,11 @@ Lanes: **A** Gameplay · **B** Juice/VFX · **C** Art/Audio/UI/SDK/Ship (see CLA
 | 1 | Lock concept + events contract (`/jam-plan`) | A | Danish | done | #3 |
 | 5 | Core contract: rest of `src/core/*` (types, config, clock, input, math, rng) per `docs/architecture/01-03`; `events.js` done in #1 | A | Danish | done | #4 |
 | 6 | Skeleton loop + facades (`main.js`, `Game`, `Fx`, `Ui`), Phaser vendored | A | Danish | done | #5 |
-| 7 | Player: move, dodge, strike, Focus | A | Danish | review | danish/7-player |
-| 8 | Health, attack instances, resolver, Perfect Dodge | A | Danish | review | danish/8-resolver |
-| 9 | Mob AI + slam/lunge/volley + Slime round | A | Danish | review | danish/9-mob-ai |
+| 7 | Player: move, dodge, strike, Focus | A | Danish | done | #6 |
+| 8 | Health, attack instances, resolver, Perfect Dodge | A | Danish | done | #7 |
+| 9 | Mob AI + slam/lunge/volley + Slime round | A | Danish | done | #8 |
 | 9b | swipe/lob, hazards, Rise Again, Blink + Zombie and Witch rounds | A | | todo | |
-| 10 | Flow, rounds, score, cheats | A | | todo | |
+| 10 | Flow, rounds, score, cheats | A | Danish | review | danish/10-rounds |
 | 11 | Stage, assets, sprite, view system (placeholders) | B | Fanturu | doing | fanturu/11-stage |
 | 12 | Telegraph, projectile, hazard, shadow/z views | B | | todo | |
 | 12b | Arena dressing: wall, gate, crowd reactions | B | | todo | |
