@@ -127,4 +127,13 @@ export const FX_TUNING = Object.freeze({
     roundIntro: { dust: 20, shake: 0.2, x: 240, y: 58 },
     projectileEnd: { puff: 4, shards: 10 },
   },
+  // Ambient VFX (B14): drifting leaves + wind streaks under the actors. Speeds px/s, sizes px, angles rad.
+  ambient: {
+    leaves: 14, streaks: 5, depthOffset: 9000, // depth = DECAL layer + offset: above floor, below shadows/actors
+    leafColors: ['#d98a2b', '#c4642a', '#8fb36a', '#5f8f3e', '#e0b94a'],
+    leafSpeed: [14, 34], leafSize: [1.6, 3.2], leafAlpha: [0.55, 0.9], leafSpin: [-3, 3],
+    sway: [6, 14], swayHz: [0.5, 1.4], fall: [3, 9], // lateral wobble amplitude (px/s), frequency, downward drift
+    windSpeed: [70, 130], windLen: [18, 44], windAlpha: [0.07, 0.16], windColor: '#f2e6c0',
+    gust: { hz: 0.12, amount: 0.5 }, // slow global speed pulse so the wind breathes
+  },
 });

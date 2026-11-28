@@ -6,6 +6,7 @@ import { MobView } from './mob-view.js';
 import { TelegraphView } from './telegraph-view.js';
 import { ProjectileViews } from './projectile-view.js';
 import { HazardView } from './hazard-view.js';
+import { AmbientView } from './ambient-view.js';
 
 export class ViewSystem {
   /** @param {Phaser.Scene} scene @param {import('../../game/game.js').Game} game */
@@ -19,6 +20,7 @@ export class ViewSystem {
     this.telegraphs = new TelegraphView(scene);
     this.projectiles = new ProjectileViews(scene);
     this.hazards = new HazardView(scene);
+    this.ambient = new AmbientView(scene, game);
     /** Real seconds since boot, drives the slow lock blink. */
     this.clockTime = 0;
   }
@@ -27,6 +29,7 @@ export class ViewSystem {
   update(realDt) {
     const w = this.game.world;
     this.arena.update(realDt);
+    this.ambient.update(realDt);
     this.player.sync(w.player, realDt);
 
     const m = w.mob && !w.mob.removed ? w.mob : null;
@@ -48,6 +51,7 @@ export class ViewSystem {
     this.telegraphs.destroy();
     this.projectiles.destroy();
     this.hazards.destroy();
+    this.ambient.destroy();
     this.mob?.destroy();
     this.player.destroy();
     this.arena.destroy();
