@@ -11,6 +11,7 @@ const COL = {
   cyan: '#7fe3ff', gold: '#ffe27a', white: '#ffffff', red: '#ff5b6e', dirt: '#8a6a45',
   green: '#8ff08f', purple: '#b36bff', orange: '#ff9a3c', dust: '#d9b87c',
 };
+const hexNum = (css) => parseInt(css.slice(1), 16);
 const NUM = { blue: 0x3c8cff, red: 0xff3c50, gold: 0xffe27a, white: 0xffffff, orange: 0xff9a3c };
 
 /**
@@ -83,9 +84,10 @@ export function installJuice({ scene, bus, clock, game, toolkit, views }) {
   });
 
   // ---------- mob ----------
-  on(EVENTS.MOB_TELEGRAPH, () => mobView()?.squash(1.15, 0.85));
+  on(EVENTS.MOB_TELEGRAPH, () => mobView()?.squash(J.telegraph.squash[0], J.telegraph.squash[1], Infinity));
 
   on(EVENTS.MOB_ATTACK, (e) => {
+    mobView()?.release();
     if (e.attackKind === 'lunge') C.shake(0.15);
     else if (e.attackKind === 'slam') { C.shake(J.slam.shake); spawn('dust', e.x, e.y, { count: J.slam.dirt, color: COL.dirt }); }
     else if (e.attackKind === 'swipe') {
@@ -127,6 +129,7 @@ export function installJuice({ scene, bus, clock, game, toolkit, views }) {
     C.flash(NUM.orange, 0.25);
     spawn('ring', m.x, m.y, { color: COL.orange, radius: p.ring });
     spawn('burst', m.x, m.y, { count: 24, color: COL.orange });
+    mobView()?.setGlow(hexNum(J.phaseGlow));
     T.spawn('ENRAGED!', m.x, m.y - 30, 'warn');
   });
 
@@ -140,6 +143,9 @@ export function installJuice({ scene, bus, clock, game, toolkit, views }) {
     const m = game.world.mob;
     if (!m) return;
     spawn('burst', m.x, m.y, { count: 30, color: COL.green });
+    mobView()?.release();
+    mobView()?.setGlow(hexNum(J.rise.glow));
+    C.shake(J.rise.shake);
     T.spawn('IT RISES AGAIN!', m.x, m.y - 30, 'rise');
   });
 
@@ -160,9 +166,24 @@ export function installJuice({ scene, bus, clock, game, toolkit, views }) {
     spawn('ring', e.x, e.y, { color, radius: d.ring });
   });
 
+  // ---------- round flow ----------
+  on(EVENTS.ROUND_INTRO, () => {
+    const r = J.roundIntro;
+    spawn('dust', r.x, r.y, { count: r.dust });
+    C.shake(r.shake);
+  });
+
+  // New run: nothing from the last one may linger (trauma, live texts, particles, held effects).
+  on(EVENTS.RUN_START, () => {
+    P.clear();
+    T.clear();
+    C.reset();
+  });
+
   // ---------- projectiles & hazards ----------
   on(EVENTS.PROJECTILE_END, (e) => {
-    if (e.reason === 'hit' || e.reason === 'cleared') spawn('puff', e.x, e.y);
+    if (e.reason === 'landed') spawn('shards', e.x, e.y, { count: J.projectileEnd.shards });
+    else if (e.reason !== 'cleared') spawn('puff', e.x, e.y, { count: J.projectileEnd.puff });
   });
   on(EVENTS.HAZARD_SPAWN, (e) => {
     spawn('shards', e.x, e.y, { count: 12 });

@@ -66,5 +66,10 @@ export const FX_TUNING = Object.freeze({
     mobDead: { slowScale: 0.3, slowTime: 0.7, burst: 50, ring: 90, pulse: 0.5 },
     mobDown: { slowScale: 0.4, slowTime: 0.6 },
     playerDead: { slowScale: 0.2, slowTime: 1.0, pulse: 0.5 },
+    telegraph: { squash: [1.15, 0.85] },
+    phaseGlow: '#ff9a3c',
+    rise: { glow: '#8fb36a', shake: 0.3, sparks: 16 },
+    roundIntro: { dust: 20, shake: 0.2, x: 240, y: 58 },
+    projectileEnd: { puff: 4, shards: 10 },
   },
 });
