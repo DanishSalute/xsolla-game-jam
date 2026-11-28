@@ -18,7 +18,7 @@ Lanes: **A** Gameplay · **B** Juice/VFX · **C** Art/Audio/UI/SDK/Ship (see CLA
 | 10 | Flow, rounds, score, cheats | A | Danish | done | #9 |
 | 11 | Stage, assets, sprite, view system (placeholders) | B | Fanturu | done | #10 |
 | 12 | Telegraph, projectile, hazard, shadow/z views | B | Fanturu | done | #13 |
-| 12b | Arena dressing: wall, gate, crowd reactions | B | Fanturu | doing | fanturu/12b-arena |
+| 12b | Arena dressing: wall, gate, crowd reactions | B | Fanturu | done | #14 |
 | 13 | Particles, float text, camera FX | B | | todo | |
 | 14 | `juice.js` event table + hitstop/slow-mo | B | | todo | |
 | 15 | DOM HUD | C | | todo | |

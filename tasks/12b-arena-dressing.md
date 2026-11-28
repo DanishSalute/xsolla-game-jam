@@ -25,3 +25,4 @@ Test (UI/UX, max 5 steps):
 ## Log (each stage appends ONE line; newest last)
 build: done; test: PASS steps 1-5 @300506d9 (headless Chrome CDP, real bus events: gate opens/closes, cheer/gasp/silent/resume, restart resets, 0 errors/warnings)
 review: 0🔴 0🟡 @300506d9 (self-review; fixed figure array, no per-frame allocation, bus listeners removed on destroy, no flash >3 Hz)
+ship: merged https://github.com/DanishSalute/xsolla-game-jam/pull/14
