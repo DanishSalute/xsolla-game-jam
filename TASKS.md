@@ -10,8 +10,8 @@ Lanes: **A** Gameplay · **B** Juice/VFX · **C** Art/Audio/UI/SDK/Ship (see CLA
 |---|------|------|-------|--------|-------------|
 | 1 | Lock concept + events contract (`/jam-plan`) | A | Danish | done | #3 |
 | 5 | Core contract: rest of `src/core/*` (types, config, clock, input, math, rng) per `docs/architecture/01-03`; `events.js` done in #1 | A | Danish | done | #4 |
-| 6 | Skeleton loop + facades (`main.js`, `Game`, `Fx`, `Ui`), Phaser vendored | A | Danish | review | danish/6-skeleton |
-| 7 | Player: move, dodge, strike, Focus | A | | todo | |
+| 6 | Skeleton loop + facades (`main.js`, `Game`, `Fx`, `Ui`), Phaser vendored | A | Danish | done | #5 |
+| 7 | Player: move, dodge, strike, Focus | A | Danish | review | danish/7-player |
 | 8 | Health, attack instances, resolver, Perfect Dodge | A | | todo | |
 | 9 | Mob AI + slam/lunge/volley + Slime round | A | | todo | |
 | 9b | swipe/lob, hazards, Rise Again, Blink + Zombie and Witch rounds | A | | todo | |
