@@ -55,7 +55,7 @@ Lanes: **A** Gameplay (Danish, also lead) · **B** Juice/VFX (Fanturu) · **C** 
 |---|------|-------|-----------|--------|-----------|
 | A1 | **Lead:** review PRs within 30 min, keep `main` green, run `/jam-test` on `main` at every milestone, sign each one off in DECISIONS.md | Danish | all | doing | each milestone's exit check signed off |
 | A5 | GamePix store texts in `docs/store-page.md` (title check that "Die Once" is free, else backup title; description 100–500 chars; how-to-play; tags incl. `vibe-coded`) | | M1 | todo | file merged; C1/C8 copy from it |
-| A9 | Strike feel, gameplay side: strike hitbox matches the visible slash (reach/arc in `tuning.js`), small knockback on `mob:hit` from a strike, bigger on Skill; no new event (uses existing `mob:hit` payload) | Danish | M2 | review | sim-test green incl. `bot-run`; feels like the sword connects |
+| A9 | Strike feel, gameplay side: strike hitbox matches the visible slash (reach/arc in `tuning.js`), small knockback on `mob:hit` from a strike, bigger on Skill; no new event (uses existing `mob:hit` payload) | Danish | M2 | done | sim-test green incl. `bot-run`; feels like the sword connects |
 | A3 | Tuning pass 1 from 3 playtests (`src/game/tuning.js`, `mobs/defs.js`) | | M2 | todo | numbers + reasons in DECISIONS.md; Slime beatable in 3 tries |
 | A7 | Tuning pass 2 + bug bash with everyone; fix crash / soft-lock only after 10:30 | | Sun 10:30 | todo | 3 full runs each, no crash or soft-lock |
 | A6 | Stretch: endless mode after CHAMPION (rounds loop with `level + 1`) | | M4 | todo | only if M1–M3 done; sim-test covers level 2 |
