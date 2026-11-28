@@ -41,9 +41,11 @@ Full design: `docs/architecture/` (start with its README; mobs in `06-mobs.md`).
 | `player:dodge` | dust, squash & stretch, afterimage trail | B |
 
 ## Art style (paste into every image prompt — keeps 3 people's art consistent)
-`STYLE:` 16-bit pixel art game sprite, medieval fantasy gladiator arena, 3/4 top-down view, chunky pixels, 1px outline in a darker shade of the body colour (not pure black), 2-3 tone shading with a small white gloss highlight, saturated colours that pop against a dark night-blue background, readable silhouette at 48px, one original detail that tells the creature's story, single subject centred, plain flat magenta #FF00FF background, no text, no shadows on the background
+`STYLE:` cozy 16-bit top-down pixel art game sprite, 3/4 view, warm countryside fantasy, crisp pixels on a 16px grid, characters about 2 heads tall (cute but not super-deformed), 1px dark warm-brown outline (#3b2a1e, never pure black), flat 3-tone cel shading lit from the top-left, no gradients, no blur, no dithering noise, warm slightly muted earthy palette, small bright highlight on eyes and metal, readable silhouette at 48px, single subject centred, plain flat magenta #FF00FF background, no text, no ground shadow
 
 Style rules (28 Nov, from the team's references): describe the look in words like the line above. **Never** write "Terraria" or name existing games/bosses in prompts, and don't copy their characters (no crowned slime, no giant eyeball boss): our mobs must be original.
+
+Art direction "Cozy Meadow" (29 Nov, lead): one look for every sprite, tile and UI piece. Warm farming-village pixel art, original, never copy or name an existing game in prompts. Phase-2 mob looks are the SAME drawing with a palette swap + glow in code, not a new drawing. Ground tiles: grass `#6fae3f`/`#4e8a2e`, path dirt `#d9a866`, wood `#9b5b32`, water `#4aa3c8`, roof red `#b8452f`, outline `#3b2a1e`.
 
 Palette anchors (for UI and particles too): sand `#d9b87c`, dirt `#7a5232`, moss `#5f8f3e`,
 torch `#ff9a3c`, night `#1b2140`, stone `#6b6f80`, blood `#c23b3b`, magic `#9b6bff`.

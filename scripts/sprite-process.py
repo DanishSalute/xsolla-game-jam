@@ -1,6 +1,9 @@
 """Turn a generated image on a flat magenta background into an engine-ready sprite (terminal tool).
 
-Usage: python scripts/sprite-process.py <in.png> <out.png> <W>x<H> [--colors 16] [--pad 1]
+Usage: python scripts/sprite-process.py <in.png> <out.png> <W>x<H> [--colors 16] [--pad 1] [--outline]
+
+--outline: repaint the outermost opaque pixels in the Cozy Meadow outline colour #3b2a1e (JAM.md),
+because the box downscale blends the 1px outline into the body.
 
 Steps (create-game-assets skill, raster QA): key out magenta with a distance threshold, crop to the
 subject, fit it into W x H keeping aspect with a small pad, downscale with a box filter (averages
@@ -142,6 +145,18 @@ def drop_specks(img, min_frac=0.05):
     return img
 
 
+def add_outline(img, colour=(59, 42, 30, 255)):
+    """Opaque pixels that touch transparency (4-neighbour) or the canvas edge become the outline colour."""
+    px = img.load()
+    w, h = img.size
+    solid = lambda x, y: 0 <= x < w and 0 <= y < h and px[x, y][3] > 0
+    edge = [(x, y) for y in range(h) for x in range(w)
+            if px[x, y][3] and not all(solid(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+    for p in edge:
+        px[p] = colour
+    return img
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--") and not a.replace(".", "").isdigit()]
     opts = sys.argv[1:]
@@ -199,6 +214,8 @@ def main():
 
     canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     canvas.paste(sprite, ((W - nw) // 2, H - pad - nh), sprite)  # bottom-centre anchor
+    if "--outline" in opts:
+        canvas = add_outline(canvas)
     canvas.save(dst)
     used = len({p[:3] for p in canvas.get_flattened_data() if p[3]}) if hasattr(canvas, 'get_flattened_data') else len({p[:3] for p in canvas.getdata() if p[3]})
     print(f"saved {dst} {W}x{H}, subject {nw}x{nh}, {used} colours")
