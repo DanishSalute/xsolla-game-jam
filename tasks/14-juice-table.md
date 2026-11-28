@@ -34,3 +34,4 @@ Test (UI/UX, max 5 steps):
 plan: redone after PR #16 (skeleton juice) merged; my first from-scratch version is saved locally on branch backup/fanturu-14-mine and is not being shipped
 build: done; test: PASS steps 1-5 @cb9e177e (headless Chrome CDP: coloured bursts by pixel count cyan 501 / gold 322 / red 471 / default white 94, no cross-colour leaks; telegraph squash held 0.85 for 21 frames then 0.996; phase glow persists 3 s, new round's mob has none; round:intro dust 20 + trauma, projectile landed 10 shards / wall 4 puffs / cleared 0; run:start trauma 0.6->0, texts 2->0, particles 60->0; 200x spam objects flat 99, 62 fps, 0 errors)
 review: 0🔴 1🟡 @cb9e177e (self-review; 🟡 not verified by eye: glow tint look on the placeholder sprites (MULTIPLY) and rise glow; mob:rise still also bursts as before)
+ship: merged https://github.com/DanishSalute/xsolla-game-jam/pull/18

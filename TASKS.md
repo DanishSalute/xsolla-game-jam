@@ -21,14 +21,14 @@ Lanes: **A** Gameplay · **B** Juice/VFX · **C** Art/Audio/UI/SDK/Ship (see CLA
 | 12 | Telegraph, projectile, hazard, shadow/z views | B | Fanturu | done | #13 |
 | 12b | Arena dressing: wall, gate, crowd reactions | B | Fanturu | done | #14 |
 | 13 | Particles, float text, camera FX | B | Fanturu | done | #15 |
-| 14 | `juice.js` event table + hitstop/slow-mo | B | Fanturu | doing | fanturu/14-juice |  ⚠ skeleton version in PR #16 (danish/skeleton-juice): improve it, don't rebuild
+| 14 | `juice.js` event table + hitstop/slow-mo | B | Fanturu | done | #18 |
 | 15 | DOM HUD | C | | todo | |  ⚠ skeleton version in PR #16 (danish/skeleton-juice): improve it, don't rebuild
 | 16 | Screens: title, how-to, pause, game over | C | | todo | |  ⚠ skeleton version in PR #16 (danish/skeleton-juice): improve it, don't rebuild
 | 17 | Audio player + event table | C | | todo | |  ⚠ skeleton version in PR #16 (danish/skeleton-juice): improve it, don't rebuild
 | 3 | GamePix SDK pause/resume/focus (arch task 18) | C | | todo | |
 | 4 | Test upload of skeleton to GamePix (draft only) | C | | todo | |
 | 19 | Sprite sheets + `assets/manifest.json` | C | | todo | |
-| 20 | Post pass: chroma, vignette, flash, desaturate | B | | todo | |
+| 20 | Post pass: chroma, vignette, flash, desaturate | B | Fanturu | doing | fanturu/20-post |
 | 22 | Real sounds + music | C | | todo | |
 | 23 | Icon + cover | C | | todo | |
 
