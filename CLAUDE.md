@@ -13,7 +13,7 @@ the other agents don't know it.
 - Integrate the GamePix SDK so the game pauses/resumes and handles focus.
 - Icon: square PNG ≥256px, <1 MB. Cover: 1360×850 PNG, <1.5 MB.
 - **Never** put API keys, tokens or upload URLs in code, commits, chat or screenshots.
-  Images are generated from the terminal only (`scripts/gen-image.sh`), never from game code.
+  Images are generated from the terminal only (`node scripts/gen-image.mjs`), never from game code.
 
 ## Design pillars (the user's brief)
 - A simple **sprite game with only 1–2 core mechanics.**

@@ -12,8 +12,7 @@ dist/
 .DS_Store
 Thumbs.db
 
-# jam setup files (personal, not part of the game)
+# jam setup files (personal, kept outside the repo — ignore in case they get copied in)
 setup-claude.*
 reset-claude.*
 *.pdf
-GameJam/
