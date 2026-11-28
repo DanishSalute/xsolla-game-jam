@@ -29,6 +29,9 @@ export class ActorView {
     this.flashColor = 0xffffff;
     this.squashX = 1;
     this.squashY = 1;
+    this.holdLeft = 0;
+    /** Persistent glow colour (phase 2, rise), or null. Flash and warn colours win over it. */
+    this.glow = null;
     this.facing = 1;
     /** Set by subclasses each sync: null, or a FILL colour for warnings (e.g. locked telegraph). */
     this.warnColor = null;
@@ -40,8 +43,14 @@ export class ActorView {
   /** Flash the body (white by default) for `s` real seconds. */
   flash(s, color = 0xffffff) { this.flashLeft = s; this.flashColor = color; }
 
-  /** Squash & stretch: set the scale now; it eases back to 1. */
-  squash(sx, sy) { this.squashX = sx; this.squashY = sy; }
+  /** Squash & stretch: set the scale now; it eases back to 1, or holds for `hold` seconds (Infinity = until release()). */
+  squash(sx, sy, hold = 0) { this.squashX = sx; this.squashY = sy; this.holdLeft = hold; }
+
+  /** End a held squash; it eases back to 1. */
+  release() { this.holdLeft = 0; }
+
+  /** Persistent colour glow for the rest of this view's life; null clears it. @param {number|null} color 0xRRGGBB */
+  setGlow(color) { this.glow = color; }
 
   /** @param {import('../../core/types.js').ActorView} a @param {number} dt real seconds */
   sync(a, dt) {
@@ -51,9 +60,12 @@ export class ActorView {
     this.shadow.sync(a.x, a.y, a.z);
 
     if (Math.abs(a.facingX) > 0.1) this.facing = a.facingX < 0 ? -1 : 1;
-    const k = Math.min(1, t.squashRecover * dt);
-    this.squashX += (1 - this.squashX) * k;
-    this.squashY += (1 - this.squashY) * k;
+    if (this.holdLeft > 0) this.holdLeft -= dt; // held: keep the squash set by squash()
+    else {
+      const k = Math.min(1, t.squashRecover * dt);
+      this.squashX += (1 - this.squashX) * k;
+      this.squashY += (1 - this.squashY) * k;
+    }
     this.body.setScale(this.squashX * (this.usesSprite ? this.facing : 1), this.squashY);
     this.body.setRotation(this.rotation);
 
@@ -65,13 +77,15 @@ export class ActorView {
   }
 
   _applyTint() {
-    const state = this.flashLeft > 0 ? `f${this.flashColor}` : this.warnColor !== null ? `w${this.warnColor}` : '';
+    const state = this.flashLeft > 0 ? `f${this.flashColor}` : this.warnColor !== null ? `w${this.warnColor}` : this.glow !== null ? `g${this.glow}` : '';
     if (state === this._tintState) return; // only touch the game object when it changes
     this._tintState = state;
-    const color = this.flashLeft > 0 ? this.flashColor : this.warnColor;
+    const color = this.flashLeft > 0 ? this.flashColor : this.warnColor !== null ? this.warnColor : this.glow;
+    const glowOnly = this.flashLeft <= 0 && this.warnColor === null && this.glow !== null;
     if (this.usesSprite) {
-      if (state) this.body.setTintMode(Phaser.TintModes.FILL).setTint(color);
-      else this.body.clearTint();
+      if (!state) this.body.clearTint();
+      else if (glowOnly) this.body.setTintMode(Phaser.TintModes.MULTIPLY).setTint(color);
+      else this.body.setTintMode(Phaser.TintModes.FILL).setTint(color);
     } else {
       this.body.setFillStyle(state ? color : this._fill);
     }

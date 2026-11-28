@@ -21,7 +21,10 @@ export class Particles {
     }
     /** @type {Record<string, Phaser.GameObjects.Particles.ParticleEmitter>} */
     this.emitters = {};
+    /** Per-emit colour (0xRRGGBB) read by each emitter's tint function; null = the preset's own tints. */
+    this.override = null;
     for (const [name, p] of Object.entries(T.presets)) {
+      const tints = p.tint.map(hex);
       this.emitters[name] = scene.add.particles(0, 0, TEX, {
         emitting: false,
         lifespan: range(p.life),
@@ -29,7 +32,8 @@ export class Particles {
         scale: { start: p.scale[0], end: p.scale[1] },
         alpha: { start: p.alpha?.[0] ?? 1, end: p.alpha?.[1] ?? 0 },
         gravityY: p.gravityY,
-        tint: p.tint.map(hex),
+        // Phaser 4 ignores setParticleTint() at emit time; a function-valued tint is evaluated per particle.
+        tint: { onEmit: () => this.override ?? tints[(Math.random() * tints.length) | 0] },
         maxParticles: 0,
       }).setDepth(depth);
     }
@@ -63,9 +67,9 @@ export class Particles {
     const room = FX_TUNING.particles.maxAlive - this.alive;
     const n = Math.min(want, Math.max(0, room));
     if (n <= 0) return;
-    if (opts.color) e.setParticleTint(hex(opts.color));
-    else e.setParticleTint(undefined);
+    this.override = opts.color ? hex(opts.color) : null;
     e.explode(n, x, y);
+    this.override = null;
   }
 
   _ring(x, y, opts) {
