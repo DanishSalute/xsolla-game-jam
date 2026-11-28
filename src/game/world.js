@@ -6,6 +6,7 @@ import { Player } from './player/player.js';
 import { AttackInstance } from './combat/attack-instance.js';
 import { resolve } from './combat/resolver.js';
 import { ProjectilePool } from './projectiles/projectile-pool.js';
+import { Hazards } from './combat/hazards.js';
 import { Mob } from './mobs/mob.js';
 import { getMobDef, scaledDef } from './mobs/defs.js';
 import { EVENTS } from '../core/events.js';
@@ -28,8 +29,9 @@ export class World {
     this.projectiles = this.projectilePool.live;
     /** @type {import('../core/types.js').TelegraphView[]} */
     this.telegraphs = [];
-    /** @type {import('../core/types.js').HazardView[]} */
-    this.hazards = [];
+    this.hazardSystem = new Hazards(bus);
+    /** @type {import('../core/types.js').HazardView[]} live puddles (read API), managed by hazardSystem */
+    this.hazards = this.hazardSystem.live;
     /** @type {AttackInstance[]} live hitboxes, checked by the resolver every step */
     this.attacks = [];
     /** Debug: mob attacks never hurt (window.__jam.cheat.godMode). */
@@ -67,7 +69,7 @@ export class World {
   clearRound() {
     this.projectilePool.clear('mob');
     this.telegraphs.length = 0;
-    this.hazards.length = 0;
+    this.hazardSystem.clear();
     for (const a of this.attacks) if (a.team === 'mob') { a.activeTo = this.time; a.checked = true; }
   }
 
@@ -78,6 +80,7 @@ export class World {
     this.player.update(step, input, this);
     if (this.mob) this.mob.update(step, this);
     this.projectilePool.update(step, this);
+    this.hazardSystem.update(step);
     // 4. every hit, Perfect Dodge and death
     resolve(this, this.bus);
     // 5. drop expired attacks and dead projectiles (in place, no allocation)

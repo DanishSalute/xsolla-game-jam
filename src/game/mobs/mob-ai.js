@@ -1,10 +1,11 @@
 // Mob AI: one shared state machine for every mob (docs/architecture/04-gameplay-spec.md §2).
-// States: intro, move, telegraph, locked, active, recover, stagger, roar, dead (+ down, blink in task 9b).
+// States: intro, move, telegraph, locked, active, recover, stagger, roar, down, blink, dead.
 // All mob-specific behaviour comes from MobDef data and the attack patterns.
 import { EVENTS } from '../../core/events.js';
 import { TUNING } from '../tuning.js';
 import { ATTACKS } from './attacks/index.js';
-import { checkPhase, applyPhase } from './phases.js';
+import { checkPhase, applyPhase, revivePhase } from './phases.js';
+import { blink } from './abilities/blink.js';
 
 const T = TUNING.mob;
 const HOP_PERIOD = 0.6;
@@ -37,6 +38,7 @@ export class MobAI {
         if (m.stateTime >= T.introTime) m.setState('move');
         break;
       case 'move':
+        if (blink.canStart(m, world)) { blink.start(m, world, this.rng); break; }
         this.move(step, world);
         this.faceTarget(world);
         if (world.time >= this.nextAttackAt && world.player.state !== 'dead') {
@@ -63,6 +65,12 @@ export class MobAI {
         break;
       case 'roar':
         if (m.stateTime >= T.roarTime) m.setState('move');
+        break;
+      case 'blink':
+        if (blink.update(m, step, world)) m.setState('move');
+        break;
+      case 'down':
+        if (m.stateTime >= m.def.revive.downTime) this.rise(world);
         break;
       case 'dead':
         if (m.stateTime >= T.deadTime) m.removed = true;
@@ -171,11 +179,27 @@ export class MobAI {
     if (phase) this.enterPhase(phase, world);
   }
 
-  /** @returns {'dead'|'down'} */
+  /** First death of a mob with `revive` = down (Rise Again); otherwise dead. @returns {'dead'|'down'} */
   onKilled(world) {
+    const m = this.mob;
     this.cancel(world);
-    this.mob.setState('dead');
-    return 'dead'; // task 9b: zombie returns 'down' the first time (Rise Again)
+    if (m.def.revive && !m.revived) {
+      m.revived = true;
+      m.setState('down');
+      return 'down';
+    }
+    m.setState('dead');
+    return 'dead';
+  }
+
+  /** Zombie Rise Again: back to `revive.hpRatio` of max HP, then roar into the revive phase. */
+  rise(world) {
+    const m = this.mob;
+    m.health.setCurrent(Math.round(m.health.max * m.def.revive.hpRatio));
+    this.bus.emit(EVENTS.MOB_RISE, { id: m.id, mobId: m.mobId, hp: m.health.current, maxHp: m.health.max });
+    const phase = revivePhase(m);
+    if (phase) this.enterPhase(phase, world);
+    else m.setState('move');
   }
 
   enterPhase(phase, world) {
