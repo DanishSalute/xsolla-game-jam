@@ -1,7 +1,13 @@
 // Lane B tunables: effect strengths, particle presets, colours. Starting values in
-// docs/architecture/04-gameplay-spec.md §7. Skeleton only holds placeholder sizes.
+// docs/architecture/04-gameplay-spec.md §7.
 
 export const FX_TUNING = Object.freeze({
   placeholder: { playerSize: 14, mobSize: 30, alpha: 1 },
   depth: { perLayer: 10000 }, // depth = layer * perLayer + y (y-sort inside a layer)
+  // Ground shadow: ellipse at (x, y); shrinks and fades as the body rises (z).
+  shadow: { widthMul: 2.0, heightMul: 0.8, alpha: 0.35, zShrink: 0.01, minScale: 0.5 },
+  // Invulnerable actors blink between these alphas.
+  blink: { hz: 6, low: 0.45 },
+  // Squash & stretch eases back to 1 at this rate (per second).
+  squashRecover: 14,
 });
