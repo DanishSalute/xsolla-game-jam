@@ -44,8 +44,8 @@ Lanes: **A** Gameplay (Danish, also lead) · **B** Juice/VFX (Fanturu) · **C** 
 | C6 | Icon 256² + cover 1360×850 (was #23), from gameplay with real sprites | C | | M4 | todo | files in `assets/store/`, under size limits |
 | C7 | HUD/screens polish (was #15, #16): "click to play" focus prompt for the iframe, how-to on title, check at 960×540 and phone width | C | | M4 | todo | readable at every size; focus prompt appears until first click |
 | C8 | Final publish + submit (`/jam-publish`) | C | | M5 | todo | submitted; visible on the jam page |
-| B0 | Post pass: chroma, vignette, flash, desaturate (was #20) | B | Fanturu | M3 | doing | perfect dodge and death look distinct; flash ≤ 3 Hz |
-| B1 | Phase-2 look: swap to `<sprite>.p2` when `mob.phase >= 2`, tint fallback | B | | M3 | todo | slime/zombie/witch look different after the roar |
+| B0 | Post pass: chroma, vignette, flash, desaturate (was #20) | B | Fanturu | M3 | done | perfect dodge and death look distinct; flash ≤ 3 Hz |
+| B1 | Phase-2 look: swap to `<sprite>.p2` when `mob.phase >= 2`, tint fallback | B | Fanturu | M3 | doing | slime/zombie/witch look different after the roar |
 | B2 | Sprite animations from manifest `anims` (idle, move, telegraph, attack, recover, stagger, roar, dead) with placeholder fallback | B | | M3 | todo | animated where frames exist, static otherwise |
 | B3 | Readability pass on the real arena background: telegraph contrast, shadows, float-text size | B | | M3 | todo | each telegraph is clear in a screenshot at 1× |
 | B4 | Performance: 60 fps on a mid laptop, particle cap respected, no per-frame allocations | B | | M4 | todo | 3-minute run without drops in the Performance panel |
