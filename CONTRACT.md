@@ -37,8 +37,7 @@ won't start other work until onboarding is done. If this file changes, everyone 
 8. **Agents never merge to `main`.** Every change reaches `main` only through a pull request that
    the lead (DanishSalute) reviews and merges. The agent pushes its branch, opens the PR, posts the
    link and stops. No `gh pr merge`, no direct `git push` to `main`, no force push
-   (`--force`, `-f`, `--force-with-lease`) to `main` or to anyone else's branch. A ruleset on
-   GitHub and deny rules in `.claude/settings.json` back this up.
+   (`--force`, `-f`, `--force-with-lease`) to `main` or to anyone else's branch.
 9. **No new mechanics** after the concept is locked; juice is welcome. Feature freeze Sun 29 Nov
    10:30 KL — after that, crash and soft-lock fixes only.
 10. **Write decisions down** in `DECISIONS.md`. A decision only in your chat doesn't exist for the team.
