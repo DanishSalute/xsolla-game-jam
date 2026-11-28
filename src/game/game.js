@@ -80,6 +80,7 @@ export class Game {
       this.scheduleEnd(true, F.victoryDelay);
     } else {
       this._world.player.heal(F.betweenHeal);
+      this._world.player.stamina.fill();
       this.phaseTimer = F.betweenTime;
       this.flow.set('between');
     }

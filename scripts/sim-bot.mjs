@@ -105,7 +105,7 @@ export function botFrame(t) {
 
   // 1. Dodge: find the threat that lands soonest and dodge when it is inside the lead window.
   let dir = null;
-  if (p.dodge.cooldown <= 0) {
+  if (p.dodge.cooldown <= 0 && p.stamina.hasCharge) {
     for (const tel of w.telegraphs) {
       if (tel.duration - tel.t > LEAD || !hits(tel.shape, p.x, p.y, p.radius)) continue;
       if (tel.shape.type === 'capsule') {

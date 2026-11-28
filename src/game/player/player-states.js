@@ -18,7 +18,7 @@ function walk(p, step, input, speedMul = 1) {
 
 /** Dodge, strike or skill if pressed and allowed. @returns {boolean} state changed */
 function tryActions(p, input, world) {
-  if (p.dodge.cooldown <= 0 && input.consume('dodge')) { p.go('dodge', world, input); return true; }
+  if (p.dodge.cooldown <= 0 && p.stamina.hasCharge && input.consume('dodge')) { p.stamina.spend(); p.go('dodge', world, input); return true; }
   if (p.strikeCooldown <= 0 && input.consume('strike')) { p.go('strike', world, input); return true; }
   if (input.consume('skill')) {
     if (p.focus.isFull) { p.go('skill', world, input); return true; }

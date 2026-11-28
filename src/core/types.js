@@ -33,6 +33,7 @@
 
 /** @typedef {ActorView & {
  *   focus: { value: number, max: number, isFull: boolean },
+ *   stamina: { charges: number, max: number, progress: number },
  *   dodge: { active: boolean, dirX: number, dirY: number },
  * }} PlayerView */
 

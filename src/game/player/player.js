@@ -3,6 +3,7 @@
 import { EVENTS } from '../../core/events.js';
 import { Actor } from '../actor/actor.js';
 import { FocusMeter } from './focus.js';
+import { Stamina } from './stamina.js';
 import { PLAYER_STATES } from './player-states.js';
 import { TUNING } from '../tuning.js';
 
@@ -12,6 +13,7 @@ export class Player extends Actor {
     super({ id, kind: 'player', x, y, radius: TUNING.player.radius, hp: TUNING.player.hp, drag: TUNING.player.knockbackDrag });
     this.bus = bus;
     this.focus = new FocusMeter(TUNING.perfect.focusMax, bus);
+    this.stamina = new Stamina(TUNING.stamina.charges, TUNING.stamina.regen, bus);
     /** Dodge data. `active`, `dirX`, `dirY` are read API; the rest is for the resolver (task 8). */
     this.dodge = { active: false, dirX: 1, dirY: 0, startedAt: -99, fromX: x, fromY: y, perfectAwarded: false, cooldown: 0 };
     this.strikeCooldown = 0;
@@ -30,6 +32,7 @@ export class Player extends Actor {
   update(step, input, world) {
     super.update(step);
     if (this.dodge.cooldown > 0) this.dodge.cooldown -= step;
+    this.stamina.update(step);
     if (this.strikeCooldown > 0) this.strikeCooldown -= step;
     PLAYER_STATES[this.state].update(this, step, input, world);
     world.clampToArena(this);
