@@ -21,7 +21,7 @@ html, body {
 #stage { position: fixed; inset: 0; }
 #game { position: absolute; inset: 0; }
 #game canvas { display: block; image-rendering: pixelated; }
-#ui { position: absolute; inset: 0; pointer-events: none; }
+#ui { position: absolute; inset: 0; pointer-events: none; --u: 2px; font-size: calc(var(--u) * 7); }
 
 .screen {
   position: absolute;
@@ -44,3 +44,46 @@ html, body {
 
 @keyframes blink { 50% { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) { .screen .hint { animation: none; } }
+
+/* ---------- HUD (sizes in game pixels via --u) ---------- */
+.hud { position: absolute; inset: 0; pointer-events: none; text-shadow: calc(var(--u) * 0.6) calc(var(--u) * 0.6) 0 var(--ink); }
+.hud[hidden] { display: none; }
+.hud-left { position: absolute; left: calc(var(--u) * 8); top: calc(var(--u) * 6); width: calc(var(--u) * 120); }
+.hud-right { position: absolute; right: calc(var(--u) * 8); top: calc(var(--u) * 6); width: calc(var(--u) * 150); text-align: right; }
+.hud-right[hidden] { display: none; }
+.hud-label { font-weight: bold; letter-spacing: 0.06em; margin-bottom: calc(var(--u) * 2); }
+.bar { position: relative; height: calc(var(--u) * 7); background: #2a2f40; border: calc(var(--u) * 1) solid var(--ink); }
+.bar-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: #5be37a; transition: width 0.15s; }
+.hud-right .bar-fill { left: auto; right: 0; }
+.bar-fill.low { background: #ff5b6e; }
+.bar-text { position: absolute; inset: 0; font-size: calc(var(--u) * 5.5); line-height: calc(var(--u) * 7); padding-left: calc(var(--u) * 2); }
+.bar.shake { animation: barshake 0.25s; }
+@keyframes barshake { 25% { transform: translateX(calc(var(--u) * -2)); } 75% { transform: translateX(calc(var(--u) * 2)); } }
+.focus { margin-top: calc(var(--u) * 3); display: flex; align-items: center; gap: calc(var(--u) * 3); }
+.focus-label { color: #7fe3ff; font-weight: bold; font-size: calc(var(--u) * 6); }
+.pip { width: calc(var(--u) * 7); height: calc(var(--u) * 7); border-radius: 50%; background: #2a2f40; border: calc(var(--u) * 1) solid var(--ink); transition: transform 0.15s; }
+.pip.on { background: #7fe3ff; transform: scale(1.15); }
+.pip.on.full { background: var(--focus); box-shadow: 0 0 calc(var(--u) * 4) var(--focus); }
+.hud-phase { color: var(--torch); font-weight: bold; margin-top: calc(var(--u) * 2); font-size: calc(var(--u) * 6); }
+.hud-bottom { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 4); text-align: center; font-size: calc(var(--u) * 5.5); opacity: 0.75; }
+
+/* ---------- round banner ---------- */
+.banner { position: absolute; left: 0; right: 0; top: 34%; text-align: center; opacity: 0; pointer-events: none; text-shadow: calc(var(--u) * 1) calc(var(--u) * 1) 0 var(--ink); }
+.banner.show { animation: banner 1.6s ease-out forwards; }
+.banner-big { font-size: calc(var(--u) * 26); font-weight: bold; color: var(--torch); letter-spacing: 0.08em; }
+.banner-small { font-size: calc(var(--u) * 9); color: var(--bone); }
+@keyframes banner { 0% { opacity: 0; transform: scale(1.6); } 15% { opacity: 1; transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(calc(var(--u) * -8)); } }
+
+/* ---------- screens (scale with the canvas) ---------- */
+.screen h1 { font-size: calc(var(--u) * 40); }
+.screen h2 { font-size: calc(var(--u) * 26); }
+.screen .tagline { font-size: calc(var(--u) * 9); }
+.screen .hint { font-size: calc(var(--u) * 7); }
+.screen .red { color: #ff5b6e; }
+.screen .gold { color: var(--focus); }
+.screen .controls { display: flex; gap: calc(var(--u) * 10); font-size: calc(var(--u) * 7); margin-top: calc(var(--u) * 6); flex-wrap: wrap; justify-content: center; }
+.screen .controls b { color: var(--focus); }
+.screen .rule { font-size: calc(var(--u) * 6.5); opacity: 0.85; max-width: 80%; margin: calc(var(--u) * 4) 0 0; }
+.screen .rule b { color: #7fe3ff; }
+.screen .stats { font-size: calc(var(--u) * 8); margin: calc(var(--u) * 4) 0 0; line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) { .banner.show { animation-duration: 0.01s; opacity: 1; } .bar.shake { animation: none; } }

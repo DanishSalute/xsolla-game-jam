@@ -23,6 +23,7 @@ export class ViewSystem {
   /** @param {number} realDt seconds, unscaled (views keep animating during hitstop) */
   update(realDt) {
     const w = this.game.world;
+    this.arena.update(realDt);
     this.player.sync(w.player, realDt);
 
     const m = w.mob && !w.mob.removed ? w.mob : null;

@@ -1,8 +1,11 @@
-// Ui facade (lane C): DOM HUD, screens, audio. Skeleton version: title + pause screens only.
-// Tasks 15-17 add the HUD, the full screens and the audio player behind the same methods.
+// Ui facade (lane C): DOM HUD, screens, round banner and audio.
 // Talks to gameplay only through ui:* events (docs/architecture/02-events.md).
+// The #ui layer is kept exactly over the (letterboxed) canvas; CSS var --u = 1 game pixel in CSS px.
 import { EVENTS } from '../core/events.js';
-import { UI_TUNING } from './tuning.js';
+import { WORLD } from '../core/config.js';
+import { Hud } from './hud.js';
+import { Screens } from './screens.js';
+import { AudioPlayer } from './audio.js';
 
 export class Ui {
   /** @param {{ root: HTMLElement, game: import('../game/game.js').Game,
@@ -12,39 +15,44 @@ export class Ui {
     this.game = game;
     this.bus = bus;
     this.input = input;
-    this.screens = {};
+    this.muted = false;
+    this.lastRect = '';
   }
 
   async load() {
-    this.screens.title = this.makeScreen('title', `
-      <h1>${UI_TUNING.title}</h1>
-      <p class="tagline">${UI_TUNING.tagline}</p>
-      <p class="hint">${UI_TUNING.startHint}</p>`, () => this.bus.emit(EVENTS.UI_START, {}));
-    this.screens.paused = this.makeScreen('paused', `
-      <h2>PAUSED</h2>
-      <p class="hint">${UI_TUNING.pauseHint}</p>`, () => this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}));
-    this.bus.on(EVENTS.GAME_STATE, ({ to }) => this.show(to));
-    this.show(this.game.state);
-  }
-
-  /** @param {string} name @param {string} html @param {() => void} onActivate */
-  makeScreen(name, html, onActivate) {
-    const el = document.createElement('div');
-    el.className = `screen screen-${name}`;
-    el.innerHTML = html;
-    el.hidden = true;
-    el.addEventListener('pointerdown', (e) => { e.preventDefault(); onActivate(); });
-    this.root.appendChild(el);
-    return el;
-  }
-
-  /** @param {string} state FlowState */
-  show(state) {
-    for (const [name, el] of Object.entries(this.screens)) el.hidden = name !== state;
+    this.hud = new Hud(this.root);
+    this.screens = new Screens(this.root, this.bus);
+    this.audio = new AudioPlayer(this.bus);
+    this.bus.on(EVENTS.PLAYER_HURT, () => this.hud.hurt());
+    this.screens.show(this.game.state);
   }
 
   /** @param {number} realDt */
   update(realDt) {
+    this.fitToCanvas();
     if (this.game.state === 'title' && this.input.consume('confirm')) this.bus.emit(EVENTS.UI_START, {});
+    if (this.input.consume('mute')) {
+      this.muted = !this.muted;
+      this.bus.emit(EVENTS.UI_MUTE, { muted: this.muted });
+    }
+    this.hud.update(this.game);
+  }
+
+  /** Match #ui to the canvas rectangle (Phaser FIT letterboxes it). */
+  fitToCanvas() {
+    const c = document.querySelector('#game canvas');
+    if (!c) return;
+    const r = c.getBoundingClientRect();
+    const key = `${r.left}|${r.top}|${r.width}|${r.height}`;
+    if (key === this.lastRect) return;
+    this.lastRect = key;
+    const s = this.root.style;
+    s.left = `${r.left}px`;
+    s.top = `${r.top}px`;
+    s.width = `${r.width}px`;
+    s.height = `${r.height}px`;
+    s.right = 'auto';
+    s.bottom = 'auto';
+    s.setProperty('--u', `${r.width / WORLD.W}px`);
   }
 }
