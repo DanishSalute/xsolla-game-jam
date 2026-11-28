@@ -22,3 +22,4 @@ Test (UI/UX, max 5 steps):
 - plan: card written (user asked for walk animation + more detailed player sprite)
 - build: one generated pose image (assets/_raw/player-v2.png, git-ignored) -> scripts/build-player-sheet.py builds 10 frames of 44x46; walk built from idle by moving each leg +-2 px, 1 px body bob, 1 px shield swing
 - test: in-browser PASS: move anim cycles frames 1-4 while D held, idle after release, no console errors; sim-test 14/14
+- review: lead (Danish) approved merge, diff-id efa22d8c
