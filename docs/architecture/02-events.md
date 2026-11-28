@@ -20,7 +20,7 @@ Rules:
 | `game:boot` | main | `{}` | ui (title), sdk |
 | `game:state` | game/flow | `{ from, to }` | ui/screens, ui/audio (music), fx (dim on pause) |
 | `run:start` | game/flow | `{ runIndex, seed }` | fx (clear), ui (reset HUD) |
-| `run:end` | game/flow | `{ kills, perfects, time, best, isNewBest, seed }` | ui/screens, ui/save, sdk |
+| `run:end` | game/flow | `{ won, roundsCleared, perfects, time, best, isNewBest, seed }` (`won` = beat all 3 rounds) | ui/screens, ui/save, sdk |
 | `round:intro` | game/rounds | `{ index, mobId, name, level }` | ui ("A WILD … APPEARS"), fx (spawn effect), audio |
 | `round:clear` | game/rounds | `{ index, mobId }` | ui, fx, audio |
 

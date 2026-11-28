@@ -6,7 +6,7 @@ so each agent sees the same shapes without reading the other lanes' code.
 ## Core types
 
 ```js
-/** @typedef {'boot'|'title'|'intro'|'fighting'|'between'|'paused'|'gameover'} FlowState */
+/** @typedef {'boot'|'title'|'intro'|'fighting'|'between'|'paused'|'gameover'|'victory'} FlowState */
 /** @typedef {'player'|'mob'} Team */
 /** Pattern names (mob attacks) plus the player's two attack kinds.
  * @typedef {'lunge'|'slam'|'volley'|'swipe'|'lob'|'strike'|'skill'} AttackKind */

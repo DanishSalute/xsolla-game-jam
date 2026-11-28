@@ -139,7 +139,7 @@ export class Game {
 ### flow.js
 ```js
 export class GameFlow {
-  state                            // 'boot'|'title'|'intro'|'fighting'|'between'|'paused'|'gameover'
+  state                            // 'boot'|'title'|'intro'|'fighting'|'between'|'paused'|'gameover'|'victory'
   set(next)                        // emits game:state {from,to}; validates against allowed transitions
   update(step)                     // intro/between timers
 }

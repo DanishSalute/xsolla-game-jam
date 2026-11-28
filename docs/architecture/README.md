@@ -1,4 +1,4 @@
-# Architecture — Arena Duel (working title)
+# Architecture — Die Once
 
 Status: **draft v1, 28 Nov**. Written for the concept in `docs/game-ideas/02-idea-realtime-mob-duel.md`
 and the prototype in `prototypes/mob-duel/`. Changes to anything marked **contract** go through
@@ -108,6 +108,8 @@ boot ─► title ─(ui:start)─► intro ─► fighting ─(mob dead)─► 
                                       paused
                                        │
                              (player dead) ─► gameover ─(ui:restart)─► intro (run 1)
+
+            (round 3 mob dead) ─► victory ─(ui:restart)─► intro (run 1)
 ```
 Owned by `src/game/flow.js` (A). Each change emits `game:state {from, to}` so UI can show screens
 without knowing why the state changed.
