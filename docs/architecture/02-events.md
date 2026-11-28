@@ -70,7 +70,7 @@ Rules:
 
 | Name | Emitted by | Payload | Typical listeners |
 |---|---|---|---|
-| `score:changed` | game/score | `{ kills, perfects }` | ui (counter bump) |
+| `score:changed` | game/score | `{ roundsCleared, perfects }` | ui (counter bump) |
 
 ## Intents from UI and SDK (the only way C talks to gameplay)
 
