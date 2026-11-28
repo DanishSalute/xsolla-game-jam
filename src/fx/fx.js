@@ -27,6 +27,8 @@ export class Fx {
     this.scene = null;
     /** @type {ViewSystem|null} */
     this.views = null;
+    /** Effect toolkit (task 13); task 14's juice.js maps events onto it. @type {{ particles: Particles, floatText: FloatText, cameraFx: CameraFx }|null} */
+    this.toolkit = null;
     /** Asset manifest (assets/manifest.json, lane C). Null until it exists: views use placeholders. */
     this.manifest = null;
     /** @type {((realDt: number) => void)|null} */
@@ -73,13 +75,8 @@ export class Fx {
   onSceneCreate(scene) {
     this.scene = scene;
     this.views = new ViewSystem(scene, this.game);
-    this.particles = new Particles(scene);
-    this.text = new FloatText(scene);
-    this.cam = new CameraFx(scene);
-    installJuice({
-      bus: this.bus, clock: this.clock, game: this.game,
-      particles: this.particles, text: this.text, cam: this.cam, views: () => this.views,
-    });
+    this.toolkit = { particles: new Particles(scene), floatText: new FloatText(scene), cameraFx: new CameraFx(scene) };
+    installJuice({ scene, bus: this.bus, clock: this.clock, game: this.game, toolkit: this.toolkit, views: () => this.views });
     this._resolveLoad?.();
   }
 
@@ -91,6 +88,27 @@ export class Fx {
   /** Sync views to the world. Read-only access to game state. */
   update(realDt, _simDt) {
     this.views?.update(realDt);
+    // Real-time: effects keep running during hitstop and slow-mo.
+    const t = this.toolkit;
+    if (t) { t.particles.update(realDt); t.floatText.update(realDt); t.cameraFx.update(realDt); }
+  }
+
+  /**
+   * Debug hook (window.__jam.fx.debug): fire one effect at the player. Not used by gameplay.
+   * @param {'sparks'|'dust'|'ring'|'burst'|'puff'|'shards'|'text'|'shake'|'zoom'|'flash'} name
+   */
+  debug(name) {
+    const t = this.toolkit;
+    if (!t) return false;
+    const p = this.game.world.player;
+    const x = Math.round(p.x);
+    const y = Math.round(p.y - p.z);
+    if (name === 'text') t.floatText.spawn('42', x, y - 12, 'damage');
+    else if (name === 'shake') t.cameraFx.shake(0.6);
+    else if (name === 'zoom') t.cameraFx.punchZoom(0.12, 0.2);
+    else if (name === 'flash') return t.cameraFx.flash(0xffffff, 0.12);
+    else t.particles.emit(name, x, y);
+    return true;
   }
 
   /** Phaser renders after scene.update on its own; kept for the documented API. */

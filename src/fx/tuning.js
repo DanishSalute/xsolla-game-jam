@@ -20,6 +20,37 @@ export const FX_TUNING = Object.freeze({
     gasp: { lean: 3, time: 0.5 },
     colors: ['#d9b87c', '#c23b3b', '#5f8f3e', '#9b6bff', '#ff9a3c', '#f1e9d2'],
   },
+  // Effect toolkit (task 13). Particle presets: emitter config + default count. Ring is a pooled shape.
+  particles: {
+    maxAlive: 160,
+    presets: {
+      sparks: { count: 12, speed: [60, 170], life: [250, 480], scale: [1.1, 0], gravityY: 220, tint: ['#fff4c2', '#ffe27a', '#ff9a3c'] },
+      dust: { count: 8, speed: [15, 55], life: [380, 700], scale: [1.4, 0.4], alpha: [0.7, 0], gravityY: -10, tint: ['#d9b87c', '#7a5232'] },
+      burst: { count: 30, speed: [50, 200], life: [350, 650], scale: [1.6, 0], gravityY: 60, tint: ['#ffffff'] },
+      puff: { count: 5, speed: [10, 40], life: [250, 420], scale: [1.2, 0.2], alpha: [0.8, 0], gravityY: 0, tint: ['#f1e9d2'] },
+      shards: { count: 10, speed: [60, 190], life: [400, 700], scale: [1.4, 0.6], gravityY: 340, tint: ['#9b6bff', '#7fe3ff'] },
+    },
+    ring: { pool: 6, life: 0.35, from: 0.2, to: 1, width: 2, color: '#7fe3ff', radius: 30 },
+  },
+  text: {
+    pool: 24, rise: 26, life: 0.8, font: 'monospace',
+    styles: {
+      damage: { size: 10, color: '#ffffff' },
+      big: { size: 16, color: '#ffe27a' },
+      perfect: { size: 14, color: '#7fe3ff' },
+      ready: { size: 12, color: '#ffe27a' },
+      hurt: { size: 10, color: '#ff5b6e' },
+      heal: { size: 10, color: '#8ff08f' },
+      info: { size: 8, color: '#cfd6e6' },
+      warn: { size: 12, color: '#ff9a3c' },
+      rise: { size: 12, color: '#8ff08f' },
+    },
+  },
+  camera: {
+    shake: { maxOffset: 12, decay: 1.6, freq: 38 }, // trauma 0..1 -> offset = maxOffset * trauma^2
+    zoom: { maxPunch: 0.15 },
+    flash: { minGap: 0.34 }, // seconds: merges flashes so they never exceed 3 Hz
+  },
   // Squash & stretch eases back to 1 at this rate (per second).
   squashRecover: 14,
   // Juice table numbers (src/fx/juice.js). Times in real seconds, shake 0..1.

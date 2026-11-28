@@ -1,65 +1,105 @@
-// Particles and one-shot shapes (lane B): pixel bursts, expanding rings, slash arcs.
-// One Phaser emitter per colour/speed preset, created on first use and reused.
+// Particles (lane B): one reusable Phaser emitter per preset, created once; plus a pooled expanding ring.
+// emit() never creates objects after construction (explode into the existing emitter).
+import Phaser from 'phaser';
 import { LAYERS } from '../core/config.js';
 import { FX_TUNING } from './tuning.js';
+
+const hex = (css) => Phaser.Display.Color.HexStringToColor(css).color;
+const range = ([a, b]) => ({ min: a, max: b });
+const TEX = 'fx-px';
 
 export class Particles {
   /** @param {Phaser.Scene} scene */
   constructor(scene) {
+    const T = FX_TUNING.particles;
     this.scene = scene;
-    this.emitters = new Map();
-    this.depth = LAYERS.PARTICLE * FX_TUNING.depth.perLayer;
-  }
-
-  emitter(color, speed) {
-    const key = `${color}|${speed}`;
-    let e = this.emitters.get(key);
-    if (!e) {
-      e = this.scene.add.particles(0, 0, 'px', {
-        speed: { min: 30 * speed, max: 150 * speed },
-        angle: { min: 0, max: 360 },
-        lifespan: { min: 280, max: 650 },
-        scale: { start: 1.6, end: 0 },
-        alpha: { start: 1, end: 0 },
-        tint: color,
-        emitting: false,
-      }).setDepth(this.depth);
-      this.emitters.set(key, e);
+    const depth = LAYERS.PARTICLE * FX_TUNING.depth.perLayer;
+    if (!scene.textures.exists(TEX)) {
+      const g = scene.make.graphics({ add: false });
+      g.fillStyle(0xffffff, 1).fillRect(0, 0, 3, 3).generateTexture(TEX, 3, 3);
+      g.destroy();
     }
-    return e;
+    /** @type {Record<string, Phaser.GameObjects.Particles.ParticleEmitter>} */
+    this.emitters = {};
+    for (const [name, p] of Object.entries(T.presets)) {
+      this.emitters[name] = scene.add.particles(0, 0, TEX, {
+        emitting: false,
+        lifespan: range(p.life),
+        speed: range(p.speed),
+        scale: { start: p.scale[0], end: p.scale[1] },
+        alpha: { start: p.alpha?.[0] ?? 1, end: p.alpha?.[1] ?? 0 },
+        gravityY: p.gravityY,
+        tint: p.tint.map(hex),
+        maxParticles: 0,
+      }).setDepth(depth);
+    }
+    // Ring: a few stroked circles reused in turn.
+    this.rings = [];
+    for (let i = 0; i < T.ring.pool; i++) {
+      const c = scene.add.circle(0, 0, T.ring.radius).setStrokeStyle(T.ring.width, hex(T.ring.color)).setDepth(depth + 1).setVisible(false);
+      this.rings.push({ shape: c, t: 0, life: 0, radius: T.ring.radius });
+    }
+    this.nextRing = 0;
   }
 
-  /** Pixel burst. @param {number} color 0xRRGGBB @param {number} [speed] multiplier */
-  burst(x, y, color, count, speed = 1) {
-    this.emitter(color, speed).explode(count, x, y);
+  /** Total live particles across all emitters (tests and the cap). */
+  get alive() {
+    let n = 0;
+    for (const e of Object.values(this.emitters)) n += e.getAliveParticleCount?.() ?? 0;
+    return n;
   }
 
-  /** Expanding, fading ring. */
-  ring(x, y, color, radius, ms = 400, width = 3) {
-    const g = this.scene.add.graphics().setDepth(this.depth);
-    this.scene.tweens.addCounter({
-      from: 0, to: 1, duration: ms,
-      onUpdate: (tw) => {
-        const v = tw.getValue();
-        g.clear().lineStyle(width * (1 - v) + 1, color, 1 - v).strokeCircle(x, y, 6 + radius * v);
-      },
-      onComplete: () => g.destroy(),
-    });
+  /**
+   * @param {string} preset sparks | dust | burst | puff | shards | ring
+   * @param {number} x @param {number} y
+   * @param {{ count?: number, color?: string, radius?: number }} [opts]
+   */
+  emit(preset, x, y, opts = {}) {
+    if (preset === 'ring') return this._ring(x, y, opts);
+    const e = this.emitters[preset];
+    if (!e) return;
+    const p = FX_TUNING.particles.presets[preset];
+    const want = opts.count ?? p.count;
+    const room = FX_TUNING.particles.maxAlive - this.alive;
+    const n = Math.min(want, Math.max(0, room));
+    if (n <= 0) return;
+    if (opts.color) e.setParticleTint(hex(opts.color));
+    else e.setParticleTint(undefined);
+    e.explode(n, x, y);
   }
 
-  /** Slash arc around (x, y) facing `angle`. */
-  arc(x, y, radius, angle, color = 0xffffff, ms = 140, spread = 0.9) {
-    const g = this.scene.add.graphics().setDepth(this.depth);
-    this.scene.tweens.addCounter({
-      from: 0, to: 1, duration: ms,
-      onUpdate: (tw) => {
-        const v = tw.getValue();
-        g.clear().lineStyle(4 * (1 - v) + 1, color, 1 - v * 0.8);
-        g.beginPath();
-        g.arc(x, y, radius, angle - spread, angle + spread, false);
-        g.strokePath();
-      },
-      onComplete: () => g.destroy(),
-    });
+  _ring(x, y, opts) {
+    const T = FX_TUNING.particles.ring;
+    const r = this.rings[this.nextRing];
+    this.nextRing = (this.nextRing + 1) % this.rings.length;
+    r.t = 0;
+    r.life = T.life;
+    r.radius = opts.radius ?? T.radius;
+    r.shape.setPosition(Math.round(x), Math.round(y)).setVisible(true);
+    r.shape.setStrokeStyle(T.width, hex(opts.color ?? T.color));
+    r.shape.setScale(T.from).setAlpha(1);
+  }
+
+  /** @param {number} dt real seconds */
+  update(dt) {
+    const T = FX_TUNING.particles.ring;
+    for (const r of this.rings) {
+      if (!r.shape.visible) continue;
+      r.t += dt;
+      const k = Math.min(1, r.t / r.life);
+      r.shape.setScale(T.from + (T.to - T.from) * (1 - (1 - k) * (1 - k)));
+      r.shape.setAlpha(1 - k);
+      if (k >= 1) r.shape.setVisible(false);
+    }
+  }
+
+  clear() {
+    for (const e of Object.values(this.emitters)) e.killAll();
+    for (const r of this.rings) r.shape.setVisible(false);
+  }
+
+  destroy() {
+    for (const e of Object.values(this.emitters)) e.destroy();
+    for (const r of this.rings) r.shape.destroy();
   }
 }

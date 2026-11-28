@@ -1,29 +1,54 @@
-// World-space floating text (lane B): damage numbers, "PERFECT!", "SKILL READY", ...
+// Floating text (lane B): a fixed pool of Phaser Text objects. spawn() reuses the oldest free one
+// (or recycles the oldest live one when the pool is full), so object count never grows.
+import Phaser from 'phaser';
 import { LAYERS } from '../core/config.js';
 import { FX_TUNING } from './tuning.js';
 
 export class FloatText {
   /** @param {Phaser.Scene} scene */
   constructor(scene) {
-    this.scene = scene;
-    this.depth = LAYERS.TEXT * FX_TUNING.depth.perLayer;
+    const T = FX_TUNING.text;
+    this.items = [];
+    for (let i = 0; i < T.pool; i++) {
+      const o = scene.add.text(0, 0, '', { fontFamily: T.font, fontSize: '10px', color: '#ffffff', stroke: '#0e0f17', strokeThickness: 3 })
+        .setOrigin(0.5).setDepth(LAYERS.TEXT * FX_TUNING.depth.perLayer).setVisible(false);
+      this.items.push({ obj: o, t: 0, life: 0, y0: 0, busy: false });
+    }
+    this.next = 0;
   }
 
-  /**
-   * @param {string} text
-   * @param {number} x @param {number} y
-   * @param {{ size?: number, color?: string, rise?: number, ms?: number, pop?: number }} [o]
-   */
-  spawn(text, x, y, { size = 10, color = '#ffffff', rise = 18, ms = 750, pop = 1.4 } = {}) {
-    const t = this.scene.add.text(Math.round(x), Math.round(y), text, {
-      fontFamily: 'ui-monospace, Consolas, monospace', fontSize: `${size}px`, fontStyle: 'bold',
-      color, stroke: '#0e0f17', strokeThickness: Math.max(2, Math.round(size / 4)),
-    }).setOrigin(0.5).setDepth(this.depth).setResolution(4).setScale(pop);
-    this.scene.tweens.add({ targets: t, scale: 1, duration: 120, ease: 'Back.Out' });
-    this.scene.tweens.add({
-      targets: t, y: t.y - rise, alpha: 0, delay: ms * 0.45, duration: ms * 0.55, ease: 'Quad.In',
-      onComplete: () => t.destroy(),
-    });
-    return t;
+  /** Number of texts currently animating (tests). */
+  get active() { return this.items.reduce((n, i) => n + (i.busy ? 1 : 0), 0); }
+
+  /** @param {string|number} text @param {number} x @param {number} y @param {'damage'|'big'|'perfect'|'ready'} [style] */
+  spawn(text, x, y, style = 'damage') {
+    const T = FX_TUNING.text;
+    const s = T.styles[style] ?? T.styles.damage;
+    let it = this.items.find((i) => !i.busy);
+    if (!it) { it = this.items[this.next]; this.next = (this.next + 1) % this.items.length; } // recycle oldest
+    it.busy = true;
+    it.t = 0;
+    it.life = T.life;
+    it.y0 = Math.round(y);
+    it.obj.setText(String(text)).setFontSize(s.size).setColor(s.color)
+      .setPosition(Math.round(x), it.y0).setAlpha(1).setScale(1.3).setVisible(true);
   }
+
+  /** @param {number} dt real seconds */
+  update(dt) {
+    const T = FX_TUNING.text;
+    for (const it of this.items) {
+      if (!it.busy) continue;
+      it.t += dt;
+      const k = Math.min(1, it.t / it.life);
+      it.obj.setY(Math.round(it.y0 - T.rise * (1 - (1 - k) * (1 - k))));
+      it.obj.setScale(1 + 0.3 * Math.max(0, 1 - k * 6)); // quick pop, then settle
+      it.obj.setAlpha(k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4);
+      if (k >= 1) { it.busy = false; it.obj.setVisible(false); }
+    }
+  }
+
+  clear() { for (const it of this.items) { it.busy = false; it.obj.setVisible(false); } }
+
+  destroy() { for (const it of this.items) it.obj.destroy(); this.items.length = 0; }
 }

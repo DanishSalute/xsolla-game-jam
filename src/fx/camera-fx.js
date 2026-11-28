@@ -1,34 +1,67 @@
-// Camera juice (lane B): shake, zoom punch, full-screen colour pulses. Real time, so it keeps
-// moving during hitstop. Phaser 4 camera effects + one overlay rectangle.
-import { WORLD } from '../core/config.js';
+// Camera FX (lane B): trauma shake (offset = max * trauma^2, hard-capped), punch zoom, flash.
+// update(realDt) runs on real time, so effects keep going during hitstop. Readable state for tests:
+// trauma, offsetX/Y, zoomPunch, flashes (count of flashes actually fired).
+import { FX_TUNING } from './tuning.js';
 
 export class CameraFx {
   /** @param {Phaser.Scene} scene */
   constructor(scene) {
-    this.scene = scene;
     this.cam = scene.cameras.main;
-    this.overlay = scene.add.rectangle(0, 0, WORLD.W, WORLD.H, 0xffffff, 1)
-      .setOrigin(0).setScrollFactor(0).setDepth(1e7).setAlpha(0);
-    this.overlayTween = null;
+    this.trauma = 0;
+    this.time = 0;
+    this.offsetX = 0;
+    this.offsetY = 0;
+    this.zoomPunch = 0;
+    this.zoomLeft = 0;
+    this.zoomDur = 0;
+    this.zoomAmt = 0;
+    this.lastFlashAt = -Infinity;
+    this.flashes = 0;
   }
 
-  /** @param {number} strength 0..1 (0.1 tiny, 0.5 heavy) @param {number} [ms] */
-  shake(strength, ms = 180) {
-    this.cam.shake(ms, 0.004 + strength * 0.02, true);
+  /** @param {number} trauma 0..1, added to the current trauma */
+  shake(trauma) { this.trauma = Math.min(1, this.trauma + Math.max(0, trauma)); }
+
+  /** @param {number} amount extra zoom (0.12 = 12 %), capped @param {number} seconds */
+  punchZoom(amount, seconds = 0.15) {
+    this.zoomAmt = Math.min(FX_TUNING.camera.zoom.maxPunch, Math.max(this.zoomAmt * (this.zoomLeft > 0 ? 1 : 0), amount));
+    this.zoomDur = Math.max(0.01, seconds);
+    this.zoomLeft = this.zoomDur;
   }
 
-  /** Zoom in by `amount` (e.g. 0.12) and ease back. */
-  punchZoom(amount, ms = 260) {
-    // A plain tween: Phaser 4.2.1's camera zoomTo() throws ("this.ease is not a function") with an ease name.
-    this.zoomTween?.stop();
-    this.cam.setZoom(1 + amount);
-    this.zoomTween = this.scene.tweens.add({ targets: this.cam, zoom: 1, duration: ms, ease: 'Quad.Out' });
+  /** @param {number} color 0xRRGGBB @param {number} seconds @returns {boolean} false when merged away (max 3 Hz) */
+  flash(color = 0xffffff, seconds = 0.12) {
+    if (this.time - this.lastFlashAt < FX_TUNING.camera.flash.minGap) return false;
+    this.lastFlashAt = this.time;
+    this.flashes++;
+    this.cam.flash(Math.round(seconds * 1000), (color >> 16) & 255, (color >> 8) & 255, color & 255);
+    return true;
   }
 
-  /** Full-screen colour pulse that fades out. @param {number} color 0xRRGGBB */
-  pulse(color, alpha = 0.35, ms = 300) {
-    this.overlayTween?.stop();
-    this.overlay.setFillStyle(color, 1).setAlpha(alpha);
-    this.overlayTween = this.scene.tweens.add({ targets: this.overlay, alpha: 0, duration: ms, ease: 'Quad.Out' });
+  /** @param {number} dt real seconds */
+  update(dt) {
+    const S = FX_TUNING.camera.shake;
+    this.time += dt;
+    this.trauma = Math.max(0, this.trauma - S.decay * dt);
+    const mag = S.maxOffset * this.trauma * this.trauma;
+    // Cheap smooth noise from two sines per axis (no allocation, deterministic).
+    this.offsetX = Math.round(mag * (Math.sin(this.time * S.freq) + Math.sin(this.time * S.freq * 1.7 + 1.3)) * 0.5);
+    this.offsetY = Math.round(mag * (Math.sin(this.time * S.freq * 1.3 + 2.1) + Math.sin(this.time * S.freq * 0.9 + 0.4)) * 0.5);
+    this.cam.setScroll(this.offsetX, this.offsetY);
+
+    if (this.zoomLeft > 0) {
+      this.zoomLeft = Math.max(0, this.zoomLeft - dt);
+      const k = this.zoomLeft / this.zoomDur;
+      this.zoomPunch = this.zoomAmt * k * k;
+    } else {
+      this.zoomPunch = 0;
+      this.zoomAmt = 0;
+    }
+    this.cam.setZoom(1 + this.zoomPunch);
+  }
+
+  reset() {
+    this.trauma = 0; this.zoomLeft = 0; this.zoomPunch = 0; this.zoomAmt = 0;
+    this.cam.setScroll(0, 0); this.cam.setZoom(1);
   }
 }
