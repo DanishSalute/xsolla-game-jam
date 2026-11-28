@@ -18,6 +18,8 @@ export class Mob extends Actor {
     this.name = def.name;
     this.title = def.title;
     this.sprite = def.sprite;
+    /** Placeholder + particle colour (read API). */
+    this.color = def.color;
     this.level = level;
     this.phase = 1;
     /** Attack ids usable right now (phases enable/disable them). */

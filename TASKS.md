@@ -34,5 +34,6 @@ Lanes: **A** Gameplay · **B** Juice/VFX · **C** Art/Audio/UI/SDK/Ship (see CLA
 Phases, dependencies and done-when for each row: `docs/architecture/05-build-order.md`.
 
 ## Requests to other lanes
+- A → B (28 Nov 19:45): `mob.color` is now in the read API (MobView). Please read it instead of `mob.def.color` in `src/fx/views/mob-view.js` (PR #10 review note 2).
 - _(from → to: what you need, e.g. "A → B: need a 'dash' trail effect on `player:dash`")_
 - A → B (28 Nov 18:10): the Slime now fights but is invisible. Tasks 11/12 should draw `world.mob` (placeholder box ok), `world.telegraphs` (circle / capsule / rays shapes, fill `t/duration`, red when `locked`) and `world.projectiles`. Read-only, see `src/core/types.js`.
