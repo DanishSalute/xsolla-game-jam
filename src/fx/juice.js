@@ -57,11 +57,29 @@ export function installJuice({ scene, bus, clock, game, toolkit, views, post = n
   });
 
   on(EVENTS.PLAYER_STRIKE, (e) => {
-    // Anime slash: bold outer sweep + bright inner core, centered in front of player
-    const ox = e.x + Math.cos(e.angle) * 14;
-    const oy = e.y + Math.sin(e.angle) * 14;
-    slash(ox, oy, 24, e.angle, NUM.gold, 1.25, 140, 6, 0.9); // outer bold arc
-    slash(ox, oy, 22, e.angle, NUM.white, 1.05, 110, 2.5, 1.0); // inner white core
+    const step = e.comboStep ?? 1;
+    const ox = e.x + Math.cos(e.angle) * (step === 3 ? 20 : 14);
+    const oy = e.y + Math.sin(e.angle) * (step === 3 ? 20 : 14);
+
+    if (step === 1) {
+      slash(ox, oy, 24, e.angle, NUM.gold, 1.25, 140, 6, 0.9); // outer bold arc
+      slash(ox, oy, 22, e.angle, NUM.white, 1.05, 110, 2.5, 1.0); // inner white core
+    } else if (step === 2) {
+      // Rising crescent slash
+      slash(ox, oy, 28, e.angle, NUM.gold, 1.35, 160, 7, 0.9);
+      slash(ox, oy, 25, e.angle, NUM.white, 1.15, 120, 3.0, 1.0);
+      T.spawn('2 HIT!', e.x, e.y - 18, 'ready');
+      spawn('sparks', ox, oy, { count: 8, color: COL.gold });
+    } else if (step === 3) {
+      // Heavy charge finisher: piercing blast, clean visual sparks, minimal camera punch
+      slash(ox, oy, 36, e.angle, NUM.gold, 1.6, 90, 10, 0.9);
+      slash(ox, oy, 32, e.angle, NUM.white, 1.3, 70, 4.0, 1.0);
+      C.shake(0.08);
+      C.punchZoom(0.02, 0.12);
+      spawn('ring', ox, oy, { color: COL.gold, radius: 45 });
+      spawn('sparks', ox, oy, { count: 24, color: COL.gold });
+      T.spawn('FINISHER!', e.x, e.y - 24, 'big');
+    }
   });
 
   on(EVENTS.PLAYER_SKILL, (e) => {

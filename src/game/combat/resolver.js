@@ -118,6 +118,7 @@ function hurtPlayer(world, bus, damage, knockback, kind, fromX, fromY) {
 function hitMob(world, bus, m, a) {
   const res = m.health.damage(a.damage);
   const p = world.player;
+  if (a.kind === 'strike') p.lastStrikeConnected = true;
   const dx = m.x - p.x, dy = m.y - p.y;
   const l = Math.hypot(dx, dy) || 1;
   if (a.knockback > 0) m.body.push(dx / l, dy / l, a.knockback);

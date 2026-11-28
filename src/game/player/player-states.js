@@ -19,7 +19,17 @@ function walk(p, step, input, speedMul = 1) {
 /** Dodge, strike or skill if pressed and allowed. @returns {boolean} state changed */
 function tryActions(p, input, world) {
   if (p.dodge.cooldown <= 0 && p.stamina.hasCharge && input.consume('dodge')) { p.stamina.spend(); p.go('dodge', world, input); return true; }
-  if (p.strikeCooldown <= 0 && input.consume('strike')) { p.go('strike', world, input); return true; }
+  if (p.strikeCooldown <= 0 && input.consume('strike')) {
+    const C = T.combo;
+    const inWindow = (world.time - p.lastStrikeTime) <= C.window;
+    let nextStep = 1;
+    if (p.lastStrikeConnected && inWindow && p.comboStep >= 1 && p.comboStep < 3) {
+      nextStep = p.comboStep + 1;
+    }
+    const stateName = nextStep === 3 ? 'strike3' : nextStep === 2 ? 'strike2' : 'strike';
+    p.go(stateName, world, input);
+    return true;
+  }
   if (input.consume('skill')) {
     if (p.focus.isFull) { p.go('skill', world, input); return true; }
     p.bus.emit(EVENTS.PLAYER_SKILL_DENIED, { x: p.x, y: p.y, reason: 'noFocus' });
@@ -76,31 +86,51 @@ const dodge = {
   },
 };
 
-const strike = {
-  enter(p, world) {
-    p.strikeCooldown = T.strike.cooldown;
-    const mob = world.mob;
-    let angle = Math.atan2(p.facingY, p.facingX);
-    if (mob && Math.hypot(mob.x - p.x, mob.y - p.y) <= T.strike.softLock + mob.radius) {
-      angle = Math.atan2(mob.y - p.y, mob.x - p.x);
-      p.face(Math.cos(angle), Math.sin(angle));
-    }
-    p.strikeAngle = angle;
-    world.spawnAttack({
-      ownerId: p.id, team: 'player', kind: 'strike',
-      shape: { type: 'circle', x: p.x + Math.cos(angle) * T.strike.reach, y: p.y + Math.sin(angle) * T.strike.reach, r: T.strike.radius },
-      damage: T.strike.damage, knockback: T.strike.knockback, big: false, duration: T.strike.active,
-    });
-    p.bus.emit(EVENTS.PLAYER_STRIKE, { x: p.x, y: p.y, angle });
-  },
-  update(p, step, input, world) {
-    // Dodge cancels the strike: defence always wins.
-    if (p.dodge.cooldown <= 0 && input.consume('dodge')) { p.go('dodge', world, input); return; }
-    walk(p, step, input);
-    if (p.stateTime >= 0.12) p.go(idleOrMove(input), world, input);
-  },
-  exit() {},
-};
+function makeStrikeState(stepNum) {
+  return {
+    enter(p, world) {
+      const C = T.combo;
+      const stepCfg = C.steps[stepNum - 1];
+      p.comboStep = stepNum;
+      p.lastStrikeTime = world.time;
+      p.lastStrikeConnected = false;
+      p.strikeCooldown = stepCfg.cooldown;
+      p.strikeDuration = stepCfg.duration;
+
+      const mob = world.mob;
+      let angle = Math.atan2(p.facingY, p.facingX);
+      if (mob && Math.hypot(mob.x - p.x, mob.y - p.y) <= T.strike.softLock + mob.radius) {
+        angle = Math.atan2(mob.y - p.y, mob.x - p.x);
+        p.face(Math.cos(angle), Math.sin(angle));
+      }
+      p.strikeAngle = angle;
+
+      if (stepCfg.lunge > 0) {
+        p.x += Math.cos(angle) * stepCfg.lunge;
+        p.y += Math.sin(angle) * stepCfg.lunge;
+        world.clampToArena(p);
+      }
+
+      world.spawnAttack({
+        ownerId: p.id, team: 'player', kind: 'strike',
+        shape: { type: 'circle', x: p.x + Math.cos(angle) * stepCfg.reach, y: p.y + Math.sin(angle) * stepCfg.reach, r: stepCfg.radius },
+        damage: stepCfg.damage, knockback: stepCfg.knockback, big: stepCfg.big, duration: T.strike.active,
+      });
+      p.bus.emit(EVENTS.PLAYER_STRIKE, { x: p.x, y: p.y, angle, comboStep: p.comboStep });
+    },
+    update(p, step, input, world) {
+      // Dodge cancels the strike: defence always wins.
+      if (p.dodge.cooldown <= 0 && input.consume('dodge')) { p.go('dodge', world, input); return; }
+      if (stepNum < 3) walk(p, step, input, 0.4);
+      if (p.stateTime >= p.strikeDuration) p.go(idleOrMove(input), world, input);
+    },
+    exit() {},
+  };
+}
+
+const strike = makeStrikeState(1);
+const strike2 = makeStrikeState(2);
+const strike3 = makeStrikeState(3);
 
 const skill = {
   enter(p, world) {
@@ -130,4 +160,4 @@ const hurt = {
 
 const dead = { enter() {}, update() {}, exit() {} };
 
-export const PLAYER_STATES = Object.freeze({ idle, move, dodge, strike, skill, hurt, dead });
+export const PLAYER_STATES = Object.freeze({ idle, move, dodge, strike, strike2, strike3, skill, hurt, dead });

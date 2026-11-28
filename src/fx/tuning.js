@@ -100,6 +100,7 @@ export const FX_TUNING = Object.freeze({
   // Anim keys are '<spriteKey>:<name>' (assets.js createAnims). Unknown / missing -> static frame.
   anims: {
     player: { idle: ['idle'], move: ['move', 'idle'], dodge: ['dodge', 'move', 'idle'], strike: ['strike', 'idle'],
+      strike2: ['strike2', 'strike', 'idle'], strike3: ['strike3', 'strike', 'idle'],
       skill: ['skill', 'strike', 'idle'], hurt: ['hurt', 'idle'], dead: ['dead', 'hurt', 'idle'] },
     mob: { intro: ['idle'], move: ['move', 'idle'], telegraph: ['telegraph', 'idle'], locked: ['telegraph', 'idle'],
       active: ['attack', 'telegraph', 'idle'], recover: ['recover', 'idle'], stagger: ['stagger', 'idle'], roar: ['roar', 'idle'],

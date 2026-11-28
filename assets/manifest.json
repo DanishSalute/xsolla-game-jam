@@ -75,6 +75,24 @@
           "fps": 22,
           "loop": false
         },
+        "strike2": {
+          "frames": [
+            10,
+            11
+          ],
+          "fps": 18,
+          "loop": false
+        },
+        "strike3": {
+          "frames": [
+            12,
+            12,
+            13,
+            13
+          ],
+          "fps": 16,
+          "loop": false
+        },
         "skill": {
           "frames": [
             5,
