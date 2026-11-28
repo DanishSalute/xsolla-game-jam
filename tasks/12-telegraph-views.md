@@ -26,3 +26,4 @@ Test (UI/UX, max 5 steps):
 build: done; test: PASS steps 1-5 @e1a9f0f4 (headless Chrome CDP across Slime/Zombie/Witch, view counts == world every frame, capsule drawn via injection, 0 errors; also fixed task-11 stale mob view after restart via source identity)
 review: 0🔴 0🟡 @e1a9f0f4 (self-review; telegraph blink 3 Hz per DECISIONS.md; no per-frame object allocation: Graphics reused, projectile views pooled)
 ship: rebased on mob.color change (mob-view uses mob.color), reload OK 0 errors, check PASS @d8982b2b
+ship: merged https://github.com/DanishSalute/xsolla-game-jam/pull/13
