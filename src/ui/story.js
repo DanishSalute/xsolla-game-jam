@@ -86,7 +86,7 @@ export class Story {
     this.style = name === 'intro' ? 'glitch' : 'fade';
     this.active = true;
     this.onDone = onDone;
-    this.root.classList.remove('out', 'fade', 'hot', 'dark', 'village');
+    this.root.classList.remove('out', 'fade', 'hot', 'dark', 'village', 'game');
     this.tvText.textContent = '';
     this.root.hidden = false;
     this.line = -1;
@@ -107,6 +107,8 @@ export class Story {
     this.root.classList.toggle('hot', Boolean(l.hot));
     this.root.classList.toggle('dark', l.bg === 'dark');
     this.root.classList.toggle('village', l.bg === 'village');
+    this.root.classList.toggle('game', l.bg === 'game');
+    this.root.parentElement?.classList.toggle('story-game', l.bg === 'game'); // hides the PAUSED screen under the scene
     this.root.classList.toggle('nop', !hasPortrait);
     this.root.classList.toggle('narration', !sp);
     this.root.classList.toggle('system', Boolean(sp?.system));
@@ -147,9 +149,10 @@ export class Story {
   finish() {
     if (!this.active) return;
     this.active = false;
+    this.root.parentElement?.classList.remove('story-game');
     this.onDone?.();
     const cls = this.style === 'glitch' ? 'out' : 'fade';
-    const hide = () => { this.root.hidden = true; this.root.classList.remove('out', 'fade'); };
+    const hide = () => { this.root.hidden = true; this.root.classList.remove('out', 'fade'); this.root.parentElement?.classList.remove('story-game'); };
     if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) { hide(); return; }
     this.root.classList.add(cls);
     this.root.addEventListener('animationend', (e) => { if (e.animationName === 'storyout' || e.animationName === 'storyfade') hide(); }, { once: true });
