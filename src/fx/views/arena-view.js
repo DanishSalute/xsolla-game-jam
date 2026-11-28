@@ -7,9 +7,13 @@ import { EVENTS } from '../../core/events.js';
 import { FX_TUNING } from '../tuning.js';
 import { Gate } from './gate.js';
 import { Crowd } from './crowd.js';
+import { MEADOW, ensureMeadow } from './meadow-art.js';
+import { Glitch } from '../glitch.js';
 
 const hex = (css) => Phaser.Display.Color.HexStringToColor(css).color;
 const TILE = 16;
+/** Map name for a round index (FX_TUNING.maps; the last one stays after the list ends). */
+const mapFor = (i) => FX_TUNING.maps[Math.min(i, FX_TUNING.maps.length - 1)];
 
 export class ArenaView {
   /** @param {Phaser.Scene} scene @param {import('../../core/events.js').EventBus} bus */
@@ -29,10 +33,32 @@ export class ArenaView {
 
     this.gate = new Gate(scene);
     this.crowd = new Crowd(scene);
+
+    // Meadow map (round 1): a pre-drawn texture plus an animated waterfall; the stone pit above is the other map.
+    ensureMeadow(scene);
+    const f = MEADOW.fall;
+    this.meadow = [
+      scene.add.image(0, 0, MEADOW.key).setOrigin(0).setDepth(d(LAYERS.FLOOR, 0)),
+      scene.add.tileSprite(f.x, f.y, f.w, f.h, MEADOW.waterKey).setOrigin(0).setDepth(d(LAYERS.FLOOR, 1)),
+    ];
+    this.fall = this.meadow[1];
+    this.glitch = new Glitch(scene);
+    /** Glitch waiting to start: { left: seconds, map } */
+    this.pending = null;
+    this.map = null;
+    this.setMap(mapFor(0));
+
     this.offs = [
-      bus.on(EVENTS.RUN_START, () => { this.gate.reset(); this.crowd.resume(); }),
-      bus.on(EVENTS.ROUND_INTRO, () => { this.gate.open(); this.crowd.resume(); this.crowd.cheer(); }),
-      bus.on(EVENTS.ROUND_CLEAR, () => { this.crowd.resume(); this.crowd.cheer(); }),
+      bus.on(EVENTS.RUN_START, () => { this.pending = null; this.setMap(mapFor(0)); this.gate.reset(); this.crowd.resume(); }),
+      bus.on(EVENTS.ROUND_INTRO, (e) => {
+        if (!this.glitch.active) { this.pending = null; this.setMap(mapFor(e?.index ?? 0)); } // safety net (cheats, restarts)
+        this.gate.open(); this.crowd.resume(); this.crowd.cheer();
+      }),
+      bus.on(EVENTS.ROUND_CLEAR, (e) => {
+        this.crowd.resume(); this.crowd.cheer();
+        const next = mapFor((e?.index ?? 0) + 1);
+        if (next !== this.map) this.pending = { left: FX_TUNING.glitch.delay, map: next }; // glitch into the next map
+      }),
       bus.on(EVENTS.MOB_PHASE, () => this.crowd.cheer()),
       bus.on(EVENTS.PLAYER_PERFECT_DODGE, () => this.crowd.cheer()),
       bus.on(EVENTS.MOB_HIT, (e) => { if (e?.big) this.crowd.cheer(); }),
@@ -41,6 +67,20 @@ export class ArenaView {
       bus.on(EVENTS.MOB_DOWN, () => this.crowd.silence()),
       bus.on(EVENTS.MOB_RISE, () => this.crowd.resume()),
     ];
+  }
+
+  /** Show one map and hide the other: 'meadow' (grass field, cave gate, no stands) or 'pit' (stone arena, torches, crowd). */
+  setMap(name) {
+    if (name === this.map) return;
+    this.map = name;
+    const pit = name === 'pit';
+    this.g.setVisible(pit);
+    for (const t of this.torches) t.setVisible(pit);
+    for (const t of this.glow) t.setVisible(pit);
+    for (const o of this.meadow) o.setVisible(!pit);
+    this.crowd.setVisible(pit);
+    if (pit) this.gate.setStyle(FX_TUNING.gate.frame, FX_TUNING.gate.color);
+    else this.gate.setStyle(MEADOW.gate.frame, MEADOW.gate.door);
   }
 
   /** Night sky, stone-brick wall, sand tiles, rim. Drawn once. */
@@ -74,11 +114,21 @@ export class ArenaView {
   /** @param {number} dt real seconds */
   update(dt) {
     this.time += dt;
-    this.torches.forEach((t, i) => {
-      const f = 0.8 + 0.2 * Math.sin(this.time * 13 + i * 2.1) + 0.1 * Math.sin(this.time * 31 + i);
-      t.setScale(f);
-      this.glow[i].setScale(f).setAlpha(0.12 + 0.06 * f);
-    });
+    if (this.pending && (this.pending.left -= dt) <= 0) {
+      const { map } = this.pending;
+      this.pending = null;
+      this.glitch.start(() => this.setMap(map));
+    }
+    this.glitch.update(dt);
+    if (this.map === 'pit') {
+      this.torches.forEach((t, i) => {
+        const f = 0.8 + 0.2 * Math.sin(this.time * 13 + i * 2.1) + 0.1 * Math.sin(this.time * 31 + i);
+        t.setScale(f);
+        this.glow[i].setScale(f).setAlpha(0.12 + 0.06 * f);
+      });
+    } else {
+      this.fall.tilePositionY -= dt * 28; // waterfall flows down
+    }
     this.gate.update(dt);
     this.crowd.update(dt);
   }
@@ -88,6 +138,8 @@ export class ArenaView {
     this.offs.length = 0;
     this.crowd.destroy();
     this.gate.destroy();
+    this.glitch.destroy();
+    for (const o of this.meadow) o.destroy();
     for (const t of this.torches) t.destroy();
     for (const t of this.glow) t.destroy();
     this.g.destroy();
