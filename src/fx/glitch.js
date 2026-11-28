@@ -3,6 +3,7 @@
 // It copies the Phaser canvas right after each render (postrender) into a transparent overlay image,
 // so the slices really are pieces of the live game. Cosmetic only: uses Math.random, never touches game state.
 // Respects prefers-reduced-motion (swaps at once, no effect). Steps at ~14 Hz and has no full-screen flash.
+import Phaser from 'phaser';
 import { WORLD, LAYERS } from '../core/config.js';
 import { FX_TUNING } from './tuning.js';
 
@@ -27,7 +28,7 @@ export class Glitch {
     this.swapped = false;
     this.onSwap = null;
     this._post = () => this._capture();
-    scene.game.events.on('postrender', this._post);
+    scene.game.events.on(Phaser.Core.Events.POST_RENDER, this._post);
   }
 
   /** Run the glitch; `onSwap` is called once at the midpoint (or at once when motion is reduced). */
@@ -91,7 +92,7 @@ export class Glitch {
   }
 
   destroy() {
-    this.scene.game.events.off('postrender', this._post);
+    this.scene.game.events.off(Phaser.Core.Events.POST_RENDER, this._post);
     this.img.destroy();
   }
 }
