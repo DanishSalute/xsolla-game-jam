@@ -21,3 +21,4 @@ Test (UI):
 - plan: card written
 - build: one generated 5-pose strip -> scripts/sheet-process.py (one scale from idle, one shared palette, bottom-centre anchor, +1 bob frame)
 - test: PASS in game via puppeteer: idle/move/strike/hurt play the right anims, no console errors; dodge uses the hurt frame as a stand-in
+- review: lead (Danish) approved merge, diff-id 991ac520
