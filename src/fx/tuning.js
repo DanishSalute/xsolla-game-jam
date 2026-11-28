@@ -39,6 +39,11 @@ export const FX_TUNING = Object.freeze({
       big: { size: 16, color: '#ffe27a' },
       perfect: { size: 14, color: '#7fe3ff' },
       ready: { size: 12, color: '#ffe27a' },
+      hurt: { size: 10, color: '#ff5b6e' },
+      heal: { size: 10, color: '#8ff08f' },
+      info: { size: 8, color: '#cfd6e6' },
+      warn: { size: 12, color: '#ff9a3c' },
+      rise: { size: 12, color: '#8ff08f' },
     },
   },
   camera: {
@@ -48,4 +53,18 @@ export const FX_TUNING = Object.freeze({
   },
   // Squash & stretch eases back to 1 at this rate (per second).
   squashRecover: 14,
+  // Juice table numbers (src/fx/juice.js). Times in real seconds, shake 0..1.
+  juice: {
+    perfect: { slowScale: 0.2, slowTime: 0.4, ring: 34, sparks: 20, pulse: 0.25, zoom: 0.04 },
+    strikeHit: { hitstop: 0.05, sparks: 8, shake: 0.08, flash: 0.1 },
+    skillHit: { hitstop: 0.16, sparks: 30, shake: 0.6, zoom: 0.12, pulse: 0.45 },
+    skillCast: { ring: 85 },
+    hurt: { hitstop: 0.08, sparks: 14, shake: 0.45, pulse: 0.35 },
+    land: { shake: 0.25, ring: 40 },
+    slam: { shake: 0.3, dirt: 24 },
+    phase: { shake: 0.5, ring: 120, pulse: 0.3 },
+    mobDead: { slowScale: 0.3, slowTime: 0.7, burst: 50, ring: 90, pulse: 0.5 },
+    mobDown: { slowScale: 0.4, slowTime: 0.6 },
+    playerDead: { slowScale: 0.2, slowTime: 1.0, pulse: 0.5 },
+  },
 });

@@ -11,6 +11,7 @@ import { ViewSystem } from './views/view-system.js';
 import { Particles } from './particles.js';
 import { FloatText } from './float-text.js';
 import { CameraFx } from './camera-fx.js';
+import { installJuice } from './juice.js';
 
 export class Fx {
   /** @param {{ parent: HTMLElement, game: import('../game/game.js').Game,
@@ -75,6 +76,7 @@ export class Fx {
     this.scene = scene;
     this.views = new ViewSystem(scene, this.game);
     this.toolkit = { particles: new Particles(scene), floatText: new FloatText(scene), cameraFx: new CameraFx(scene) };
+    installJuice({ scene, bus: this.bus, clock: this.clock, game: this.game, toolkit: this.toolkit, views: () => this.views });
     this._resolveLoad?.();
   }
 

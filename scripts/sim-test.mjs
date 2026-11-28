@@ -1,0 +1,271 @@
+// Headless regression test for the game simulation (no browser, no Phaser).
+// Run from the repo root: node scripts/sim-test.mjs
+// Prints one PASS/FAIL line per check and exits 1 if any check fails.
+import assert from 'node:assert/strict';
+import { EVENTS, EventBus } from '../src/core/events.js';
+import { Clock } from '../src/core/clock.js';
+import { Rng } from '../src/core/rng.js';
+import { STEP } from '../src/core/config.js';
+import { TUNING } from '../src/game/tuning.js';
+import { Game } from '../src/game/game.js';
+
+const SEED = 12345;
+
+/** Build a fresh game with a fixed seed, a fake input and an event log. */
+function makeGame(seed = SEED) {
+  const bus = new EventBus();
+  const press = new Set();
+  const input = { move: { x: 0, y: 0 }, consume: (a) => press.delete(a), clear() { press.clear(); } };
+  const game = new Game({ bus, clock: new Clock(), input, rng: new Rng(seed) });
+  const log = [];
+  for (const name of Object.values(EVENTS)) bus.on(name, (payload) => log.push({ name, payload }));
+  const events = (name) => log.filter((e) => e.name === name).map((e) => e.payload);
+  /** One rendered frame: optional per-frame hook, one fixed step if simulating, then frameMeta. */
+  const frame = (each) => {
+    each?.();
+    if (game.isSimulating) game.update(STEP);
+    game.frameMeta(STEP);
+  };
+  const run = (seconds, each) => { for (let i = 0; i < Math.round(seconds / STEP); i++) frame(each); };
+  /** Run frames until cond() is true; throws after maxSeconds so a check can never hang. */
+  const runUntil = (cond, maxSeconds, what) => {
+    for (let i = 0; i < Math.round(maxSeconds / STEP); i++) {
+      if (cond()) return;
+      frame();
+    }
+    if (!cond()) throw new Error(`timed out after ${maxSeconds}s waiting for ${what}`);
+  };
+  return { game, bus, input, press, log, events, frame, run, runUntil };
+}
+
+/** Start a run and wait until the first round is in the fighting state. */
+function startFight(t) {
+  t.game.boot();
+  t.bus.emit(EVENTS.UI_START, {});
+  t.runUntil(() => t.game.state === 'fighting', 3, "state 'fighting'");
+}
+
+/** Put the player in the arena corner farthest from the mob so the mob can't interfere. */
+function parkPlayerFarFromMob(world) {
+  const b = world.bounds, p = world.player, m = world.mob;
+  const pad = TUNING.player.radius + 2;
+  const mx = m ? m.x : b.x + b.w / 2, my = m ? m.y : b.y + b.h / 2;
+  p.x = mx < b.x + b.w / 2 ? b.x + b.w - pad : b.x + pad;
+  p.y = my < b.y + b.h / 2 ? b.y + b.h - pad : b.y + pad;
+}
+
+const checks = [];
+const check = (name, fn) => checks.push({ name, fn });
+
+check('boot', () => {
+  const t = makeGame();
+  t.game.boot();
+  assert.equal(t.game.state, 'title');
+  t.bus.emit(EVENTS.UI_START, {});
+  assert.equal(t.game.state, 'intro');
+  const intro = t.events(EVENTS.ROUND_INTRO);
+  assert.equal(intro.length, 1, 'one round:intro');
+  assert.equal(intro[0].mobId, 'slime');
+  t.run(TUNING.mob.introTime * 0.5);
+  assert.equal(t.game.state, 'intro', 'still intro halfway');
+  t.run(TUNING.mob.introTime * 0.5 + 0.1);
+  assert.equal(t.game.state, 'fighting');
+});
+
+check('perfect-dodge', () => {
+  // Standing still: the slam hurts for its full damage.
+  {
+    const t = makeGame();
+    startFight(t);
+    t.game.cheats.godMode(false);
+    parkPlayerFarFromMob(t.game.world);
+    t.game.cheats.testSlam(0.5);
+    t.run(0.7, () => parkPlayerFarFromMob(t.game.world));
+    const hurts = t.events(EVENTS.PLAYER_HURT);
+    assert.ok(hurts.length >= 1, 'player:hurt fired');
+    assert.equal(hurts[0].damage, 18);
+  }
+  // Late dodge just before the slam lands: perfect dodge and +1 focus.
+  {
+    const t = makeGame();
+    startFight(t);
+    t.game.cheats.godMode(false);
+    parkPlayerFarFromMob(t.game.world);
+    t.game.cheats.testSlam(0.5);
+    t.run(0.4);
+    t.input.move = { x: 1, y: 0 };
+    t.press.add('dodge');
+    t.run(0.3);
+    assert.equal(t.events(EVENTS.PLAYER_PERFECT_DODGE).length, 1, 'one player:perfectDodge');
+    assert.equal(t.game.world.player.focus.value, 1);
+    assert.equal(t.events(EVENTS.PLAYER_HURT).length, 0, 'no damage taken');
+  }
+});
+
+check('one-focus-per-dodge', () => {
+  const t = makeGame();
+  startFight(t);
+  t.game.cheats.godMode(false);
+  parkPlayerFarFromMob(t.game.world);
+  t.game.cheats.testSlam(0.5);
+  t.game.cheats.testSlam(0.5);
+  t.game.cheats.testSlam(0.5);
+  t.run(0.4);
+  t.input.move = { x: 1, y: 0 };
+  t.press.add('dodge');
+  t.run(0.3);
+  assert.equal(t.events(EVENTS.PLAYER_PERFECT_DODGE).length, 1, 'exactly one perfectDodge');
+  assert.equal(t.game.world.player.focus.value, 1);
+});
+
+check('skill', () => {
+  const t = makeGame();
+  startFight(t);
+  t.game.cheats.godMode(true);
+  assert.equal(t.game.world.player.focus.value, 0);
+  t.press.add('skill');
+  t.run(0.1);
+  assert.equal(t.events(EVENTS.PLAYER_SKILL_DENIED).length, 1, 'skillDenied at 0 focus');
+  assert.equal(t.events(EVENTS.PLAYER_SKILL).length, 0);
+  t.run(0.5); // let any input buffer expire
+  t.game.cheats.setFocus(TUNING.skill.cost);
+  t.press.add('skill');
+  t.run(0.1);
+  assert.equal(t.events(EVENTS.PLAYER_SKILL).length, 1, 'player:skill at full focus');
+  assert.equal(t.game.world.player.focus.value, 0);
+});
+
+/** Wait (bounded) until killMob() works, then call it. */
+function killWhenPossible(t, what) {
+  for (let i = 0; i < Math.round(5 / STEP); i++) {
+    if (t.game.cheats.killMob()) { t.run(0.05); return; }
+    t.frame();
+  }
+  throw new Error(`killMob() never succeeded for ${what}`);
+}
+
+/** Play a full winning run with god mode on. Returns the harness. */
+function winRun(t) {
+  startFight(t);
+  t.game.cheats.godMode(true);
+  for (let round = 0; round < t.game.run.rounds; round++) {
+    t.runUntil(() => t.game.state === 'fighting', 5, `round ${round} fighting`);
+    t.game.cheats.godMode(true);
+    const mobId = t.game.world.mob?.mobId;
+    killWhenPossible(t, `round ${round} (${mobId})`);
+    if (mobId === 'zombie') {
+      t.runUntil(() => t.events(EVENTS.MOB_DOWN).length > 0, 1, 'mob:down');
+      t.runUntil(() => t.events(EVENTS.MOB_RISE).length > 0, 4, 'mob:rise');
+      killWhenPossible(t, 'zombie after rise');
+    }
+    t.runUntil(() => t.events(EVENTS.MOB_DEAD).length > round, 3, `mob:dead for round ${round}`);
+  }
+  t.runUntil(() => t.game.state === 'victory', 5, "state 'victory'");
+  return t;
+}
+
+check('full-run', () => {
+  const t = winRun(makeGame());
+  const mobs = t.events(EVENTS.ROUND_INTRO).map((e) => e.mobId);
+  assert.deepEqual(mobs, ['slime', 'zombie', 'witch']);
+  assert.equal(t.events(EVENTS.MOB_DOWN).length, 1, 'zombie went down once');
+  assert.equal(t.events(EVENTS.MOB_RISE).length, 1, 'zombie rose once');
+  const ends = t.events(EVENTS.RUN_END);
+  assert.equal(ends.length, 1);
+  assert.equal(ends[0].won, true);
+  assert.equal(ends[0].roundsCleared, 3);
+});
+
+check('restart', () => {
+  const t = winRun(makeGame());
+  t.press.add('confirm');
+  t.frame();
+  assert.equal(t.game.state, 'intro');
+  assert.equal(t.game.run.round, 0);
+  const p = t.game.world.player;
+  assert.equal(p.health.current, p.health.max, 'HP full');
+  assert.equal(p.health.max, TUNING.player.hp);
+});
+
+check('death', () => {
+  const t = makeGame();
+  startFight(t);
+  t.game.cheats.godMode(false);
+  let guard = 0;
+  while (t.events(EVENTS.PLAYER_DEAD).length === 0) {
+    if (++guard > 2000) throw new Error('player never died');
+    t.game.cheats.testSlam(0.02);
+    t.run(0.05);
+  }
+  t.run(TUNING.flow.deathDelay + 0.1);
+  assert.equal(t.game.state, 'gameover');
+  const ends = t.events(EVENTS.RUN_END);
+  assert.equal(ends.length, 1);
+  assert.equal(ends[0].won, false);
+});
+
+check('pause', () => {
+  const t = makeGame();
+  startFight(t);
+  t.press.add('pause');
+  t.frame();
+  assert.equal(t.game.state, 'paused');
+  const before = t.game.world.time;
+  t.run(0.5);
+  assert.equal(t.game.world.time, before, 'world time frozen while paused');
+  t.press.add('pause');
+  t.frame();
+  assert.equal(t.game.state, 'fighting');
+});
+
+check('determinism', () => {
+  const script = (t) => {
+    startFight(t);
+    t.game.cheats.godMode(true);
+    let i = 0;
+    t.run(10, () => {
+      i++;
+      t.input.move = { x: Math.floor(i / 30) % 2 ? 1 : -1, y: Math.floor(i / 45) % 2 ? 1 : -1 };
+      if (i % 50 === 0) t.press.add('strike');
+      if (i % 120 === 0) t.press.add('dodge');
+    });
+    return t.events(EVENTS.MOB_TELEGRAPH).map((e) => e.attackId);
+  };
+  const a = script(makeGame(777));
+  const b = script(makeGame(777));
+  assert.ok(a.length > 0, 'mob telegraphed at least once');
+  assert.deepEqual(a, b);
+});
+
+check('no-NaN', () => {
+  const t = makeGame();
+  startFight(t);
+  t.game.cheats.godMode(true);
+  const b = t.game.world.bounds;
+  let i = 0;
+  const inside = (e, what) => {
+    assert.ok(Number.isFinite(e.x) && Number.isFinite(e.y), `${what} position not finite (${e.x}, ${e.y})`);
+    assert.ok(e.x >= b.x - 0.01 && e.x <= b.x + b.w + 0.01 && e.y >= b.y - 0.01 && e.y <= b.y + b.h + 0.01,
+      `${what} outside bounds at (${e.x}, ${e.y})`);
+  };
+  t.run(20, () => {
+    i++;
+    t.input.move = { x: Math.floor(i / 30) % 2 ? 1 : -1, y: 0 };
+    const w = t.game.world;
+    inside(w.player, 'player');
+    if (w.mob) inside(w.mob, 'mob');
+  });
+});
+
+let failed = 0;
+for (const { name, fn } of checks) {
+  try {
+    fn();
+    console.log(`PASS ${name}`);
+  } catch (err) {
+    failed++;
+    console.log(`FAIL ${name}: ${err?.message ?? err}`);
+  }
+}
+console.log(`sim-test: ${checks.length - failed}/${checks.length} passed${failed ? ` (${failed} failed)` : ''}`);
+process.exit(failed ? 1 : 0);

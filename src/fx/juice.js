@@ -1,0 +1,191 @@
+// THE event -> effect table (lane B, task 14). Every gameplay moment's look lives here, nowhere else.
+// Rows follow docs/architecture/04-gameplay-spec.md §7; numbers in FX_TUNING.juice. Effects go through
+// the task 13 toolkit (particles presets, floatText styles, cameraFx trauma/zoom/flash, flash <= 3 Hz).
+// Hitstop and slow-mo go through the core clock, so the simulation itself freezes/slows.
+import { EVENTS } from '../core/events.js';
+import { FX_TUNING } from './tuning.js';
+import { LAYERS } from '../core/config.js';
+
+const J = FX_TUNING.juice;
+const COL = {
+  cyan: '#7fe3ff', gold: '#ffe27a', white: '#ffffff', red: '#ff5b6e', dirt: '#8a6a45',
+  green: '#8ff08f', purple: '#b36bff', orange: '#ff9a3c', dust: '#d9b87c',
+};
+const NUM = { blue: 0x3c8cff, red: 0xff3c50, gold: 0xffe27a, white: 0xffffff, orange: 0xff9a3c };
+
+/**
+ * @param {{ scene: Phaser.Scene, bus: import('../core/events.js').EventBus, clock: import('../core/clock.js').Clock,
+ *           game: import('../game/game.js').Game,
+ *           toolkit: { particles: import('./particles.js').Particles, floatText: import('./float-text.js').FloatText,
+ *                      cameraFx: import('./camera-fx.js').CameraFx },
+ *           views: () => import('./views/view-system.js').ViewSystem|null }} fx
+ */
+export function installJuice({ scene, bus, clock, game, toolkit, views }) {
+  const { particles: P, floatText: T, cameraFx: C } = toolkit;
+  // Particle presets go through spawn() (not spawn('…') literals) so scripts/check.mjs doesn't read them as bus events.
+  const spawn = (preset, x, y, opts) => P.emit(preset, x, y, opts);
+  const on = (name, fn) => bus.on(name, fn);
+  const mobView = () => views()?.mob ?? null;
+  const playerView = () => views()?.player ?? null;
+  const slash = makeSlash(scene);
+
+  // ---------- player ----------
+  on(EVENTS.PLAYER_DODGE, (e) => {
+    spawn('dust', e.x, e.y + 4, { count: 6 });
+    playerView()?.squash(1.5, 0.6);
+  });
+
+  on(EVENTS.PLAYER_PERFECT_DODGE, (e) => {
+    const p = J.perfect;
+    clock.slowmo(p.slowScale, p.slowTime);
+    C.flash(NUM.blue, 0.25);
+    C.punchZoom(p.zoom, 0.3);
+    spawn('ring', e.x, e.y, { color: COL.cyan, radius: p.ring });
+    spawn('sparks', e.x, e.y, { count: p.sparks, color: COL.cyan });
+    T.spawn('PERFECT!', e.x, e.y - 18, 'perfect');
+  });
+
+  on(EVENTS.PLAYER_FOCUS, (e) => {
+    const p = game.world.player;
+    if (e.full) T.spawn('SKILL READY [K]', p.x, p.y - 30, 'ready');
+  });
+
+  on(EVENTS.PLAYER_STRIKE, (e) => slash(e.x + Math.cos(e.angle) * 10, e.y + Math.sin(e.angle) * 10, 14, e.angle, NUM.white));
+
+  on(EVENTS.PLAYER_SKILL, (e) => {
+    spawn('ring', e.x, e.y, { color: COL.gold, radius: J.skillCast.ring });
+    spawn('burst', e.x, e.y, { count: 24, color: COL.gold });
+  });
+
+  on(EVENTS.PLAYER_SKILL_DENIED, (e) => T.spawn('need 3 Focus', e.x, e.y - 18, 'info'));
+
+  on(EVENTS.PLAYER_HURT, (e) => {
+    const h = J.hurt;
+    clock.hitstop(h.hitstop);
+    C.shake(h.shake);
+    C.flash(NUM.red, 0.2);
+    spawn('sparks', e.x, e.y, { count: h.sparks, color: COL.red });
+    playerView()?.flash(0.12, NUM.red);
+    T.spawn(`-${e.damage}`, e.x, e.y - 14, 'hurt');
+  });
+
+  on(EVENTS.PLAYER_HEAL, (e) => {
+    const p = game.world.player;
+    if (e.amount >= 10) T.spawn(`+${e.amount}`, p.x, p.y - 14, 'heal');
+  });
+
+  on(EVENTS.PLAYER_DEAD, (e) => {
+    const d = J.playerDead;
+    clock.slowmo(d.slowScale, d.slowTime);
+    C.shake(0.6);
+    spawn('burst', e.x, e.y, { count: 30, color: COL.red });
+    T.spawn('YOU DIED ONCE', e.x, e.y - 22, 'big');
+  });
+
+  // ---------- mob ----------
+  on(EVENTS.MOB_TELEGRAPH, () => mobView()?.squash(1.15, 0.85));
+
+  on(EVENTS.MOB_ATTACK, (e) => {
+    if (e.attackKind === 'lunge') C.shake(0.15);
+    else if (e.attackKind === 'slam') { C.shake(J.slam.shake); spawn('dust', e.x, e.y, { count: J.slam.dirt, color: COL.dirt }); }
+    else if (e.attackKind === 'swipe') {
+      const p = game.world.player;
+      slash(e.x, e.y, 18, Math.atan2(p.y - e.y, p.x - e.x), NUM.red, 1.1);
+    }
+  });
+
+  on(EVENTS.MOB_LAND, (e) => {
+    mobView()?.squash(1.4, 0.6);
+    spawn('ring', e.x, e.y, { color: COL.dust, radius: J.land.ring });
+    spawn('dust', e.x, e.y, { count: 10 });
+    C.shake(J.land.shake);
+  });
+
+  on(EVENTS.MOB_HIT, (e) => {
+    const big = e.big;
+    const h = big ? J.skillHit : J.strikeHit;
+    clock.hitstop(h.hitstop);
+    C.shake(h.shake);
+    mobView()?.flash(big ? 0.18 : h.flash, big ? NUM.gold : NUM.white);
+    spawn('sparks', e.x, e.y, { count: h.sparks, color: big ? COL.gold : COL.white });
+    if (big) { C.punchZoom(h.zoom, 0.3); C.flash(NUM.gold, 0.2); }
+    T.spawn(String(e.damage), e.x + (Math.random() * 16 - 8), e.y - 20, big ? 'big' : 'damage');
+  });
+
+  on(EVENTS.MOB_STAGGER, (e) => {
+    const m = game.world.mob;
+    if (!m) return;
+    if (e.reason === 'wall') { C.shake(0.4); spawn('dust', m.x, m.y, { count: 18 }); }
+    T.spawn(e.reason === 'wall' ? 'STUNNED!' : 'STAGGERED', m.x, m.y - 26, 'ready');
+  });
+
+  on(EVENTS.MOB_PHASE, () => {
+    const m = game.world.mob;
+    if (!m) return;
+    const p = J.phase;
+    C.shake(p.shake);
+    C.flash(NUM.orange, 0.25);
+    spawn('ring', m.x, m.y, { color: COL.orange, radius: p.ring });
+    spawn('burst', m.x, m.y, { count: 24, color: COL.orange });
+    T.spawn('ENRAGED!', m.x, m.y - 30, 'warn');
+  });
+
+  on(EVENTS.MOB_DOWN, (e) => {
+    clock.slowmo(J.mobDown.slowScale, J.mobDown.slowTime);
+    spawn('dust', e.x, e.y, { count: 20 });
+    T.spawn('DOWN...?', e.x, e.y - 24, 'info');
+  });
+
+  on(EVENTS.MOB_RISE, () => {
+    const m = game.world.mob;
+    if (!m) return;
+    spawn('burst', m.x, m.y, { count: 30, color: COL.green });
+    T.spawn('IT RISES AGAIN!', m.x, m.y - 30, 'rise');
+  });
+
+  on(EVENTS.MOB_BLINK_START, (e) => {
+    spawn('shards', e.fromX, e.fromY, { count: 14 });
+    spawn('ring', e.toX, e.toY, { color: COL.purple, radius: 20 });
+  });
+  on(EVENTS.MOB_BLINK_END, (e) => spawn('shards', e.x, e.y, { count: 14 }));
+
+  on(EVENTS.MOB_DEAD, (e) => {
+    const d = J.mobDead;
+    const m = game.world.mob;
+    const color = m?.color ?? COL.white;
+    clock.slowmo(d.slowScale, d.slowTime);
+    C.flash(NUM.white, 0.25);
+    C.shake(0.5);
+    spawn('burst', e.x, e.y, { count: d.burst, color });
+    spawn('ring', e.x, e.y, { color, radius: d.ring });
+  });
+
+  // ---------- projectiles & hazards ----------
+  on(EVENTS.PROJECTILE_END, (e) => {
+    if (e.reason === 'hit' || e.reason === 'cleared') spawn('puff', e.x, e.y);
+  });
+  on(EVENTS.HAZARD_SPAWN, (e) => {
+    spawn('shards', e.x, e.y, { count: 12 });
+    spawn('ring', e.x, e.y, { color: COL.purple, radius: e.radius });
+    C.shake(0.2);
+  });
+}
+
+/** Slash arc helper (not in the toolkit yet): a short-lived stroked arc, fading. */
+function makeSlash(scene) {
+  const depth = LAYERS.PARTICLE * FX_TUNING.depth.perLayer + 2;
+  return (x, y, radius, angle, color, spread = 0.9, ms = 140) => {
+    const g = scene.add.graphics().setDepth(depth);
+    scene.tweens.addCounter({
+      from: 0, to: 1, duration: ms,
+      onUpdate: (tw) => {
+        const v = tw.getValue();
+        g.clear().lineStyle(4 * (1 - v) + 1, color, 1 - v * 0.8);
+        g.beginPath();
+        g.arc(x, y, radius, angle - spread, angle + spread, false);
+        g.strokePath();
+      },
+      onComplete: () => g.destroy(),
+    });
+  };
+}
