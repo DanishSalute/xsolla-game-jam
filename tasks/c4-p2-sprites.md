@@ -19,3 +19,4 @@ Test (UI):
 - plan: card written
 - build: 3 p2 sprites; processor: multi-cluster border key, speck filter before the crop; witch p2 needed an explicit magenta backdrop (dark-purple backdrop swallowed a dark hat)
 - test: PASS in game for zombie and slime; witch p2 seen in game; BUG found in src/fx (lane B): orange glow is applied on mob:phase before the p2 swap, so it tints the p2 art (see TASKS.md request)
+- review: lead (Danish) approved merge, diff-id a4ebb2a7
