@@ -57,6 +57,13 @@ export class Hud {
 
     this.boss = new BossBar(this.root);
 
+    const guide = el('div', 'controls-guide', this.root);
+    for (const [k, a] of [['SPACE', 'DODGE'], ['J', 'STRIKE'], ['K', 'SKILL']]) {
+      const row = el('div', 'cg-row', guide);
+      el('span', 'cg-key', row, k);
+      el('span', 'cg-act', row, a);
+    }
+
     this.bottom = el('div', 'hud-bottom', this.root);
     this.last = {};
   }
@@ -94,7 +101,7 @@ export class Hud {
     const st = p.stamina;
     this.dodgePips.forEach((pip, i) => {
       // Full charge = solid; the next one to come back shows its refill progress; the rest are empty.
-      const fill = i < st.charges ? 1 : i === st.charges ? st.progress : 0;
+      const fill = i < st.charges ? 1 : i === st.charges ? Math.floor(st.progress * 4) / 4 : 0; // chunky quarter steps
       this.set(`dp${i}`, `${Math.round(fill * 20)}`, () => {
         pip.firstChild.style.height = `${fill * 100}%`;
         pip.classList.toggle('on', fill >= 1);
