@@ -7,7 +7,7 @@
 4. Type `/jam-sync`. Pick your lane in `TASKS.md`: **A** gameplay · **B** juice/VFX · **C** art/audio/UI/SDK/publish.
 
 ## The loop
-`/jam-sync` → `/jam-plan` → `/jam-build` → `/jam-qc` → `/jam-ship` → … → `/jam-publish` (lane C only)
+`/jam-sync` → `/jam-plan` → `/jam-build` → `/jam-test` → `/jam-review` → `/jam-ship` → … → `/jam-publish` (lane C only). `/jam-flow <task>` runs the whole pipeline.
 
 ## Rules that keep three agents in sync
 - The repo is the only shared memory. Decisions → `DECISIONS.md`. Work → `TASKS.md`. Scope → `JAM.md`.

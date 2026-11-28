@@ -5,6 +5,7 @@
 
 # local / personal
 .claude/settings.local.json
+.claude/onboarded.local.json
 CLAUDE.local.md
 node_modules/
 dist/

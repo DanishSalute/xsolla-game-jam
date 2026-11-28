@@ -7,7 +7,7 @@ description: Package and publish the game to GamePix for the Xsolla Game Jam via
 
 Only one person publishes — the game must be created once, under one account, with the jam code.
 
-1. `/jam-sync`, be on an up-to-date `main`, and run `/jam-qc` on main. FAIL = stop.
+1. `/jam-sync`, be on an up-to-date `main`, and run `/jam-test` (full card-less smoke: loop, restart, blur, mobile) and `node scripts/check.mjs` on main. FAIL = stop.
 2. Check the xsolla MCP is connected. If its tools aren't available, tell the user to run
    `/mcp` → xsolla → Authenticate (registered email, tick **Connect GamePix**). Don't ask for tokens.
 3. `node scripts/make-zip.mjs` → `dist/game.zip` (index.html at root, forward slashes).
