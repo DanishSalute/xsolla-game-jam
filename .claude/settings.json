@@ -1,0 +1,33 @@
+{
+  "extraKnownMarketplaces": {
+    "awesome-gamedev-agent-skills": {
+      "source": { "source": "github", "repo": "gamedev-skills/awesome-gamedev-agent-skills" }
+    }
+  },
+  "enabledPlugins": {
+    "gamedev@awesome-gamedev-agent-skills": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git fetch:*)",
+      "Bash(node --check:*)",
+      "Bash(node scripts/make-zip.mjs)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/session-context.sh\"", "timeout": 20 }
+        ]
+      }
+    ]
+  }
+}

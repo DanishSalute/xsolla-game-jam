@@ -1,0 +1,19 @@
+# secrets — never commit keys/tokens
+.env
+.env.*
+*.key
+
+# local / personal
+.claude/settings.local.json
+CLAUDE.local.md
+node_modules/
+dist/
+*.zip
+.DS_Store
+Thumbs.db
+
+# jam setup files (personal, not part of the game)
+setup-claude.*
+reset-claude.*
+*.pdf
+GameJam/
