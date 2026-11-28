@@ -32,7 +32,29 @@ export class FloatText {
     it.life = T.life;
     it.y0 = Math.round(y);
     it.obj.setText(String(text)).setFontSize(s.size).setColor(s.color)
-      .setPosition(Math.round(x), it.y0).setAlpha(1).setScale(1.3).setVisible(true);
+      .setPosition(Math.round(x), it.y0).setAlpha(1).setScale(1.3).setOrigin(0.5).setVisible(true);
+    it.stack = false;
+    return it;
+  }
+
+  /**
+   * Fighting-game combo callout: pinned to the arena side margin, stacked, big pop-in, fades.
+   * Slot = number of live stack entries, so the stack resets to the top once everything faded (combo break).
+   * @param {string} text @param {'big'|'ready'|'perfect'|'damage'} [style]
+   */
+  stack(text, style = 'ready') {
+    const T = FX_TUNING.text, S = T.stack;
+    let slot = 0;
+    for (const i of this.items) if (i.busy && i.stack) slot++;
+    if (slot >= S.max) { // full: drop the oldest so newest shows
+      let old = null;
+      for (const i of this.items) if (i.busy && i.stack && (!old || i.t > old.t)) old = i;
+      if (old) { old.busy = false; old.obj.setVisible(false); slot--; }
+    }
+    const it = this.spawn(text, S.x, S.y + slot * S.gap, style);
+    it.stack = true;
+    it.life = S.life;
+    it.obj.setOrigin(0, 0.5).setScale(S.pop);
   }
 
   /** @param {number} dt real seconds */
@@ -42,6 +64,12 @@ export class FloatText {
       if (!it.busy) continue;
       it.t += dt;
       const k = Math.min(1, it.t / it.life);
+      if (it.stack) {
+        it.obj.setScale(1 + (T.stack.pop - 1) * Math.max(0, 1 - it.t / T.stack.popTime));
+        it.obj.setAlpha(k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3);
+        if (k >= 1) { it.busy = false; it.stack = false; it.obj.setOrigin(0.5).setVisible(false); }
+        continue;
+      }
       it.obj.setY(Math.round(it.y0 - T.rise * (1 - (1 - k) * (1 - k))));
       it.obj.setScale(1 + 0.3 * Math.max(0, 1 - k * 6)); // quick pop, then settle
       it.obj.setAlpha(k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4);

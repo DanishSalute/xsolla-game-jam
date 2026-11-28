@@ -71,8 +71,12 @@ export const FX_TUNING = Object.freeze({
   },
   text: {
     pool: 24, rise: 26, life: 0.8, font: 'monospace',
+    // B16: combo callouts pinned to the left arena margin (world px), stacked downward; damage numbers offset from sprite.
+    stack: { x: 30, y: 96, gap: 18, max: 3, life: 1.1, pop: 1.8, popTime: 0.18 },
+    dmgOffset: { x: 16, y: -26, jitter: 8, scale: 0.8 },
     styles: {
-      damage: { size: 10, color: '#ffffff' },
+      damage: { size: 8, color: '#ffffff' },
+      dmgbig: { size: 11, color: '#ffe27a' },
       big: { size: 16, color: '#ffe27a' },
       perfect: { size: 14, color: '#7fe3ff' },
       ready: { size: 12, color: '#ffe27a' },
