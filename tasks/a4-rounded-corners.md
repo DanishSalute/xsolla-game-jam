@@ -19,3 +19,4 @@ Test (no UI change):
 - plan: card written, branch danish/a4-rounded-corners
 - build: arena.js stadium clamp, Blink + projectile use inArena, bot predicts walls with the real clamp
 - test: PASS sim-test 13/13; bot-run clean on 12 seeds
+- review: 0🔴 by lead (Danish), diff-id d7ce7f97
