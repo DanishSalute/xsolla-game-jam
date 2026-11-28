@@ -8,6 +8,8 @@ import { Rng } from '../src/core/rng.js';
 import { STEP } from '../src/core/config.js';
 import { TUNING } from '../src/game/tuning.js';
 import { Game } from '../src/game/game.js';
+import { MOB_DEFS, scaledDef } from '../src/game/mobs/defs.js';
+import { botFrame } from './sim-bot.mjs';
 
 const SEED = 12345;
 
@@ -257,6 +259,43 @@ check('no-NaN', () => {
   });
 });
 
+check('fairness', () => {
+  const floor = TUNING.mob.minTell; // 0.35 s: spec 06 rule 1 and 3
+  for (let level = 0; level <= 5; level++) {
+    for (const base of MOB_DEFS) {
+      const def = scaledDef(base, level);
+      for (const a of def.attacks) {
+        const where = `${def.id}.${a.id} level ${level}`;
+        assert.ok(a.tell >= floor, `${where}: tell ${a.tell} < ${floor}`);
+        // Authored numbers (level 0) must meet the floor by themselves. Scaled levels rely on the
+        // engine clamp in mob-ai.startAttack (Math.max(minTell, ...)), so repeat tells flatten at the floor.
+        if (level === 0) assert.ok(a.tell * (a.repeatTellScale ?? 1) >= floor, `${where}: repeat tell ${a.tell * (a.repeatTellScale ?? 1)} < ${floor}`);
+        assert.ok(a.recover >= TUNING.mob.minRecover, `${where}: recover ${a.recover} < ${TUNING.mob.minRecover}`);
+        assert.ok(a.range.min < a.range.max, `${where}: empty range`);
+      }
+    }
+  }
+});
+
+check('bot-run', () => {
+  const t = makeGame();
+  startFight(t);
+  t.game.cheats.godMode(false);
+  const limit = 240; // seconds of sim time; a full run is 2-3 minutes
+  for (let i = 0; i < Math.round(limit / STEP) && t.game.state !== 'victory'; i++) {
+    t.frame(() => botFrame(t));
+    if (t.game.state === 'gameover') break;
+  }
+  const hurts = t.events(EVENTS.PLAYER_HURT).map((h) => `${h.attackKind}@${h.damage}`);
+  assert.equal(t.game.state, 'victory', `bot did not win (state ${t.game.state}, hurt by ${hurts.join(', ') || 'nothing'})`);
+  assert.deepEqual(hurts, [], `bot took damage: ${hurts.join(', ')}`);
+  const tells = t.events(EVENTS.MOB_TELEGRAPH);
+  assert.ok(tells.every((e) => e.duration >= TUNING.mob.minTell - 1e-9), 'a live tell was shorter than the floor');
+  const perfects = t.events(EVENTS.PLAYER_PERFECT_DODGE);
+  assert.ok(perfects.length > 0, 'bot never perfect-dodged');
+  console.log(`  bot: 3 rounds, ${tells.length} tells, ${perfects.length} perfect dodges, ${t.game.world.time.toFixed(0)}s, 0 damage`);
+});
+
 let failed = 0;
 for (const { name, fn } of checks) {
   try {
@@ -264,7 +303,7 @@ for (const { name, fn } of checks) {
     console.log(`PASS ${name}`);
   } catch (err) {
     failed++;
-    console.log(`FAIL ${name}: ${err?.message ?? err}`);
+    console.log(`FAIL ${name}: ${err?.message ?? err}`); if (process.env.TRACE) console.log(err?.stack);
   }
 }
 console.log(`sim-test: ${checks.length - failed}/${checks.length} passed${failed ? ` (${failed} failed)` : ''}`);

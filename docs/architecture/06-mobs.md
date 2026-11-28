@@ -59,7 +59,7 @@ Lesson: **spacing.** Close = swipe, far = charge. There is no safe distance; sta
 |---|---|---|---|---|---|---|
 | **Swipe** | basic | 0–45 | 0.55 s, circle r 22 placed 20 px in front, locks at 65% | one claw swing | 15 | 0.5 s |
 | **Charge** | skill, cooldown 5 s | 120–400 | 0.7 s, lane to the player + 85 px | runs the lane at 260 px/s | 20 | 0.4 s; **if it ends in a wall: stagger 1.2 s** (big punish, crowd laughs) |
-| **Frenzy Swipe** | phase 2 basic | 0–50 | 0.5 s, then 0.3 s | Swipe ×2 | 15 each | 0.6 s |
+| **Frenzy Swipe** | phase 2 basic | 0–50 | 0.5 s, then 0.35 s | Swipe ×2 | 15 each | 0.6 s |
 
 Signature, **"Rise Again"** (replaces the 50% phase): the first time HP hits 0, the zombie falls
 (1.5 s, crowd gasps), then rises with 80 HP (40% of max), roars and enters phase 2:
@@ -120,7 +120,7 @@ export const MOB_DEFS = Object.freeze([
       { id: 'charge', kind: 'lunge', role: 'skill', cooldown: 5, range: { min: 120, max: 400 }, tell: 0.7, recover: 0.4,
         damage: 20, knockback: 220, params: { speed: 260, overshoot: 85, maxLength: 320, wallStagger: 1.2 } },
       { id: 'frenzySwipe', kind: 'swipe', role: 'basic', phase: 2, weight: 1, range: { min: 0, max: 50 }, tell: 0.5, recover: 0.6,
-        repeat: 2, repeatTellScale: 0.6, damage: 15, knockback: 180, params: { reach: 20, radius: 22 } },
+        repeat: 2, repeatTellScale: 0.7, damage: 15, knockback: 180, params: { reach: 20, radius: 22 } },
     ] },
   { id: 'witch', name: 'Witch', title: 'The Finale', sprite: 'mob.witch', color: '#b38cff',
     hp: 260, radius: 13, speed: 50, keepDistance: 140, hover: 6, cycle: 5.0, lockAt: 0.65,
