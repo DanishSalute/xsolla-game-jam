@@ -8,6 +8,10 @@ export const FX_TUNING = Object.freeze({
   shadow: { widthMul: 2.0, heightMul: 0.8, alpha: 0.35, zShrink: 0.01, minScale: 0.5 },
   // Invulnerable actors blink between these alphas.
   blink: { hz: 6, low: 0.45 },
+  // Telegraph: danger shape fills with t/duration; red + slow blink once locked (max 3 Hz, see DECISIONS.md).
+  telegraph: { color: '#ff9a3c', lockColor: '#c23b3b', fillAlpha: 0.45, outlineAlpha: 0.9, lockBlinkHz: 3, lockLow: 0.5 },
+  projectile: { size: 8, shadowRadius: 5 },
+  hazard: { fadeFrac: 0.25, alpha: 0.5 },
   // Squash & stretch eases back to 1 at this rate (per second).
   squashRecover: 14,
 });
