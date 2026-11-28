@@ -18,6 +18,9 @@ export class Player extends Actor {
     this.dodge = { active: false, dirX: 1, dirY: 0, startedAt: -99, fromX: x, fromY: y, perfectAwarded: false, cooldown: 0 };
     this.strikeCooldown = 0;
     this.strikeAngle = 0;
+    this.comboStep = 0;
+    this.lastStrikeTime = -99;
+    this.lastStrikeConnected = false;
   }
 
   /** Change state through exit/enter hooks. @param {string} name */

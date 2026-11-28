@@ -364,6 +364,68 @@ check('stamina', () => {
   assert.ok(t.events(EVENTS.PLAYER_STAMINA).length >= 3, 'player:stamina emitted');
 });
 
+check('player-combo', () => {
+  const t = makeGame();
+  startFight(t);
+  t.game.cheats.godMode(true);
+  const p = t.game.world.player;
+  const m = t.game.world.mob;
+
+  // Place player right in front of mob so strike connects
+  p.x = m.x - 20;
+  p.y = m.y;
+  p.face(1, 0);
+
+  // Strike 1 (hits mob)
+  t.press.add('strike');
+  t.run(0.05);
+  t.press.clear();
+  assert.equal(p.comboStep, 1, 'first strike is step 1');
+  assert.equal(p.state, 'strike', 'state is strike');
+  assert.ok(p.lastStrikeConnected, 'strike connected with mob');
+  t.run(0.20); // wait past cooldown (0.18s) but within window (0.45s)
+
+  // Strike 2 (connected, advances to step 2)
+  t.press.add('strike');
+  t.run(0.05);
+  t.press.clear();
+  assert.equal(p.comboStep, 2, 'chained strike is step 2');
+  assert.equal(p.state, 'strike2', 'state is strike2');
+  t.run(0.25); // wait past cooldown (0.22s) but within window (0.45s)
+
+  // Strike 3 Finisher (connected, advances to step 3)
+  t.press.add('strike');
+  t.run(0.05);
+  t.press.clear();
+  assert.equal(p.comboStep, 3, 'finisher strike is step 3');
+  assert.equal(p.state, 'strike3', 'state is strike3');
+
+  // Lockout test: attempt to strike halfway through recovery (0.35s in) -> blocked by cooldown
+  t.run(0.35);
+  t.press.add('strike');
+  t.run(0.05);
+  t.press.clear();
+  assert.equal(p.state, 'idle', 'cannot attack during finisher cooldown');
+
+  // Wait out the rest of the 0.55s finisher cooldown
+  t.run(0.25);
+
+  // Whiff test: park far from mob
+  parkPlayerFarFromMob(t.game.world);
+  t.press.add('strike');
+  t.run(0.05);
+  t.press.clear();
+  assert.equal(p.comboStep, 1, 'whiff strike is step 1');
+  assert.ok(!p.lastStrikeConnected, 'whiff does not connect');
+  t.run(0.20);
+
+  // Second strike after whiff stays at step 1!
+  t.press.add('strike');
+  t.run(0.05);
+  t.press.clear();
+  assert.equal(p.comboStep, 1, 'missed attack does not advance combo');
+});
+
 let failed = 0;
 for (const { name, fn } of checks) {
   try {
