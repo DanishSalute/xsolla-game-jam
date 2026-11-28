@@ -383,7 +383,7 @@ check('player-combo', () => {
   assert.equal(p.comboStep, 1, 'first strike is step 1');
   assert.equal(p.state, 'strike', 'state is strike');
   assert.ok(p.lastStrikeConnected, 'strike connected with mob');
-  t.run(0.20); // wait past cooldown (0.18s) but within window (0.45s)
+  t.run(0.30); // wait past cooldown (0.28s) but within window (0.65s)
 
   // Strike 2 (connected, advances to step 2)
   t.press.add('strike');
@@ -391,7 +391,7 @@ check('player-combo', () => {
   t.press.clear();
   assert.equal(p.comboStep, 2, 'chained strike is step 2');
   assert.equal(p.state, 'strike2', 'state is strike2');
-  t.run(0.25); // wait past cooldown (0.22s) but within window (0.45s)
+  t.run(0.38); // wait past cooldown (0.35s) but within window (0.65s)
 
   // Strike 3 Finisher (connected, advances to step 3)
   t.press.add('strike');
@@ -407,8 +407,8 @@ check('player-combo', () => {
   t.press.clear();
   assert.equal(p.state, 'idle', 'cannot attack during finisher cooldown');
 
-  // Wait out the rest of the 0.55s finisher cooldown
-  t.run(0.25);
+  // Wait out the rest of the 0.60s finisher cooldown
+  t.run(0.30);
 
   // Whiff test: park far from mob
   parkPlayerFarFromMob(t.game.world);
