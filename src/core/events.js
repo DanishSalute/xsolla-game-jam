@@ -16,6 +16,7 @@ export const EVENTS = Object.freeze({
   PLAYER_DODGE_END: 'player:dodgeEnd',
   PLAYER_PERFECT_DODGE: 'player:perfectDodge',
   PLAYER_FOCUS: 'player:focus',
+  PLAYER_STAMINA: 'player:stamina',
   PLAYER_STRIKE: 'player:strike',
   PLAYER_SKILL: 'player:skill',
   PLAYER_SKILL_DENIED: 'player:skillDenied',

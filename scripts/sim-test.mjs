@@ -328,6 +328,42 @@ check('rounded-corners', () => {
   }
 });
 
+check('stamina', () => {
+  const t = makeGame();
+  startFight(t);
+  t.game.cheats.godMode(true);
+  const st = t.game.world.player.stamina;
+  assert.equal(st.charges, TUNING.stamina.charges, 'starts full');
+  const dodgeNow = () => { t.input.move = { x: 0, y: 1 }; t.press.add('dodge'); t.run(0.4); };
+  dodgeNow();
+  assert.equal(st.charges, TUNING.stamina.charges - 1, 'dodge spends a charge');
+  dodgeNow();
+  assert.equal(st.charges, 0, 'second dodge spends the last charge');
+  // Empty: a press must be refused. Keep the wait under one regen interval so no charge comes back.
+  const before = t.events(EVENTS.PLAYER_DODGE).length;
+  t.press.add('dodge');
+  t.run(0.3);
+  assert.equal(t.events(EVENTS.PLAYER_DODGE).length, before, 'no dodge at 0 charges');
+  t.press.clear();
+  t.input.move = { x: 0, y: 0 };
+  // Regen: empty -> 1 charge after one interval (measured from the last spend), then full after two.
+  t.runUntil(() => st.charges === 1, TUNING.stamina.regen + 0.2, 'first charge back');
+  t.runUntil(() => st.charges === TUNING.stamina.charges, TUNING.stamina.regen + 0.2, 'full again');
+  // Perfect Dodge refunds the charge it spent.
+  const t2 = makeGame();
+  startFight(t2);
+  t2.game.cheats.godMode(false);
+  parkPlayerFarFromMob(t2.game.world);
+  t2.game.cheats.testSlam(0.5);
+  t2.run(0.4);
+  t2.input.move = { x: 1, y: 0 };
+  t2.press.add('dodge');
+  t2.run(0.3);
+  assert.equal(t2.events(EVENTS.PLAYER_PERFECT_DODGE).length, 1);
+  assert.equal(t2.game.world.player.stamina.charges, TUNING.stamina.charges, 'perfect dodge refunded the charge');
+  assert.ok(t.events(EVENTS.PLAYER_STAMINA).length >= 3, 'player:stamina emitted');
+});
+
 let failed = 0;
 for (const { name, fn } of checks) {
   try {

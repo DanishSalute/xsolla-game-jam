@@ -29,6 +29,7 @@ Rules:
 | Name | Emitted by | Payload | Typical listeners |
 |---|---|---|---|
 | `player:dodge` | player | `{ x, y, dirX, dirY }` | fx (dust, squash, trail on), audio (whoosh) |
+| `player:stamina` | player/stamina | `{ charges, max, progress }` (on every charge change: dodge spends, Perfect Dodge refunds, regen) | ui (dodge pips), fx (optional pip flash) |
 | `player:dodgeEnd` | player | `{ x, y }` | fx (trail off) |
 | `player:perfectDodge` | combat/resolver | `{ x, y, attackKind, focus, focusMax }` | fx (slow-mo, chroma, ring, "PERFECT!"), audio (chime pitched by focus), ui (pip pop) |
 | `player:focus` | player/focus | `{ value, max, full }` | ui (pips), fx (aura when full), audio ("ready" sting when full) |

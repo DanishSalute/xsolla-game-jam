@@ -86,6 +86,7 @@ function threat(world, bus, shape, kind, damage, knockback, fromX, fromY) {
   if (recent && !d.perfectAwarded) {
     d.perfectAwarded = true;
     p.focus.add(1);
+    p.stamina.refund();
     p.heal(T.perfect.heal);
     bus.emit(EVENTS.PLAYER_PERFECT_DODGE, { x: p.x, y: p.y, attackKind: kind, focus: p.focus.value, focusMax: p.focus.max });
     return 'perfect';
