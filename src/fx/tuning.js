@@ -71,8 +71,12 @@ export const FX_TUNING = Object.freeze({
   },
   text: {
     pool: 24, rise: 26, life: 0.8, font: 'monospace',
+    // B16: combo callouts pinned to the left arena margin (world px), stacked downward; damage numbers offset from sprite.
+    stack: { x: 30, y: 96, gap: 18, max: 3, life: 1.1, pop: 1.8, popTime: 0.18 },
+    dmgOffset: { x: 16, y: -26, jitter: 8, scale: 0.8 },
     styles: {
-      damage: { size: 10, color: '#ffffff' },
+      damage: { size: 8, color: '#ffffff' },
+      dmgbig: { size: 11, color: '#ffe27a' },
       big: { size: 16, color: '#ffe27a' },
       perfect: { size: 14, color: '#7fe3ff' },
       ready: { size: 12, color: '#ffe27a' },
@@ -126,5 +130,14 @@ export const FX_TUNING = Object.freeze({
     rise: { glow: '#8fb36a', shake: 0.3, sparks: 16 },
     roundIntro: { dust: 20, shake: 0.2, x: 240, y: 58 },
     projectileEnd: { puff: 4, shards: 10 },
+  },
+  // Ambient VFX (B14): drifting leaves + wind streaks under the actors. Speeds px/s, sizes px, angles rad.
+  ambient: {
+    leaves: 14, streaks: 5, depthOffset: 9000, // depth = DECAL layer + offset: above floor, below shadows/actors
+    leafColors: ['#d98a2b', '#c4642a', '#8fb36a', '#5f8f3e', '#e0b94a'],
+    leafSpeed: [14, 34], leafSize: [1.6, 3.2], leafAlpha: [0.55, 0.9], leafSpin: [-3, 3],
+    sway: [6, 14], swayHz: [0.5, 1.4], fall: [3, 9], // lateral wobble amplitude (px/s), frequency, downward drift
+    windSpeed: [70, 130], windLen: [18, 44], windAlpha: [0.07, 0.16], windColor: '#f2e6c0',
+    gust: { hz: 0.12, amount: 0.5 }, // slow global speed pulse so the wind breathes
   },
 });

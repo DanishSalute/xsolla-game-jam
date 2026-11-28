@@ -8,6 +8,7 @@ import { LAYERS } from '../core/config.js';
 import { PlayerHpTag } from './player-hp-tag.js';
 
 const J = FX_TUNING.juice;
+let dmgSide = 1; // alternates damage-number side
 const COL = {
   cyan: '#7fe3ff', gold: '#ffe27a', white: '#ffffff', red: '#ff5b6e', dirt: '#8a6a45',
   green: '#8ff08f', purple: '#b36bff', orange: '#ff9a3c', dust: '#d9b87c',
@@ -68,7 +69,7 @@ export function installJuice({ scene, bus, clock, game, toolkit, views, post = n
       // Rising crescent slash
       slash(ox, oy, 28, e.angle, NUM.gold, 1.35, 160, 7, 0.9);
       slash(ox, oy, 25, e.angle, NUM.white, 1.15, 120, 3.0, 1.0);
-      T.spawn('2 HIT!', e.x, e.y - 18, 'ready');
+      T.stack('2 HIT!', 'ready');
       spawn('sparks', ox, oy, { count: 8, color: COL.gold });
     } else if (step === 3) {
       // Heavy charge finisher: piercing blast, clean visual sparks, minimal camera punch
@@ -78,7 +79,7 @@ export function installJuice({ scene, bus, clock, game, toolkit, views, post = n
       C.punchZoom(0.02, 0.12);
       spawn('ring', ox, oy, { color: COL.gold, radius: 45 });
       spawn('sparks', ox, oy, { count: 24, color: COL.gold });
-      T.spawn('FINISHER!', e.x, e.y - 24, 'big');
+      T.stack('FINISHER!', 'big');
     }
   });
 
@@ -98,7 +99,7 @@ export function installJuice({ scene, bus, clock, game, toolkit, views, post = n
     playerView()?.flash(h.flash, NUM.red);
     playerView()?.squash(h.squash[0], h.squash[1]);
     hpTag.show(e.hp, e.maxHp);
-    T.spawn(`-${e.damage}`, e.x, e.y - 14, 'hurt');
+    T.spawn(`-${e.damage}`, e.x + FX_TUNING.text.dmgOffset.x, e.y + FX_TUNING.text.dmgOffset.y, 'hurt');
   });
 
   on(EVENTS.PLAYER_HEAL, (e) => {
@@ -153,7 +154,9 @@ export function installJuice({ scene, bus, clock, game, toolkit, views, post = n
     }
 
     spawn('sparks', e.x, e.y, { count: h.sparks, color: big ? COL.gold : COL.white });
-    T.spawn(String(e.damage), e.x + (Math.random() * 16 - 8), e.y - 20, big ? 'big' : 'damage');
+    const D = FX_TUNING.text.dmgOffset; // off the sprite centre: up and to the side, alternating
+    dmgSide = -dmgSide;
+    T.spawn(String(e.damage), e.x + dmgSide * D.x + (Math.random() * 2 - 1) * D.jitter, e.y + D.y, big ? 'dmgbig' : 'damage');
   });
 
   on(EVENTS.MOB_STAGGER, (e) => {
