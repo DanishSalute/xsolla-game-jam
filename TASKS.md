@@ -48,7 +48,7 @@ Lanes: **A** Gameplay (Danish, also lead) · **B** Juice/VFX (Fanturu) · **C** 
 | B1 | Phase-2 look: swap to `<sprite>.p2` when `mob.phase >= 2`, tint fallback | B | Fanturu | M3 | done | slime/zombie/witch look different after the roar |
 | B2 | Sprite animations from manifest `anims` (idle, move, telegraph, attack, recover, stagger, roar, dead) with placeholder fallback | B | Fanturu | M3 | done | animated where frames exist, static otherwise |
 | B3 | Readability pass on the real arena background: telegraph contrast, shadows, float-text size | B | | M3 | todo | each telegraph is clear in a screenshot at 1× |
-| B4 | Performance: 60 fps on a mid laptop, particle cap respected, no per-frame allocations | B | | M4 | todo | 3-minute run without drops in the Performance panel |
+| B4 | Performance: 60 fps on a mid laptop, particle cap respected, no per-frame allocations | B | Fanturu | M4 | doing | 3-minute run without drops in the Performance panel |
 | A1 | **Lead:** review PRs, keep `main` green, run `/jam-test` on `main` at every milestone | A | Danish | all | doing | each milestone's exit check signed off in DECISIONS.md |
 | A2 | Fairness audit + sim check: every tell ≥ 0.35 s and recover ≥ 0.35 s at every level; a scripted perfect-dodge bot clears all 3 rounds without damage | A | | M2 | todo | new sim-test check passes |
 | A3 | Tuning pass 1 from the 3 playtests (`src/game/tuning.js`, `mobs/defs.js`) | A | | M2 | todo | numbers changed + reasons logged in DECISIONS.md |
