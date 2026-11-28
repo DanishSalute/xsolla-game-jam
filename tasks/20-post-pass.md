@@ -27,3 +27,4 @@ Test (UI/UX, max 5 steps):
 plan: ok 28 Nov (user: proceed without asking; card self-approved)
 build: done; test: PASS steps 1-5 @54953d6d (headless Chrome CDP, pixel sampling: vignette edge g149->108 red while mid unchanged (212,174,115 vs 212,178,117), gone after; desaturate sat 0.449->0.29 then back; chroma barrel filter on then off; perfect/hurt/dead/phase each fire their effect, run:start clears all; 200x spam filter list stays 3, idle active filters 0, 62 fps, 0 errors). Bugs found by testing and fixed: vignette color is a Phaser Color object (plain number blacked out the whole scene); vignette strength rescaled via vignetteScale 0.5 and radius 0.7
 review: 0🔴 2🟡 @54953d6d (self-review; 🟡 chroma() is a barrel-distortion lens kick, NOT an RGB colour split (stock Phaser 4 filters cannot do one); 🟡 vignette tint not clearly visible in the CDP screenshot, verified by pixel samples only)
+ship: merged https://github.com/DanishSalute/xsolla-game-jam/pull/21
