@@ -18,13 +18,14 @@ export class FloatText {
   }
 
   /** Number of texts currently animating (tests). */
-  get active() { return this.items.reduce((n, i) => n + (i.busy ? 1 : 0), 0); }
+  get active() { let n = 0; for (const i of this.items) if (i.busy) n++; return n; }
 
   /** @param {string|number} text @param {number} x @param {number} y @param {'damage'|'big'|'perfect'|'ready'} [style] */
   spawn(text, x, y, style = 'damage') {
     const T = FX_TUNING.text;
     const s = T.styles[style] ?? T.styles.damage;
-    let it = this.items.find((i) => !i.busy);
+    let it = null;
+    for (const i of this.items) if (!i.busy) { it = i; break; } // no closure per spawn
     if (!it) { it = this.items[this.next]; this.next = (this.next + 1) % this.items.length; } // recycle oldest
     it.busy = true;
     it.t = 0;
