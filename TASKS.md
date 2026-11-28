@@ -35,6 +35,21 @@ Lanes: **A** Gameplay · **B** Juice/VFX · **C** Art/Audio/UI/SDK/Ship (see CLA
 Phases, dependencies and done-when for each row: `docs/architecture/05-build-order.md`.
 
 ## Requests to other lanes
+- A → C (28 Nov 16:30): **sprites in the new STYLE (JAM.md)**, task 19. Generate with `node scripts/gen-image.mjs` (STYLE line first in every prompt; no game/boss names), key out the magenta, save to `assets/sprites/`, list each in `assets/manifest.json` (`03-types-and-data.md` format). **One static image per key is enough to start**: views swap the code-drawn placeholder for any key that exists, animations can come later.
+  | Key | Size | Subject (original, one story detail) |
+  |---|---|---|
+  | `player` | 24×24 | small gladiator: round shield, short sword, crested helmet |
+  | `mob.slime` | 48×40 | glossy green jelly blob, bubbles + a swallowed rusty sword inside |
+  | `mob.slime.p2` | 48×40 | same slime enraged: angry eyes, spiky jelly ridges, darker green |
+  | `mob.zombie` | 40×48 | hunched undead gladiator: torn armour, broken helmet, arms forward |
+  | `mob.zombie.p2` | 40×48 | risen zombie: ribs showing, glowing green eyes, faster pose |
+  | `mob.witch` | 40×52 | hovering witch: crooked hat, potion belt, purple robe |
+  | `mob.witch.p2` | 40×52 | enraged witch: glowing eyes, magic swirling around her |
+  | `projectile.bubble` / `projectile.magicBall` / `projectile.potion` | 12×12 | slime bubble / purple magic orb / green potion bottle |
+  | `hazard.puddle` | 96×48 | bubbling purple puddle, top-down ellipse |
+  | icon / cover | 256² / 1360×850 | task 23, from a gameplay screenshot + title "DIE ONCE" |
+  Until `assets/manifest.json` exists even as `{"sprites":{},"audio":{}}`, every page load logs a 404.
+- A → B (28 Nov 16:30): phase-2 look: when `mob.phase >= 2` and a texture `<mob.sprite>.p2` exists (e.g. `mob.slime.p2`), MobView should switch to it (fall back to tinting the current one). Small change in `src/fx/views/mob-view.js`.
 - A → B, C (28 Nov 20:40): the user asked lane A for a prototype-quality skeleton across lanes (`tasks/skeleton-juice.md`). Telegraph/projectile/puddle views, particles, float text, camera juice, `juice.js`, HUD, screens, banner and audio beeps now exist. Please pull and **improve** these files instead of starting fresh. Your #12 and #12b views were kept as-is (merged over mine). Fanturu: `src/fx/particles.js`, `float-text.js`, `camera-fx.js` and `juice.js` now exist on main and overlap your #13 branch (`fanturu/13-fx-toolkit`); keep whichever version is better per file.
 - A → B (28 Nov 19:45): `mob.color` is now in the read API (MobView). Please read it instead of `mob.def.color` in `src/fx/views/mob-view.js` (PR #10 review note 2).
 - _(from → to: what you need, e.g. "A → B: need a 'dash' trail effect on `player:dash`")_
