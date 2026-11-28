@@ -5,6 +5,7 @@
 import { EVENTS } from '../core/events.js';
 import { FX_TUNING } from './tuning.js';
 import { LAYERS } from '../core/config.js';
+import { PlayerHpTag } from './player-hp-tag.js';
 
 const J = FX_TUNING.juice;
 const COL = {
@@ -31,6 +32,7 @@ export function installJuice({ scene, bus, clock, game, toolkit, views, post = n
   const mobView = () => views()?.mob ?? null;
   const playerView = () => views()?.player ?? null;
   const slash = makeSlash(scene);
+  const hpTag = new PlayerHpTag(scene, game);
 
   // ---------- player ----------
   on(EVENTS.PLAYER_DODGE, (e) => {
@@ -41,12 +43,11 @@ export function installJuice({ scene, bus, clock, game, toolkit, views, post = n
   on(EVENTS.PLAYER_PERFECT_DODGE, (e) => {
     const p = J.perfect;
     clock.slowmo(p.slowScale, p.slowTime);
-    C.flash(NUM.blue, 0.25);
+    // No full-screen flash or vignette here (photosensitivity): feedback is the ring, sparks and text on the player.
     C.punchZoom(p.zoom, 0.3);
     spawn('ring', e.x, e.y, { color: COL.cyan, radius: p.ring });
     spawn('sparks', e.x, e.y, { count: p.sparks, color: COL.cyan });
     T.spawn('PERFECT!', e.x, e.y - 18, 'perfect');
-    post?.vignette(PO.perfect.color, PO.perfect.vignette, PO.perfect.time);
     post?.chroma(PO.perfect.chroma, PO.perfect.time);
   });
 
@@ -74,11 +75,12 @@ export function installJuice({ scene, bus, clock, game, toolkit, views, post = n
     const h = J.hurt;
     clock.hitstop(h.hitstop);
     C.shake(h.shake);
-    C.flash(NUM.red, 0.2);
+    // Hit feedback stays on the sprite (no full-screen flash or vignette): red body flash, squash, HP tag.
     spawn('sparks', e.x, e.y, { count: h.sparks, color: COL.red });
-    playerView()?.flash(0.12, NUM.red);
+    playerView()?.flash(h.flash, NUM.red);
+    playerView()?.squash(h.squash[0], h.squash[1]);
+    hpTag.show(e.hp, e.maxHp);
     T.spawn(`-${e.damage}`, e.x, e.y - 14, 'hurt');
-    post?.vignette(PO.hurt.color, PO.hurt.vignette, PO.hurt.time);
   });
 
   on(EVENTS.PLAYER_HEAL, (e) => {
@@ -124,10 +126,9 @@ export function installJuice({ scene, bus, clock, game, toolkit, views, post = n
     // Anime impact frame: Stark flash on mob (pure white on normal hit, gold on skill)
     mobView()?.flash(big ? 0.18 : h.flash, big ? NUM.gold : NUM.white);
 
-    // Camera punch + subtle screen shock (capped <= 3 Hz by CameraFx.flash)
+    // Camera punch (no full-screen flash: the gold flash stays on the mob sprite)
     if (big) {
       C.punchZoom(h.zoom, 0.25);
-      C.flash(NUM.gold, 0.08);
       spawn('ring', e.x, e.y, { color: COL.gold, radius: 60 });
     } else {
       C.punchZoom(0.04, 0.12);
@@ -149,7 +150,6 @@ export function installJuice({ scene, bus, clock, game, toolkit, views, post = n
     if (!m) return;
     const p = J.phase;
     C.shake(p.shake);
-    C.flash(NUM.orange, 0.25);
     spawn('ring', m.x, m.y, { color: COL.orange, radius: p.ring });
     spawn('burst', m.x, m.y, { count: 24, color: COL.orange });
     mobView()?.setGlow(hexNum(J.phaseGlow));

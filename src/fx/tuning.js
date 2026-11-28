@@ -58,6 +58,9 @@ export const FX_TUNING = Object.freeze({
     zoom: { maxPunch: 0.15 },
     flash: { minGap: 0.34 }, // seconds: merges flashes so they never exceed 3 Hz
   },
+  // Player HP tag above the sprite after a hit (player-hp-tag.js). Replaces the full-screen hurt flash.
+  hpTag: { time: 1.2, fade: 0.3, drain: 6, w: 24, h: 3, offsetY: 26, fontSize: 8, lowFrac: 0.3,
+    color: '#8ff08f', lowColor: '#ff5b6e', lossColor: '#ffffff', textColor: '#ffffff' },
   // Post pass (task 20): camera filters. Strengths are capped; effects ease in and out, never blink.
   post: { maxVignette: 0.6, vignetteScale: 0.5, easeIn: 0.08, vignetteRadius: 0.7, barrel: 0.12, perfect: { chroma: 0.5, time: 0.4, vignette: 0.4, color: '#7fe3ff' },
     hurt: { vignette: 0.5, time: 0.4, color: '#c23b3b' }, dead: { desaturate: 0.8, time: 1.0 }, phase: { vignette: 0.3, time: 0.3, color: '#ff9a3c' } },
@@ -80,7 +83,7 @@ export const FX_TUNING = Object.freeze({
     strikeHit: { hitstop: 0.08, sparks: 14, shake: 0.16, flash: 0.08 },
     skillHit: { hitstop: 0.20, sparks: 36, shake: 0.7, zoom: 0.15, pulse: 0.5 },
     skillCast: { ring: 100 },
-    hurt: { hitstop: 0.10, sparks: 16, shake: 0.5, pulse: 0.4 },
+    hurt: { hitstop: 0.10, sparks: 16, shake: 0.5, pulse: 0.4, flash: 0.22, squash: [1.3, 0.75] },
     land: { shake: 0.25, ring: 40 },
     slam: { shake: 0.3, dirt: 24 },
     phase: { shake: 0.5, ring: 120, pulse: 0.3 },

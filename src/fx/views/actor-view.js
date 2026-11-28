@@ -112,7 +112,7 @@ export class ActorView {
     this.flashLeft = Math.max(0, this.flashLeft - dt);
     this._applyTint();
 
-    const blinking = a.invulnTime > 0 && Math.floor(a.invulnTime * t.blink.hz) % 2 === 0;
+    const blinking = a.invulnTime > 0 && a.state !== 'dodge' && Math.floor(a.invulnTime * t.blink.hz) % 2 === 0;
     this.body.setAlpha((blinking ? t.blink.low : t.placeholder.alpha) * this.alphaMul);
   }
 
