@@ -19,3 +19,4 @@ Test (no UI change, so no browser steps):
 - build: scripts/sim-bot.mjs + checks `fairness`, `bot-run`; bot found 3 real issues, fixed in src/game (see DECISIONS.md)
 - test: PASS sim-test 12/12 on seed 12345; bot-run also clean on 20 seeds (0 damage, 12-18 perfect dodges); diff-id 3d97c94e
 - review: pending (needs another lane or the lead)
+- review: 0🔴 by lead (Danish), diff-id 86f5a7ea
