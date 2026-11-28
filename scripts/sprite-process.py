@@ -36,22 +36,31 @@ def key_out(img, tol=90):
             continue
         px[x, y] = (0, 0, 0, 0)
         q.append((x + 1, y)); q.append((x - 1, y)); q.append((x, y + 1)); q.append((x, y - 1))
-    return img
+    return img, key
 
 
-def peel_pink(img, key=None, max_layers=40):
-    """Remove magenta ground-shadow fringe the flood fill can't reach (it is tinted dark, e.g. (149, 26, 87), and
-    sits inside the subject's bounding box). Runs AFTER the downscale, where the band is only a few pixels thick.
-    Pinkish pixels touching transparency are peeled edge-in, layer by layer; interior purple is untouched."""
+def peel_pink(img, key, max_layers=40):
+    """Remove the generator's ground-shadow fringe that the flood fill can't reach. The shadow is the background
+    colour darkened: same hue ratios, lower brightness. A pixel is fringe only if its colour is the background
+    scaled by a factor k in 0.35..1.0 (per-channel ratio match), so a purple hat or robe that is merely pinkish
+    is kept. Peeled edge-in after the downscale, where the band is a few pixels thick."""
     px = img.load()
     w, h = img.size
-    # Hue test, not a brightness test.
-    pink = lambda c: c[3] and c[0] > 100 and c[0] - c[1] > 60 and c[2] - c[1] > 25 and c[0] >= c[2] - 10
+    kr, kg, kb = key
+
+    def shade(c):
+        if not c[3] or kr == 0:
+            return False
+        k = c[0] / kr
+        if not 0.35 <= k <= 1.05:
+            return False
+        return abs(c[1] - kg * k) < 28 and abs(c[2] - kb * k) < 28
+
     for _ in range(max_layers):
         kill = []
         for y in range(h):
             for x in range(w):
-                if not pink(px[x, y]):
+                if not shade(px[x, y]):
                     continue
                 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                     nx, ny = x + dx, y + dy
@@ -64,6 +73,37 @@ def peel_pink(img, key=None, max_layers=40):
     return img
 
 
+def drop_shadow_blobs(img):
+    """Remove detached blobs that are mostly dark blue-grey: the generator's floating ground shadow, which is
+    not a shade of the background so peel_pink can't see it. Components are 8-connected on alpha > 0."""
+    from collections import deque
+    px = img.load()
+    w, h = img.size
+    seen = bytearray(w * h)
+    for sy in range(h):
+        for sx in range(w):
+            if seen[sy * w + sx] or not px[sx, sy][3]:
+                continue
+            comp, q = [], deque([(sx, sy)])
+            seen[sy * w + sx] = 1
+            while q:
+                x, y = q.popleft(); comp.append((x, y))
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        nx, ny = x + dx, y + dy
+                        if 0 <= nx < w and 0 <= ny < h and not seen[ny * w + nx] and px[nx, ny][3]:
+                            seen[ny * w + nx] = 1; q.append((nx, ny))
+            xs = [x for x, _ in comp]; ys = [y for _, y in comp]
+            bw, bh = max(xs) - min(xs) + 1, max(ys) - min(ys) + 1
+            # Shadow = a flat, wide, dark blob in the bottom fifth. Judge by shape and brightness, not hue:
+            # the generator tints it purple or blue depending on the sprite.
+            dark = sum(1 for x, y in comp if max(px[x, y][:3]) < 150) / len(comp)  # shadow is a dim colour
+            if bw >= 3 * bh and bw >= w * 0.4 and min(ys) > h * 0.8 and dark > 0.8:
+                for x, y in comp:
+                    px[x, y] = (0, 0, 0, 0)
+    return img
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--") and not a.replace(".", "").isdigit()]
     opts = sys.argv[1:]
@@ -72,7 +112,9 @@ def main():
     colors = int(opts[opts.index("--colors") + 1]) if "--colors" in opts else 16
     pad = int(opts[opts.index("--pad") + 1]) if "--pad" in opts else 1
 
-    img = key_out(Image.open(src))
+    img, key = key_out(Image.open(src))
+    if "--keep-pink" not in opts:
+        img = drop_shadow_blobs(img)  # full resolution: after the downscale the gap to the body is blurred shut
     box = img.getbbox()
     if not box:
         sys.exit("nothing left after keying out magenta")
@@ -84,7 +126,7 @@ def main():
     nw, nh = max(1, round(img.width * s)), max(1, round(img.height * s))
     small = img.resize((nw, nh), Image.BOX)
     if "--keep-pink" not in opts:
-        small = peel_pink(small)
+        small = peel_pink(small, key)
         small = small.crop(small.getbbox()) or small
         nw, nh = small.size
     if "--boost" in opts:  # small sprites lose contrast when averaged: push saturation and contrast back up
