@@ -17,6 +17,8 @@ export class MobView extends ActorView {
     /** The simulation mob this view mirrors (identity check in ViewSystem). */
     this.source = mob;
     this.time = 0;
+    this.phaseApplied = 1; // last phase whose look was applied (apply once per change, not per frame)
+    this.p2Swaps = 0;
     this.lockColor = hex(FX_TUNING.telegraph.lockColor);
   }
 
@@ -30,6 +32,27 @@ export class MobView extends ActorView {
     else if (s === 'down') this.rotation = Math.min(Math.PI / 2, m.stateTime * 8) * -this.facing;
     else this.rotation = 0;
     this.alphaMul = s === 'dead' ? Math.max(0, 1 - m.stateTime / 0.8) : s === 'blink' ? 0.35 + 0.3 * Math.sin(this.time * 12) : 1;
+    if (m.phase !== this.phaseApplied) this._applyPhase(m);
     super.sync(m, dt);
+  }
+
+  /** True once the view shows real <sprite>.p2 art: the art already carries the phase look, so no tint on top. */
+  get hasP2Art() { return this.p2Swaps > 0; }
+
+  /** Persistent glow, skipped when real .p2 art is showing (juice calls this on mob:phase / mob:rise). */
+  setGlow(color) { if (!this.hasP2Art || color === null) super.setGlow(color); }
+
+  /** Phase look: the <sprite>.p2 texture when it exists, else a persistent tint. Runs once per phase change. */
+  _applyPhase(m) {
+    this.phaseApplied = m.phase;
+    if (m.phase < 2) return;
+    const p2 = `${m.sprite}.p2`;
+    if (this.usesSprite && hasTexture(this.scene, p2)) {
+      this.body.setTexture(p2);
+      this.p2Swaps++;
+    } else if (this.glow === null) {
+      const T = FX_TUNING.phase2Tint;
+      this.setGlow(hex(T[m.mobId] ?? T.default));
+    }
   }
 }
