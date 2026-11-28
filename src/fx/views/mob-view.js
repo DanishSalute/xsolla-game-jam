@@ -49,6 +49,7 @@ export class MobView extends ActorView {
     if (m.phase < 2) return;
     const p2 = `${m.sprite}.p2`;
     if (this.usesSprite && hasTexture(this.scene, p2)) {
+      this.glow = null; // B6 fix: clear any premature glow before swapping to p2 sheet
       this.swapSheet(p2);
       this.p2Swaps++;
     } else if (this.glow === null) {

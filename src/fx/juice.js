@@ -55,7 +55,13 @@ export function installJuice({ scene, bus, clock, game, toolkit, views, post = n
     if (e.full) T.spawn('SKILL READY [K]', p.x, p.y - 30, 'ready');
   });
 
-  on(EVENTS.PLAYER_STRIKE, (e) => slash(e.x + Math.cos(e.angle) * 10, e.y + Math.sin(e.angle) * 10, 14, e.angle, NUM.white));
+  on(EVENTS.PLAYER_STRIKE, (e) => {
+    // Anime slash: bold outer sweep + bright inner core, centered in front of player
+    const ox = e.x + Math.cos(e.angle) * 14;
+    const oy = e.y + Math.sin(e.angle) * 14;
+    slash(ox, oy, 24, e.angle, NUM.gold, 1.25, 140, 6, 0.9); // outer bold arc
+    slash(ox, oy, 22, e.angle, NUM.white, 1.05, 110, 2.5, 1.0); // inner white core
+  });
 
   on(EVENTS.PLAYER_SKILL, (e) => {
     spawn('ring', e.x, e.y, { color: COL.gold, radius: J.skillCast.ring });
@@ -114,9 +120,20 @@ export function installJuice({ scene, bus, clock, game, toolkit, views, post = n
     const h = big ? J.skillHit : J.strikeHit;
     clock.hitstop(h.hitstop);
     C.shake(h.shake);
+
+    // Anime impact frame: Stark flash on mob (pure white on normal hit, gold on skill)
     mobView()?.flash(big ? 0.18 : h.flash, big ? NUM.gold : NUM.white);
+
+    // Camera punch + subtle screen shock (capped <= 3 Hz by CameraFx.flash)
+    if (big) {
+      C.punchZoom(h.zoom, 0.25);
+      C.flash(NUM.gold, 0.08);
+      spawn('ring', e.x, e.y, { color: COL.gold, radius: 60 });
+    } else {
+      C.punchZoom(0.04, 0.12);
+    }
+
     spawn('sparks', e.x, e.y, { count: h.sparks, color: big ? COL.gold : COL.white });
-    if (big) { C.punchZoom(h.zoom, 0.3); C.flash(NUM.gold, 0.2); }
     T.spawn(String(e.damage), e.x + (Math.random() * 16 - 8), e.y - 20, big ? 'big' : 'damage');
   });
 
@@ -200,16 +217,16 @@ export function installJuice({ scene, bus, clock, game, toolkit, views, post = n
   });
 }
 
-/** Slash arc helper (not in the toolkit yet): a short-lived stroked arc, fading. */
+/** Slash arc helper: dual-pass layered anime crescent sweep. */
 function makeSlash(scene) {
   const depth = LAYERS.PARTICLE * FX_TUNING.depth.perLayer + 2;
-  return (x, y, radius, angle, color, spread = 0.9, ms = 140) => {
+  return (x, y, radius, angle, color, spread = 0.9, ms = 140, lineWidth = 4, alpha = 0.9) => {
     const g = scene.add.graphics().setDepth(depth);
     scene.tweens.addCounter({
       from: 0, to: 1, duration: ms,
       onUpdate: (tw) => {
         const v = tw.getValue();
-        g.clear().lineStyle(4 * (1 - v) + 1, color, 1 - v * 0.8);
+        g.clear().lineStyle(lineWidth * (1 - v) + 1, color, (1 - v * 0.7) * alpha);
         g.beginPath();
         g.arc(x, y, radius, angle - spread, angle + spread, false);
         g.strokePath();
