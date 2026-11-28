@@ -1,33 +1,13 @@
-// Fx facade (lane B). Owns Phaser: the game instance, the world scene, sprites and effects.
-// Skeleton version: arena placeholder + a box that follows the player. Task 11 replaces the
-// internals with stage/assets/views; the public methods below stay the same.
+// Fx facade (lane B). Owns Phaser: the game instance, the world scene and the views.
+// Public API is fixed (docs/architecture/01-modules.md): load, start, update, render.
 //
 // Phaser drives the frame loop: the world scene's update() calls the frame function from main.js.
 // Phaser's keyboard is OFF: core/input.js owns keys (Phaser 4 skips events already preventDefault-ed).
 // Phaser audio is OFF: lane C plays sound with its own WebAudio player (src/ui/audio.js).
 import Phaser from 'phaser';
-import { WORLD, LAYERS, PALETTE } from '../core/config.js';
-import { FX_TUNING } from './tuning.js';
-
-const hex = (css) => Phaser.Display.Color.HexStringToColor(css).color;
-const depthOf = (layer, y) => layer * FX_TUNING.depth.perLayer + y;
-
-class WorldScene extends Phaser.Scene {
-  /** @param {Fx} fx */
-  constructor(fx) {
-    super('world');
-    this.fx = fx;
-  }
-
-  create() {
-    this.fx.onSceneCreate(this);
-  }
-
-  /** @param {number} _time @param {number} delta ms */
-  update(_time, delta) {
-    this.fx.onSceneUpdate(delta / 1000);
-  }
-}
+import { WORLD, PALETTE } from '../core/config.js';
+import { WorldScene } from './world-scene.js';
+import { ViewSystem } from './views/view-system.js';
 
 export class Fx {
   /** @param {{ parent: HTMLElement, game: import('../game/game.js').Game,
@@ -41,14 +21,18 @@ export class Fx {
     this.phaser = null;
     /** @type {WorldScene|null} */
     this.scene = null;
+    /** @type {ViewSystem|null} */
+    this.views = null;
+    /** Asset manifest (assets/manifest.json, lane C). Null until it exists: views use placeholders. */
+    this.manifest = null;
     /** @type {((realDt: number) => void)|null} */
     this.frameFn = null;
-    this.views = {};
   }
 
-  /** Creates the Phaser game and resolves once the world scene exists. */
-  load() {
-    return new Promise((resolve) => {
+  /** Loads the optional manifest, creates the Phaser game and resolves once the world scene exists. */
+  async load() {
+    this.manifest = await this._fetchManifest();
+    await new Promise((resolve) => {
       this._resolveLoad = resolve;
       this.phaser = new Phaser.Game({
         type: Phaser.AUTO,
@@ -66,6 +50,16 @@ export class Fx {
     });
   }
 
+  /** @returns {Promise<object|null>} null when the file is missing or invalid (fail soft) */
+  async _fetchManifest() {
+    try {
+      const res = await fetch('assets/manifest.json');
+      return res.ok ? await res.json() : null;
+    } catch {
+      return null;
+    }
+  }
+
   /** @param {(realDt: number) => void} frameFn called once per rendered frame */
   start(frameFn) {
     this.frameFn = frameFn;
@@ -74,12 +68,7 @@ export class Fx {
   /** @param {WorldScene} scene */
   onSceneCreate(scene) {
     this.scene = scene;
-    const a = WORLD.ARENA;
-    // Placeholder arena: wall strip + sand floor. Task 11/12b replace with sprites.
-    scene.add.rectangle(0, 0, WORLD.W, a.y, hex(PALETTE.stone)).setOrigin(0).setDepth(depthOf(LAYERS.FLOOR, 0));
-    scene.add.rectangle(a.x, a.y, a.w, a.h, hex(PALETTE.sand)).setOrigin(0).setDepth(depthOf(LAYERS.FLOOR, 1));
-    const s = FX_TUNING.placeholder.playerSize;
-    this.views.player = scene.add.rectangle(0, 0, s, s, hex(PALETTE.bone)).setStrokeStyle(1, hex(PALETTE.ink));
+    this.views = new ViewSystem(scene, this.game);
     this._resolveLoad?.();
   }
 
@@ -89,12 +78,8 @@ export class Fx {
   }
 
   /** Sync views to the world. Read-only access to game state. */
-  update(realDt, simDt) {
-    const p = this.game.world.player;
-    const v = this.views.player;
-    if (!v) return;
-    v.setPosition(Math.round(p.x), Math.round(p.y - p.z));
-    v.setDepth(depthOf(LAYERS.ACTOR, p.y));
+  update(realDt, _simDt) {
+    this.views?.update(realDt);
   }
 
   /** Phaser renders after scene.update on its own; kept for the documented API. */
