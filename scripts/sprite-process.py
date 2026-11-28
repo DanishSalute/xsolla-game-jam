@@ -10,17 +10,23 @@ bottom-centre anchor on a fixed canvas. Needs Pillow: python -m pip install pill
 import sys
 from PIL import Image
 
-def key_out(img, tol=90):
-    """Background -> transparent by flood fill from the image border. The generator's "magenta" drifts
-    (e.g. #E8308C), so the key is the median of the four corner pixels. Flood fill (not a global colour
-    test) keeps purple or pink subjects intact: only background connected to the border is removed."""
-    from collections import deque
+def key_out(img, tol=70):
+    """Background -> transparent by flood fill from the image border. The generator's backdrop is not always
+    one flat colour (it drifts from #E8308C and sometimes fades magenta -> navy), so the keys are the dominant
+    colour clusters along the four borders, not one corner colour. Flood fill (not a global colour test) keeps
+    purple or pink subjects intact: only background connected to the border is removed.
+    Returns (image, key) where key is the main (most common) background colour."""
+    from collections import Counter, deque
     img = img.convert("RGBA")
     px = img.load()
     w, h = img.size
-    corners = [px[0, 0], px[w - 1, 0], px[0, h - 1], px[w - 1, h - 1]]
-    key = tuple(sorted(c[i] for c in corners)[1] for i in range(3))
-    near = lambda c: abs(c[0] - key[0]) + abs(c[1] - key[1]) + abs(c[2] - key[2]) < tol
+    edge = ([px[x, 0] for x in range(w)] + [px[x, h - 1] for x in range(w)]
+            + [px[0, y] for y in range(h)] + [px[w - 1, y] for y in range(h)])
+    q8 = Counter((c[0] // 16 * 16 + 8, c[1] // 16 * 16 + 8, c[2] // 16 * 16 + 8) for c in edge)
+    total = sum(q8.values())
+    keys = [k for k, n in q8.most_common(6) if n / total >= 0.06]
+    key = keys[0]
+    near = lambda c: any(abs(c[0] - k[0]) + abs(c[1] - k[1]) + abs(c[2] - k[2]) < tol for k in keys)
     seen = bytearray(w * h)
     q = deque()
     for x in range(w):
@@ -104,6 +110,38 @@ def drop_shadow_blobs(img):
     return img
 
 
+def drop_specks(img, min_frac=0.05):
+    """Remove small detached components (floor pebbles, sparkle dust the generator leaves around the subject).
+    A component smaller than min_frac of the largest one is dropped."""
+    from collections import deque
+    px = img.load()
+    w, h = img.size
+    seen = bytearray(w * h)
+    comps = []
+    for sy in range(h):
+        for sx in range(w):
+            if seen[sy * w + sx] or not px[sx, sy][3]:
+                continue
+            comp, q = [], deque([(sx, sy)])
+            seen[sy * w + sx] = 1
+            while q:
+                x, y = q.popleft(); comp.append((x, y))
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        nx, ny = x + dx, y + dy
+                        if 0 <= nx < w and 0 <= ny < h and not seen[ny * w + nx] and px[nx, ny][3]:
+                            seen[ny * w + nx] = 1; q.append((nx, ny))
+            comps.append(comp)
+    if not comps:
+        return img
+    biggest = max(len(c) for c in comps)
+    for c in comps:
+        if len(c) < biggest * min_frac:
+            for x, y in c:
+                px[x, y] = (0, 0, 0, 0)
+    return img
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--") and not a.replace(".", "").isdigit()]
     opts = sys.argv[1:]
@@ -114,6 +152,8 @@ def main():
 
     img, key = key_out(Image.open(src))
     if "--keep-pink" not in opts:
+        if "--keep-specks" not in opts:
+            img = drop_specks(img, 0.02)  # full resolution, BEFORE the crop, so loose floor pebbles don't set the subject box
         img = drop_shadow_blobs(img)  # full resolution: after the downscale the gap to the body is blurred shut
     box = img.getbbox()
     if not box:
