@@ -26,7 +26,7 @@ Names, sprites and colours are data, so art changes never touch code.
 
 1. **Contracts first, code second.** Events, types, asset keys and the world read-API are written and
    merged before lane work starts. After that, three agents can build in parallel against them.
-2. **Simulation knows nothing about pixels.** `src/game/**` never imports three.js and never touches
+2. **Simulation knows nothing about pixels.** `src/game/**` never imports Phaser and never touches
    the DOM. It is plain JS that can run in Node. That makes it testable and keeps lanes apart.
 3. **Two ways to talk, one direction each.**
    - *State (pull):* views and HUD **read** the world every frame through a read-only API. They never write.
@@ -51,9 +51,9 @@ Names, sprites and colours are data, so art changes never touch code.
                     │                      │                           │
    ┌────────────────▼─────┐   ┌────────────▼─────────────┐   ┌─────────▼─────────────────┐
    │ src/game/  (lane A)  │   │ src/fx/  (lane B)         │   │ src/ui/ + src/sdk/ (C)     │
-   │ simulation, rules,   │   │ three.js stage, sprites,  │   │ DOM HUD, screens, audio,   │
+   │ simulation, rules,   │   │ Phaser scene, sprites,    │   │ DOM HUD, screens, audio,   │
    │ AI, combat, rounds    │   │ views, particles, shake,  │   │ touch input, save, GamePix │
-   │ NO three, NO DOM     │   │ post FX, hitstop/slowmo   │   │                            │
+   │ NO Phaser, NO DOM    │   │ post FX, hitstop/slowmo   │   │                            │
    └──────┬───────▲───────┘   └─────▲──────────▲──────────┘   └──────▲───────────▲─────────┘
           │ emit   │ read            │ on       │ read world           │ on        │ read world
           ▼        │                 │          │                      │           │
@@ -68,7 +68,7 @@ Names, sprites and colours are data, so art changes never touch code.
 |---|---|---|
 | `src/core/**` | **contract** (built by A in phase 0, then changed only by contract PR) | nothing outside core |
 | `src/game/**`, `src/main.js` | A — gameplay | `core` |
-| `src/fx/**`, `assets/fx/**`, shaders | B — juice / world visuals | `core`, `vendor/three`, `game` **read API only** (`World` getters) |
+| `src/fx/**`, `assets/fx/**`, shaders | B — juice / world visuals | `core`, `vendor/phaser`, `game` **read API only** (`World` getters) |
 | `src/ui/**`, `src/sdk/**`, `assets/**`, `index.html` | C — HUD, screens, audio, SDK, art, ship | `core`, `game` read API only |
 
 Rules the reviewer checks:
@@ -87,7 +87,7 @@ game.update(STEP) × n   (fixed 1/60 s steps, n from accumulator of simDt)
           ├─ fx/juice.js reacts: particles, shake, flash, clock.hitstop(), clock.slowmo()
           └─ ui/audio.js reacts: sounds;  ui/hud.js reacts: pop animations
 fx.update(realDt, simDt)  ─► views read world, move sprites; particles step
-fx.render()               ─► three.js draw + post pass
+(Phaser renders)          ─► sprites, particles, camera filters
 ui.update(realDt)         ─► HUD reads world (hp, focus, score) and updates the DOM only on change
 input.endFrame()          ─► clears "pressed this frame" flags
 ```
@@ -116,10 +116,10 @@ without knowing why the state changed.
 
 ## 5. Conventions (all lanes)
 
-- Plain JavaScript ES modules, no bundler, no framework. three.js is vendored in `vendor/`.
+- Plain JavaScript ES modules, no bundler. Phaser 4.2.1 is vendored in `vendor/` (import map `phaser`).
 - **Units:** distances in logical pixels of the 480×270 world, time in seconds, angles in radians,
-  speeds in px/s. Origin top-left, **+x right, +y down** (screen style). Only `src/fx/stage.js`
-  converts to three.js space (`sceneY = -y`).
+  speeds in px/s. Origin top-left, **+x right, +y down** (screen style). Phaser uses the same
+  y-down space, so no conversion anywhere.
 - **Naming:** files `kebab-case.js`; classes `PascalCase`; functions and fields `camelCase`;
   constants `UPPER_SNAKE`; event names `noun:verb` in lower camel (`player:perfectDodge`).
 - One main export per file, named exports only (no `export default`).

@@ -1,0 +1,46 @@
+/* Lane C. Page layout + screens. Palette from src/core/config.js PALETTE. */
+:root {
+  --night: #1b2140;
+  --ink: #0e0f17;
+  --bone: #f1e9d2;
+  --torch: #ff9a3c;
+  --focus: #ffe27a;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--bone);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  touch-action: none;
+  user-select: none;
+}
+
+#stage { position: fixed; inset: 0; }
+#game { position: absolute; inset: 0; }
+#game canvas { display: block; image-rendering: pixelated; }
+#ui { position: absolute; inset: 0; pointer-events: none; }
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  background: rgba(14, 15, 23, 0.72);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.screen[hidden] { display: none; }
+.screen h1 { margin: 0; font-size: clamp(40px, 9vw, 96px); letter-spacing: 0.08em; color: var(--torch); text-shadow: 4px 4px 0 var(--ink); }
+.screen h2 { margin: 0; font-size: clamp(28px, 6vw, 56px); color: var(--focus); }
+.screen .tagline { margin: 0; font-size: clamp(14px, 2.4vw, 22px); opacity: 0.9; }
+.screen .hint { margin: 12px 0 0; font-size: clamp(12px, 1.8vw, 16px); opacity: 0.7; animation: blink 1.2s steps(2) infinite; }
+
+@keyframes blink { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .screen .hint { animation: none; } }

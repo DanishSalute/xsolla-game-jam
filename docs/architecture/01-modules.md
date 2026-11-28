@@ -4,11 +4,11 @@ Signatures are JavaScript with JSDoc-style types (see `03-types-and-data.md`). "
 getters that lanes B and C may call; everything else is internal to the owning lane.
 
 ```
-index.html                     C   canvas + #ui root + import map → vendor/three.module.min.js
+index.html                     C   #game (Phaser canvas) + #ui (DOM) + import map → vendor/phaser.esm.min.js
 src/main.js                    A   boot + wiring + fixed-step loop + window.__jam
 src/core/                      contract
   events.js  types.js  config.js  clock.js  input.js  math.js  rng.js
-src/game/                      A   (no three.js, no DOM)
+src/game/                      A   (no Phaser, no DOM)
   game.js  flow.js  world.js  tuning.js  score.js  rounds.js
   actor/      actor.js  health.js  body.js
   player/     player.js  player-states.js  focus.js
@@ -19,9 +19,9 @@ src/game/                      A   (no three.js, no DOM)
   combat/     attack-instance.js  resolver.js  shapes.js
   projectiles/ projectile.js  projectile-pool.js
 src/fx/                        B
-  fx.js  stage.js  assets.js  sprite.js  tuning.js  juice.js
+  fx.js  world-scene.js  assets.js  tuning.js  juice.js
   particles.js  float-text.js  camera-fx.js  post.js
-  views/  view-system.js  arena-view.js  player-view.js  mob-view.js
+  views/  view-system.js  arena-view.js  player-view.js  mob-view.js  hazard-view.js
           projectile-view.js  telegraph-view.js  shadow.js
 src/ui/                        C
   ui.js  hud.js  screens.js  audio.js  save.js  touch.js  tuning.js  ui.css
@@ -37,10 +37,10 @@ assets/sprites/ assets/audio/ assets/fx/ assets/store/
 Boot order (each step awaits the previous):
 1. `const bus = new EventBus()`, `const clock = new Clock()`, `const input = new Input(window)`, `const rng = new Rng(seed)`.
 2. `const game = new Game({ bus, clock, input, rng })`.
-3. `const fx = new Fx({ canvas, game, bus, clock })`; `await fx.load()`.
+3. `const fx = new Fx({ parent, game, bus, clock })`; `await fx.load()` (creates the Phaser game).
 4. `const ui = new Ui({ root, game, bus, input })`; `await ui.load()`.
 5. `initGamePix({ bus })` (C's adapter).
-6. `bus.emit(EVENTS.GAME_BOOT)`; start `requestAnimationFrame(frame)`.
+6. `game.boot()`, `bus.emit(EVENTS.GAME_BOOT)`, `fx.start(frame)` (Phaser's loop calls `frame`).
 
 Frame (see README §3): `clock.tick(realDt)` → accumulate `simDt` → `game.update(STEP)` up to
 `MAX_STEPS` times → `fx.update(realDt, simDt)` → `fx.render()` → `ui.update(realDt)` → `input.endFrame()`.
@@ -326,86 +326,79 @@ Values in `04-gameplay-spec.md §6`.
 
 ---
 
-## src/fx/ (B)
+## src/fx/ (B) — Phaser 4.2.1
 
-### fx.js — facade
+Phaser owns the canvas, the frame loop, sprites, particles, camera and filters. Rules:
+- **One Phaser game, one world scene** (`WorldScene`). The HUD and menus are DOM (lane C), not Phaser.
+- **Phaser drives the frame:** `WorldScene.update(time, delta)` calls the `frame(realDt)` function
+  from `main.js` (`fx.start(frame)`). The game simulation never runs inside Phaser's own systems.
+- **Phaser keyboard is off** (`input: { keyboard: false }`): `core/input.js` owns keys. Phaser 4.2.1
+  skips keyboard events another listener already `preventDefault`-ed, so both at once would break.
+- **Phaser audio is off** (`audio: { noAudio: true }`): lane C plays sound with its own WebAudio player.
+- **No Arcade/Matter physics.** Movement and collision are lane A's job in `src/game`.
+- `pixelArt: true` (nearest filtering + `roundPixels`). World coordinates are already y-down: no conversion.
+- Depth = `layer x 10000 + y` (y-sort inside a layer), layers from `core/config.js`.
+- Phaser 4 changed effects: use **filters** (`obj.enableFilters()`, `camera.filters`), not v3
+  `preFX`/`postFX`; tint fill is `setTint(c).setTintMode(Phaser.TintModes.FILL)`.
+- Load the gamedev skill `phaser-core` before writing fx code.
+
+### fx.js — facade (exists, skeleton)
 ```js
 export class Fx {
-  constructor({ canvas, game, bus, clock })
-  async load()                     // stage, manifest, textures (placeholders on failure)
-  update(realDt, simDt)
-  render()
+  constructor({ parent, game, bus, clock })
+  load()                           // → Promise: creates Phaser.Game + WorldScene; resolves in scene.create
+  start(frameFn)                   // WorldScene.update calls frameFn(realDt) every rendered frame
+  update(realDt, simDt)            // sync views to game.world (read-only)
+  render()                         // no-op: Phaser renders after update
 }
 ```
 
-### stage.js
-```js
-export class Stage {
-  renderer; scene; camera;         // OrthographicCamera sized to WORLD.W × WORLD.H
-  resize()                         // integer scale to fit the window, letterbox, pixelRatio ≤ 2
-  place(object3d, x, y, layer)     // world (y-down) → scene (y-up); z = layer + y * 0.0001 (y-sort)
-}
-```
+### world-scene.js
+`export class WorldScene extends Phaser.Scene` — `preload()` loads the manifest assets (via
+`assets.js`), `create()` builds the arena and views, `update()` forwards to the frame function.
 
 ### assets.js
 ```js
-export class Assets {
-  async load(manifestUrl)
-  sheet(key)                       // → SpriteSheet; placeholder (coloured quad + key label in dev) if missing
-}
+export function queueManifest(scene, manifest)  // load.spritesheet per sprite key; anims created in create()
+export function createAnims(scene, manifest)     // anims named '<spriteKey>:<anim>', e.g. 'mob.slime:telegraph'
+export function hasTexture(scene, key)           // false → views draw a coloured placeholder rectangle
 ```
 
-### sprite.js
+### views/ — one view class per entity type
 ```js
-export class Sprite {
-  constructor(sheet)
-  play(anim, { restart = false } = {})
-  update(dt)
-  setPosition(x, y, layer)
-  setFlip(flipX)
-  flash(seconds, color = '#fff')   // shader uniform, no texture swap
-  squash(sx, sy, seconds)          // eases back to 1,1
-  setTint(color); setAlpha(a); setVisible(v)
-  dispose()
-}
+export class ViewSystem { constructor(scene, game); update(realDt, simDt) } // diff live ids → create/destroy views
+export class PlayerView { constructor(scene); sync(player, dt); flash(s); squash(sx, sy, s); destroy() }
+export class MobView    { constructor(scene, mob); sync(mob, dt); flash(s); squash(sx, sy, s); destroy() }
+// projectile-view.js, telegraph-view.js (Graphics shapes from TelegraphView.shape, fill = t / duration),
+// hazard-view.js, shadow.js (ellipse at (x, y), sprite drawn at y - z), arena-view.js (wall, gate, crowd)
 ```
-One `ShaderMaterial` per sheet with uniforms `uFrame`, `uFlash`, `uFlashColor`, `uTint`, `uAlpha`.
-Textures use `NearestFilter`.
-
-### views/view-system.js and views/*.js
-```js
-export class ViewSystem { constructor(stage, assets, game); update(realDt, simDt) } // diff live ids → create/destroy views
-// each view:
-export class PlayerView { constructor(stage, assets); sync(player, dt); dispose() }
-```
-Views **read** entity fields (x, y, state, stateTime, facing, invulnTime) and choose animations.
-They never write. `TelegraphView` draws `world.telegraphs` shapes with fill progress `t / duration`.
+Views **read** entity fields (x, y, z, state, stateTime, facing, invulnTime, aiState) and choose
+animations. They never write game state.
 
 ### particles.js
-```js
-export class Particles { constructor(stage, max = 512); emit(presetName, x, y, opts); update(dt); clear() }
-```
-One `InstancedMesh`, preallocated. Presets in `fx/tuning.js` (count, speed, life, colours, gravity).
+`export class Particles { constructor(scene); emit(presetName, x, y, opts); clear() }` — one
+Phaser `ParticleEmitter` per preset, created once and reused (`emitter.explode(count, x, y)`).
+Presets in `fx/tuning.js`.
 
 ### float-text.js
-`export class FloatText { spawn(text, x, y, style); update(realDt) }` — pooled canvas-texture
-sprites for damage numbers, "PERFECT!", "SKILL READY". World-space, so it belongs to B, not the HUD.
+`export class FloatText { constructor(scene); spawn(text, x, y, style) }` — pooled
+`BitmapText`/`Text` for damage numbers, "PERFECT!", "SKILL READY", tweened up and faded.
 
 ### camera-fx.js
-`export class CameraFx { addTrauma(t); punchZoom(amount, seconds); update(realDt) }` — trauma²
-shake with smooth noise, zoom punch. Shake in real time (keeps shaking during hitstop).
+`export class CameraFx { constructor(scene); shake(trauma); punchZoom(amount, s); flash(color, s); update(realDt) }`
+Wraps `camera.shake`, `camera.zoomTo`, `camera.flash`. Runs in real time (keeps shaking in hitstop).
 
 ### post.js
-`export class Post { constructor(stage); flash(color, s); vignette(color, strength, s); chroma(amount, s); desaturate(amount, s); render() }`
-One render target + one full-screen fragment shader. If WebGL2 targets fail, falls back to direct
-render with no post effects.
+`export class Post { constructor(scene); vignette(color, strength, s); chroma(amount, s); desaturate(amount, s) }`
+Phaser 4 camera filters. If a filter is unavailable, the method is a no-op (never crash).
 
 ### juice.js — the event → effect table
 ```js
 export function installJuice({ bus, clock, particles, floatText, cameraFx, post, views })
 ```
 The **only** file that maps gameplay moments to effects. Every row of the juice table in
-`04-gameplay-spec.md §7` is one handler here. Numbers come from `fx/tuning.js`.
+`04-gameplay-spec.md §7` is one handler here. Numbers come from `fx/tuning.js`. Hitstop and
+slow-mo are `clock.hitstop()` / `clock.slowmo()` (core), not Phaser time scale.
 
 ---
 

@@ -20,7 +20,7 @@ Only one person publishes — the game must be created once, under one account, 
    tags, jam `xsolla-game-jam-28-nov`) → get_build_upload_url (zip) → upload with
    `Content-Type: application/zip` straight away (links expire in 5 min) → poll get_draft until
    buildStatus is `ready` → icon and cover via get_asset_upload_url / get_asset_status →
-   update_draft (orientation, desktopFriendly/mobileFriendly, gameEngine three.js, sdkIntegration).
+   update_draft (orientation, desktopFriendly/mobileFriendly, gameEngine Phaser, sdkIntegration).
 6. Never print upload URLs or tokens. Ask before each upload command.
 7. Show the draft and **ask the user before submit_for_review.** To change after submitting:
    cancel_review → update_draft / new uploads → submit_for_review.
