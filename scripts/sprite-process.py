@@ -1,0 +1,126 @@
+"""Turn a generated image on a flat magenta background into an engine-ready sprite (terminal tool).
+
+Usage: python scripts/sprite-process.py <in.png> <out.png> <W>x<H> [--colors 16] [--pad 1]
+
+Steps (create-game-assets skill, raster QA): key out magenta with a distance threshold, crop to the
+subject, fit it into W x H keeping aspect with a small pad, downscale with a box filter (averages
+blocks, so thin outlines survive), quantize to a small palette, hard-threshold alpha (no halos), and
+bottom-centre anchor on a fixed canvas. Needs Pillow: python -m pip install pillow
+"""
+import sys
+from PIL import Image
+
+def key_out(img, tol=90):
+    """Background -> transparent by flood fill from the image border. The generator's "magenta" drifts
+    (e.g. #E8308C), so the key is the median of the four corner pixels. Flood fill (not a global colour
+    test) keeps purple or pink subjects intact: only background connected to the border is removed."""
+    from collections import deque
+    img = img.convert("RGBA")
+    px = img.load()
+    w, h = img.size
+    corners = [px[0, 0], px[w - 1, 0], px[0, h - 1], px[w - 1, h - 1]]
+    key = tuple(sorted(c[i] for c in corners)[1] for i in range(3))
+    near = lambda c: abs(c[0] - key[0]) + abs(c[1] - key[1]) + abs(c[2] - key[2]) < tol
+    seen = bytearray(w * h)
+    q = deque()
+    for x in range(w):
+        q.append((x, 0)); q.append((x, h - 1))
+    for y in range(h):
+        q.append((0, y)); q.append((w - 1, y))
+    while q:
+        x, y = q.popleft()
+        if x < 0 or y < 0 or x >= w or y >= h or seen[y * w + x]:
+            continue
+        seen[y * w + x] = 1
+        if not near(px[x, y]):
+            continue
+        px[x, y] = (0, 0, 0, 0)
+        q.append((x + 1, y)); q.append((x - 1, y)); q.append((x, y + 1)); q.append((x, y - 1))
+    return img
+
+
+def peel_pink(img, key=None, max_layers=40):
+    """Remove magenta ground-shadow fringe the flood fill can't reach (it is tinted dark, e.g. (149, 26, 87), and
+    sits inside the subject's bounding box). Runs AFTER the downscale, where the band is only a few pixels thick.
+    Pinkish pixels touching transparency are peeled edge-in, layer by layer; interior purple is untouched."""
+    px = img.load()
+    w, h = img.size
+    # Hue test, not a brightness test.
+    pink = lambda c: c[3] and c[0] > 100 and c[0] - c[1] > 60 and c[2] - c[1] > 25 and c[0] >= c[2] - 10
+    for _ in range(max_layers):
+        kill = []
+        for y in range(h):
+            for x in range(w):
+                if not pink(px[x, y]):
+                    continue
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nx, ny = x + dx, y + dy
+                    if nx < 0 or ny < 0 or nx >= w or ny >= h or px[nx, ny][3] == 0:
+                        kill.append((x, y)); break
+        if not kill:
+            break
+        for x, y in kill:
+            px[x, y] = (0, 0, 0, 0)
+    return img
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith("--") and not a.replace(".", "").isdigit()]
+    opts = sys.argv[1:]
+    src, dst, size = args[0], args[1], args[2]
+    W, H = (int(v) for v in size.lower().split("x"))
+    colors = int(opts[opts.index("--colors") + 1]) if "--colors" in opts else 16
+    pad = int(opts[opts.index("--pad") + 1]) if "--pad" in opts else 1
+
+    img = key_out(Image.open(src))
+    box = img.getbbox()
+    if not box:
+        sys.exit("nothing left after keying out magenta")
+    img = img.crop(box)
+
+    # Fit inside the canvas minus padding, keep aspect.
+    fw, fh = W - pad * 2, H - pad * 2
+    s = min(fw / img.width, fh / img.height)
+    nw, nh = max(1, round(img.width * s)), max(1, round(img.height * s))
+    small = img.resize((nw, nh), Image.BOX)
+    if "--keep-pink" not in opts:
+        small = peel_pink(small)
+        small = small.crop(small.getbbox()) or small
+        nw, nh = small.size
+    if "--boost" in opts:  # small sprites lose contrast when averaged: push saturation and contrast back up
+        from PIL import ImageEnhance
+        a = small.getchannel("A")
+        k = float(opts[opts.index("--boost") + 1])
+        rgb0 = ImageEnhance.Color(small.convert("RGB")).enhance(1 + 0.5 * k)
+        rgb0 = ImageEnhance.Contrast(rgb0).enhance(1 + 0.35 * k)
+        small = rgb0.convert("RGBA"); small.putalpha(a)
+
+    # Quantize colour only (alpha handled separately so edges stay crisp).
+    alpha = small.getchannel("A").point(lambda v: 255 if v >= 128 else 0)
+    # Quantize on an opaque copy. Median-cut merges tiny accent colours (yellow eyes, white glints) into the big
+    # areas, so build the palette from a sample where every pixel is weighted by its saturation: accents survive.
+    base = small.convert("RGB")
+    hsv = base.convert("HSV")
+    boosted = Image.new("RGB", (base.width * 3, base.height))
+    boosted.paste(base, (0, 0)); boosted.paste(base, (base.width, 0)); boosted.paste(base, (base.width * 2, 0))
+    px_b, px_h = base.load(), hsv.load()
+    extra = Image.new("RGB", (base.width, base.height))
+    ex = extra.load()
+    for y in range(base.height):
+        for x in range(base.width):
+            ex[x, y] = px_b[x, y] if px_h[x, y][1] > 150 and px_h[x, y][2] > 170 else (0, 0, 0)  # bright + saturated only
+    pal_src = Image.new("RGB", (base.width * 2, base.height)); pal_src.paste(base, (0, 0)); pal_src.paste(extra, (base.width, 0))
+    pal = pal_src.quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    rgb = base.quantize(palette=pal, dither=Image.Dither.NONE).convert("RGB")
+    sprite = rgb.convert("RGBA")
+    sprite.putalpha(alpha)
+
+    canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    canvas.paste(sprite, ((W - nw) // 2, H - pad - nh), sprite)  # bottom-centre anchor
+    canvas.save(dst)
+    used = len({p[:3] for p in canvas.get_flattened_data() if p[3]}) if hasattr(canvas, 'get_flattened_data') else len({p[:3] for p in canvas.getdata() if p[3]})
+    print(f"saved {dst} {W}x{H}, subject {nw}x{nh}, {used} colours")
+
+
+if __name__ == "__main__":
+    main()
