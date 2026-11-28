@@ -15,11 +15,18 @@ export const FX_TUNING = Object.freeze({
   // Arena dressing (task 12b).
   gate: { w: 56, h: 40, openTime: 0.35, holdOpen: 0.8, closeTime: 0.35, color: '#1b2140', frame: '#4a4d5c' },
   crowd: {
-    count: 36, size: 8, rowY: 34, jitterY: 8, margin: 34, gateClear: 40,
-    idleBob: 1.5, idleHz: 0.6, cheerBob: 7, cheerHz: 2.2, cheerTime: 0.9,
+    // rowY / rowY + jitterY = the feet of the back / front row (spectators are ~21 px tall, drawn in crowd-art.js).
+    count: 34, rowY: 47, jitterY: 8, margin: 26, gateClear: 44,
+    idleBob: 1, idleHz: 0.6, waveEvery: 3, waveFrac: 0.18, // idle: gentle bob; every 4th figure waves 18% of each 3 s
+    cheerBob: 5, cheerHz: 2.2, cheerFlipHz: 4.4, cheerTime: 0.9, // arms flip twice per jump
     gasp: { lean: 3, time: 0.5 },
-    colors: ['#d9b87c', '#c23b3b', '#5f8f3e', '#9b6bff', '#ff9a3c', '#f1e9d2'],
   },
+  // Map per round index (src/fx/views/arena-view.js): 'meadow' = grass field, 'pit' = the stone gladiator arena.
+  // A change between rounds plays the glitch transition (src/fx/glitch.js). Past the list, the last map stays.
+  maps: ['meadow', 'pit', 'pit'],
+  // Glitch: total seconds, delay after the mob dies before it starts, step time between scrambles,
+  // max horizontal shift in px, extra slices and blocks at full strength.
+  glitch: { time: 0.8, delay: 0.3, step: 0.07, maxShift: 36, slices: 9, blocks: 14 },
   // Effect toolkit (task 13). Particle presets: emitter config + default count. Ring is a pooled shape.
   particles: {
     maxAlive: 160,

@@ -49,14 +49,32 @@ html, body {
 .hud { position: absolute; inset: 0; pointer-events: none; text-shadow: calc(var(--u) * 0.6) calc(var(--u) * 0.6) 0 var(--ink); }
 .hud[hidden] { display: none; }
 .hud-left { position: absolute; left: calc(var(--u) * 8); top: calc(var(--u) * 6); width: calc(var(--u) * 120); }
-.hud-right { position: absolute; right: calc(var(--u) * 8); top: calc(var(--u) * 6); width: calc(var(--u) * 150); text-align: right; }
-.hud-right[hidden] { display: none; }
 .hud-label { font-weight: bold; letter-spacing: 0.06em; margin-bottom: calc(var(--u) * 2); }
 .bar { position: relative; height: calc(var(--u) * 7); background: #2a2f40; border: calc(var(--u) * 1) solid var(--ink); }
 .bar-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: #5be37a; transition: width 0.15s; }
-.hud-right .bar-fill { left: auto; right: 0; }
-.bar-fill.low { background: #ff5b6e; }
 .bar-text { position: absolute; inset: 0; font-size: calc(var(--u) * 5.5); line-height: calc(var(--u) * 7); padding-left: calc(var(--u) * 2); }
+
+/* Player HP: heart + segmented pixel bar. Fill colour follows HP (src/ui/tuning.js hpLevels). */
+.hpbar { display: flex; align-items: center; }
+.hpbar.shake { animation: barshake 0.25s; }
+.hp-heart { position: relative; z-index: 2; flex: none; width: calc(var(--u) * 14); height: calc(var(--u) * 12.7); margin-right: calc(var(--u) * -3); filter: drop-shadow(0 calc(var(--u) * 1) 0 var(--ink)); }
+.hpbar .bar { flex: 1; height: calc(var(--u) * 9); box-sizing: border-box; padding-left: calc(var(--u) * 3); background: #20243a; border-width: calc(var(--u) * 1); border-radius: 0;
+  /* stepped pixel corners; the right end is a blunt point like the reference */
+  clip-path: polygon(0 var(--u), var(--u) var(--u), var(--u) 0, calc(100% - var(--u) * 3) 0, calc(100% - var(--u) * 3) var(--u), calc(100% - var(--u) * 2) var(--u), calc(100% - var(--u) * 2) calc(var(--u) * 2), 100% calc(var(--u) * 2), 100% calc(100% - var(--u) * 2), calc(100% - var(--u) * 2) calc(100% - var(--u) * 2), calc(100% - var(--u) * 2) calc(100% - var(--u)), calc(100% - var(--u) * 3) calc(100% - var(--u)), calc(100% - var(--u) * 3) 100%, var(--u) 100%, var(--u) calc(100% - var(--u)), 0 calc(100% - var(--u))); }
+.hpbar .bar-fill { left: calc(var(--u) * 3); right: auto; width: 100%; transition: width 0.15s, background-color 0.2s;
+  box-shadow: inset 0 calc(var(--u) * -2) 0 rgba(0, 0, 0, 0.22); }
+.hpbar .bar-fill::after { content: ''; position: absolute; left: calc(var(--u) * 2); right: calc(var(--u) * 2); top: calc(var(--u) * 1.5); height: var(--u);
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.7) 0 calc(var(--u) * 4), transparent calc(var(--u) * 4) calc(var(--u) * 6)); }
+.hp-green { background: #6fdc3c; }
+.hp-yellow { background: #f5d02c; }
+.hp-orange { background: #f08a1c; }
+.hp-red { background: #e0353a; }
+/* block dividers over the fill */
+.bar-segs { position: absolute; left: calc(var(--u) * 3); right: 0; top: 0; bottom: 0;
+  background: repeating-linear-gradient(90deg, transparent 0, transparent calc(var(--seg) - var(--u)), var(--ink) calc(var(--seg) - var(--u)), var(--ink) var(--seg)); }
+.hpbar .bar-text { z-index: 1; padding-left: calc(var(--u) * 5); line-height: calc(var(--u) * 7); }
+.hpbar[data-level="red"] .hp-heart { animation: heartbeat 0.9s steps(2) infinite; }
+@keyframes heartbeat { 50% { transform: scale(1.12); } }
 .bar.shake { animation: barshake 0.25s; }
 @keyframes barshake { 25% { transform: translateX(calc(var(--u) * -2)); } 75% { transform: translateX(calc(var(--u) * 2)); } }
 .focus { margin-top: calc(var(--u) * 3); display: flex; align-items: center; gap: calc(var(--u) * 3); }
@@ -69,7 +87,33 @@ html, body {
 .dpip { position: relative; width: calc(var(--u) * 12); height: calc(var(--u) * 7); background: #2a2f40; border: calc(var(--u) * 1) solid var(--ink); overflow: hidden; }
 .dpip-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: #ffb347; }
 .dpip.on { box-shadow: 0 0 calc(var(--u) * 3) #ffb347; }
-.hud-phase { color: var(--torch); font-weight: bold; margin-top: calc(var(--u) * 2); font-size: calc(var(--u) * 6); }
+
+/* Mob boss bar (src/ui/boss-bar.js). Colours come from the mob's theme via --bf/--bd/--bl/--bg/--bt/--be. */
+.boss { position: absolute; left: 50%; top: calc(var(--u) * 3); width: calc(var(--u) * 200); height: calc(var(--u) * 26); transform: translateX(-50%); }
+.boss[hidden] { display: none; }
+.boss canvas { position: absolute; top: 0; image-rendering: pixelated; }
+.boss-orn { width: calc(var(--u) * 36); height: calc(var(--u) * 26); z-index: 2; }
+.boss-orn.l { left: 0; }
+.boss-orn.r { right: 0; transform: scaleX(-1); }
+.boss-emblem { left: calc(50% - var(--u) * 13); width: calc(var(--u) * 26); height: calc(var(--u) * 26); z-index: 3; filter: drop-shadow(0 calc(var(--u) * 1) 0 rgba(0, 0, 0, 0.6)); }
+.boss-track { position: absolute; top: calc(var(--u) * 10); height: calc(var(--u) * 6); box-sizing: border-box; background: var(--bt); border: var(--u) solid var(--be); box-shadow: 0 0 calc(var(--u) * 4) var(--bg); }
+.boss-track.l { left: calc(var(--u) * 8); right: 50%; }
+.boss-track.r { left: 50%; right: calc(var(--u) * 8); }
+.boss-fill, .boss-ghost { position: absolute; top: 0; bottom: 0; width: 100%; }
+.boss-track.l .boss-fill, .boss-track.l .boss-ghost { left: 0; }
+.boss-track.r .boss-fill, .boss-track.r .boss-ghost { right: 0; }
+.boss-fill { background: linear-gradient(var(--bf) 0 55%, var(--bd) 55%); transition: width 0.1s; }
+.boss-ghost { background: rgba(255, 255, 255, 0.4); transition: width 0.4s 0.35s ease-out; }
+.boss-fill.hit { animation: bosshit 0.14s; }
+@keyframes bosshit { 0% { filter: brightness(2); } 100% { filter: none; } }
+.boss-ticks { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0, transparent calc(20% - var(--u) * 0.5), var(--be) calc(20% - var(--u) * 0.5), var(--be) 20%); opacity: 0.7; }
+.boss-name { position: absolute; top: calc(var(--u) * 1.5); font-weight: bold; font-size: calc(var(--u) * 6); letter-spacing: 0.08em; white-space: nowrap; color: var(--bl); text-shadow: calc(var(--u) * 0.7) calc(var(--u) * 0.7) 0 var(--be), 0 0 calc(var(--u) * 3) var(--bg); }
+.boss-name.l { right: calc(50% + var(--u) * 16); text-align: right; }
+.boss-name.r { left: calc(50% + var(--u) * 16); }
+.boss-phase { position: absolute; left: 0; right: 0; top: calc(var(--u) * 27); text-align: center; font-weight: bold; font-size: calc(var(--u) * 5); color: #ff6b5b; }
+.boss.enraged .boss-emblem { filter: drop-shadow(0 0 calc(var(--u) * 3) #ff3b3b); animation: bosspulse 0.7s steps(2) infinite; }
+.boss.enraged .boss-track { box-shadow: 0 0 calc(var(--u) * 4) #ff3b3b; }
+@keyframes bosspulse { 50% { transform: scale(1.08); } }
 .hud-bottom { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 4); text-align: center; font-size: calc(var(--u) * 5.5); opacity: 0.75; }
 
 /* ---------- round banner ---------- */
@@ -91,4 +135,4 @@ html, body {
 .screen .rule { font-size: calc(var(--u) * 6.5); opacity: 0.85; max-width: 80%; margin: calc(var(--u) * 4) 0 0; }
 .screen .rule b { color: #7fe3ff; }
 .screen .stats { font-size: calc(var(--u) * 8); margin: calc(var(--u) * 4) 0 0; line-height: 1.5; }
-@media (prefers-reduced-motion: reduce) { .banner.show { animation-duration: 0.01s; opacity: 1; } .bar.shake { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .banner.show { animation-duration: 0.01s; opacity: 1; } .bar.shake, .hpbar.shake, .hpbar .hp-heart, .boss.enraged .boss-emblem, .boss-fill.hit { animation: none !important; } }

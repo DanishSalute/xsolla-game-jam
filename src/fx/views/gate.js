@@ -26,6 +26,12 @@ export class Gate {
     this.door.setVisible(closedFrac > 0.01);
   }
 
+  /** Recolour for another map (css hex strings): the stone gate becomes a cave mouth in the meadow. */
+  setStyle(frame, door) {
+    this.frame.setFillStyle(hex(frame));
+    this.door.setFillStyle(hex(door));
+  }
+
   open() { this.state = 'opening'; this.t = 0; }
 
   reset() { this.state = 'closed'; this.t = 0; this._apply(1); }
