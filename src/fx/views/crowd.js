@@ -21,6 +21,7 @@ export class Crowd {
     this.modeLeft = 0;
     this.figures = [];
     this.visible = true;
+    if (scene.textures.exists(FX_TUNING.pitArt.key)) { this.seatAround(scene, keys, depth); return; }
     const span = WORLD.W - C.margin * 2;
     const gateX = WORLD.W / 2;
     for (let i = 0; i < C.count; i++) {
@@ -31,6 +32,20 @@ export class Crowd {
       const key = keys[ORDER[(i + Math.floor(i / 2)) % VARIANT_COUNT]];
       const body = scene.add.image(x, baseY, key, 'idle').setOrigin(0.5, 1).setDepth(depth + row).setFlipX(i % 3 === 0);
       this.figures.push({ body, baseX: x, baseY, phase: (i * 0.73) % (Math.PI * 2), waver: i % 4 === 0, pose: 'idle' });
+    }
+  }
+
+  /** Fill the stands of the pit art all around the floor (FX_TUNING.crowd.seats). Lower seats draw in front. */
+  seatAround(scene, keys, depth) {
+    let i = 0;
+    for (const [x0, x1, y, n] of FX_TUNING.crowd.seats) {
+      for (let k = 0; k < n; k++, i++) {
+        const x = n > 1 ? x0 + ((x1 - x0) * k) / (n - 1) : x0;
+        const key = keys[ORDER[(i + Math.floor(i / 2)) % VARIANT_COUNT]];
+        const body = scene.add.image(Math.round(x), y, key, 'idle').setOrigin(0.5, 1)
+          .setDepth(depth + y / WORLD.H).setFlipX(x > WORLD.W / 2);
+        this.figures.push({ body, baseX: Math.round(x), baseY: y, phase: (i * 0.73) % (Math.PI * 2), waver: i % 4 === 0, pose: 'idle' });
+      }
     }
   }
 

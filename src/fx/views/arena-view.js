@@ -1,6 +1,6 @@
-// Arena view (lane B): code-drawn gladiator pit (stone-brick wall with flickering torches, sand tiles,
-// a dark rim) until lane C's arena art exists, plus the gate and the crowd. The gate and crowd react to
-// bus events only (no new events, nothing written to game.world).
+// Arena view (lane B): the painted gladiator pit (assets/sprites/arena-pit.png, FX_TUNING.pitArt) with
+// flickering braziers; falls back to a code-drawn pit (stone wall, torches, sand tiles) if the art is
+// missing. Plus the gate and the crowd. The gate and crowd react to bus events only (no new events, nothing written to game.world).
 import Phaser from 'phaser';
 import { WORLD, LAYERS, PALETTE } from '../../core/config.js';
 import { EVENTS } from '../../core/events.js';
@@ -20,14 +20,24 @@ export class ArenaView {
   constructor(scene, bus) {
     const a = WORLD.ARENA;
     const d = (layer, y) => layer * FX_TUNING.depth.perLayer + y;
-    this.g = this.drawPit(scene, d(LAYERS.FLOOR, 0));
-
-    // Torches on the wall (flicker in update()).
-    this.torches = [0.12, 0.3, 0.7, 0.88].map((f) => {
-      const x = Math.round(WORLD.W * f);
-      this.g.fillStyle(0x3b2a20, 1).fillRect(x - 1, 14, 3, 9);
-      return scene.add.circle(x, 12, 3.5, 0xff9a3c, 1).setDepth(d(LAYERS.FLOOR, 2));
-    });
+    const P = FX_TUNING.pitArt;
+    this.art = scene.textures.exists(P.key);
+    if (this.art) {
+      // Painted arena (lane C art): night backdrop behind it, sand floor lined up with WORLD.ARENA.
+      this.g = scene.add.graphics().setDepth(d(LAYERS.FLOOR, 0));
+      this.g.fillStyle(hex(PALETTE.ink), 1).fillRect(0, 0, WORLD.W, WORLD.H);
+      this.pitImg = scene.add.image(P.x, P.y, P.key, 0).setOrigin(0).setDepth(d(LAYERS.FLOOR, 0) + 0.5);
+      // Flicker flames over the painted braziers (flicker in update()).
+      this.torches = P.braziers.map(([x, y]) => scene.add.circle(x, y, 2.5, 0xffd27a, 0.7).setDepth(d(LAYERS.FLOOR, 2)));
+    } else {
+      this.g = this.drawPit(scene, d(LAYERS.FLOOR, 0));
+      // Torches on the wall (flicker in update()).
+      this.torches = [0.12, 0.3, 0.7, 0.88].map((f) => {
+        const x = Math.round(WORLD.W * f);
+        this.g.fillStyle(0x3b2a20, 1).fillRect(x - 1, 14, 3, 9);
+        return scene.add.circle(x, 12, 3.5, 0xff9a3c, 1).setDepth(d(LAYERS.FLOOR, 2));
+      });
+    }
     this.glow = this.torches.map((t) => scene.add.circle(t.x, t.y, 13, 0xff9a3c, 0.15).setDepth(d(LAYERS.FLOOR, 1)));
     this.time = 0;
 
@@ -75,6 +85,8 @@ export class ArenaView {
     this.map = name;
     const pit = name === 'pit';
     this.g.setVisible(pit);
+    this.pitImg?.setVisible(pit);
+    this.gate.setArt(pit);
     for (const t of this.torches) t.setVisible(pit);
     for (const t of this.glow) t.setVisible(pit);
     for (const o of this.meadow) o.setVisible(!pit);
@@ -142,6 +154,7 @@ export class ArenaView {
     for (const o of this.meadow) o.destroy();
     for (const t of this.torches) t.destroy();
     for (const t of this.glow) t.destroy();
+    this.pitImg?.destroy();
     this.g.destroy();
   }
 }

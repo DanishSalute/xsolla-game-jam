@@ -14,9 +14,24 @@ export const FX_TUNING = Object.freeze({
   hazard: { fadeFrac: 0.25, alpha: 0.5 },
   // Arena dressing (task 12b).
   gate: { w: 56, h: 40, openTime: 0.35, holdOpen: 0.8, closeTime: 0.35, color: '#1b2140', frame: '#4a4d5c' },
+  // Pit map art (assets/sprites/arena-pit.png, manifest key 'arena.pit'): drawn at (x, y) so its sand floor
+  // lines up with WORLD.ARENA. portcullis = the gate bars in image px; braziers = flame spots in world px.
+  pitArt: {
+    key: 'arena.pit', x: -42, y: -54,
+    portcullis: { x: 265, y: 63, w: 35, h: 33 },
+    braziers: [[198, 253], [282, 253]],
+  },
   crowd: {
     // rowY / rowY + jitterY = the feet of the back / front row (spectators are ~21 px tall, drawn in crowd-art.js).
     count: 34, rowY: 47, jitterY: 8, margin: 26, gateClear: 44,
+    // Seats on the pit art's stands, all around the floor: [x0, x1, feetY, count] (a count of 1 sits at x0).
+    // Used when the arena art is loaded; the row layout above is the fallback for the code-drawn pit.
+    seats: [
+      [6, 150, 19, 8], [18, 146, 33, 7], [330, 474, 19, 8], [334, 462, 33, 7], // top stands, either side of the gate
+      [10, 10, 100, 1], [10, 10, 135, 1], [10, 10, 170, 1], [10, 10, 205, 1], // left side
+      [470, 470, 100, 1], [470, 470, 135, 1], [470, 470, 170, 1], [470, 470, 205, 1], // right side
+      [8, 104, 267, 5], [376, 472, 267, 5], // bottom stands
+    ],
     idleBob: 1, idleHz: 0.6, waveEvery: 3, waveFrac: 0.18, // idle: gentle bob; every 4th figure waves 18% of each 3 s
     cheerBob: 5, cheerHz: 2.2, cheerFlipHz: 4.4, cheerTime: 0.9, // arms flip twice per jump
     gasp: { lean: 3, time: 0.5 },

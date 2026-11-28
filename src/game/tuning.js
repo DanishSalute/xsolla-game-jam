@@ -12,5 +12,5 @@ export const TUNING = Object.freeze({
   flow: { betweenTime: 1.8, betweenHeal: 20, deathDelay: 1.2, victoryDelay: 1.5 },
   scaling: { hp: 1.3, tell: 0.9, tellMin: 0.35, cycle: 0.9, cycleMin: 1.2, speed: 1.1 },
   input: { buffer: 0.12 },
-  arena: { corner: 32 }, // floor corner radius in px; the arena art must match (TASKS.md request A -> C)
+  arena: { corner: 44 }, // floor corner radius in px; the arena art must match (TASKS.md request A -> C)
 });

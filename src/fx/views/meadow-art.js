@@ -48,7 +48,7 @@ const rgb = (hex) => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 1
 
 /** Is (x, y) inside the rounded play area (inset px smaller)? Same shape as src/game/arena.js. */
 function inArena(x, y, inset = 0) {
-  const a = WORLD.ARENA, r = 32 - inset;
+  const a = WORLD.ARENA, r = 44 - inset;
   const x0 = a.x + inset, x1 = a.x + a.w - inset, y0 = a.y + inset, y1 = a.y + a.h - inset;
   if (x < x0 || x >= x1 || y < y0 || y >= y1) return false;
   const cx = x < x0 + r ? x0 + r : x >= x1 - r ? x1 - r : x;

@@ -17,13 +17,40 @@ export class Gate {
     this.door = scene.add.rectangle(this.x, this.bottom, G.w, G.h, hex(G.color)).setOrigin(0.5, 1).setDepth(depth + 1);
     this.state = 'closed';
     this.t = 0;
+    this.closed = 1;
+    this.bars = null;
+    this.art = false;
+    const P = FX_TUNING.pitArt;
+    if (scene.textures.exists(P.key)) {
+      // Pit art: the painted portcullis is cut out as its own frame and slides up over a dark passage.
+      const p = P.portcullis;
+      const tex = scene.textures.get(P.key);
+      if (!tex.has('portcullis')) tex.add('portcullis', 0, p.x, p.y, p.w, p.h);
+      this.passage = scene.add.rectangle(P.x + p.x, P.y + p.y, p.w, p.h, 0x0e0f17).setOrigin(0).setDepth(depth);
+      this.bars = scene.add.image(P.x + p.x, P.y + p.y, P.key, 'portcullis').setOrigin(0).setDepth(depth + 1);
+      this.barsY = P.y + p.y;
+    }
     this._apply(1);
   }
 
   /** Door height fraction: 1 = closed (full height), 0 = open (slid up out of view). */
   _apply(closedFrac) {
+    this.closed = closedFrac;
     this.door.setScale(1, Math.max(0.001, closedFrac));
-    this.door.setVisible(closedFrac > 0.01);
+    this.door.setVisible(!this.art && closedFrac > 0.01);
+    if (this.bars) {
+      const h = this.bars.height, lift = Math.round((1 - closedFrac) * h);
+      this.bars.setY(this.barsY - lift).setCrop(0, lift, this.bars.width, h - lift);
+      this.bars.setVisible(this.art && closedFrac > 0.01);
+    }
+  }
+
+  /** Pit art on: use the painted portcullis instead of the plain door (no-op without the art). */
+  setArt(on) {
+    this.art = on && !!this.bars;
+    this.frame.setVisible(!this.art);
+    if (this.passage) this.passage.setVisible(this.art);
+    this._apply(this.closed);
   }
 
   /** Recolour for another map (css hex strings): the stone gate becomes a cave mouth in the meadow. */
@@ -52,5 +79,5 @@ export class Gate {
     }
   }
 
-  destroy() { this.frame.destroy(); this.door.destroy(); }
+  destroy() { this.frame.destroy(); this.door.destroy(); this.bars?.destroy(); this.passage?.destroy(); }
 }

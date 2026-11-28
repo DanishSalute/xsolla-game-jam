@@ -175,6 +175,12 @@
           "fps": 1
         }
       }
+    },
+    "arena.pit": {
+      "src": "sprites/arena-pit.png",
+      "frameW": 565,
+      "frameH": 376,
+      "anims": {}
     }
   },
   "audio": {}
