@@ -10,7 +10,22 @@ export const FX_TUNING = Object.freeze({
   blink: { hz: 6, low: 0.45 },
   // Telegraph: danger shape fills with t/duration; red + slow blink once locked (max 3 Hz, see DECISIONS.md).
   telegraph: { color: '#ff9a3c', lockColor: '#c23b3b', fillAlpha: 0.45, outlineAlpha: 0.9, lockBlinkHz: 3, lockLow: 0.5 },
-  projectile: { size: 8, shadowRadius: 5 },
+  projectile: {
+    size: 8, shadowRadius: 5,
+    // Flight look (B13). stretch: extra length per px/s of speed (capped); the body thins to keep its area.
+    stretch: 0.004, maxStretch: 0.6,
+    // Afterimage trail: one ghost every `trailEvery` s, fading over `trailLife` s; pooled (trailPool max).
+    trailEvery: 0.03, trailLife: 0.2, trailAlpha: 0.55, trailScale: 0.6, trailPool: 120,
+    // Additive glow halo behind the body.
+    glowScale: 1.9, glowAlpha: 0.45, glowPulseHz: 6, glowPulse: 0.15,
+    // Per sprite: wobble = jelly squash (amp, hz), spin = rad/s, face = rotate to the flight direction,
+    // glow = halo colour (null = none), trail = ghost tint.
+    looks: {
+      'projectile.bubble': { wobbleAmp: 0.18, wobbleHz: 9, spin: 0, face: false, glow: '#7ff5ec', trail: '#7ff5ec' },
+      'projectile.magicBall': { wobbleAmp: 0, wobbleHz: 0, spin: 0, face: true, glow: '#c070ff', trail: '#d9a0ff' },
+      'projectile.potion': { wobbleAmp: 0, wobbleHz: 0, spin: 11, face: false, glow: '#8cff6a', trail: '#8cff6a' },
+    },
+  },
   hazard: { fadeFrac: 0.25, alpha: 0.5 },
   // Arena dressing (task 12b).
   gate: { w: 56, h: 40, openTime: 0.35, holdOpen: 0.8, closeTime: 0.35, color: '#1b2140', frame: '#4a4d5c' },

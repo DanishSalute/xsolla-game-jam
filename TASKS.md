@@ -65,6 +65,7 @@ Lanes: **A** Gameplay (Danish, also lead) · **B** Juice/VFX (Fanturu) · **C** 
 | B10 | **Risen zombie eye trail** (lead request): after `mob:rise`, the zombie's glowing yellow eyes leave a short yellow streak while it moves. Card `tasks/b10-zombie-eye-trail.md` (eye positions, colour, tunables) | | M4 | todo | trail only in phase 2 and only while moving; gone after death; 60 fps |
 | B11 | **Enraged slime grows** (lead request): on the slime's `mob:phase`, tween the slime's sprite scale up (about 1.3x) and keep it for phase 2; new number in `fx/tuning.js` | | M4 | todo | phase-2 slime is visibly bigger than phase 1; squash & stretch still works |
 | B12 | **Enraged witch floats + fireballs** (lead request): from the witch's `mob:phase`, she floats and bobs above her shadow and 3 small magic fireballs orbit her (decoration only, no hits). Card `tasks/b12-witch-float-fireballs.md` | | M4 | todo | phase-2 witch floats with 3 orbiting fireballs; gone after death; 60 fps |
+| B13 | **Projectiles alive in flight** (lead request): magic ball faces + stretches along its path, bubble wobbles, potion spins; glow halo + pooled afterimage trail. Card `tasks/b13-projectile-flight.md` | Danish | M4 | review | bubbles wobble with aqua trails, magic ball stretched with purple trail; no console errors |
 
 ## Lane C — Art, audio, UI, SDK, ship (lead holds it; claimable) — files `src/ui/**`, `src/sdk/**`, `assets/**`, `index.html`
 | # | Task | Owner | Milestone | Status | Done when |
@@ -95,6 +96,6 @@ PRs #1–#35.
 
 ## Requests to other lanes
 - _(from → to (time): what you need)_
-- Danish (C14) → lane B (Sun 04:45): rows **B10** (risen zombie eye trail) and **B11** (enraged slime grows); Sun 05:10: **B12** (enraged witch floats with orbiting fireballs). New mob art lands with C14.
+- Danish (C14) → lane B (Sun 04:45): rows **B10** (risen zombie eye trail) and **B11** (enraged slime grows); Sun 05:10: **B12** (enraged witch floats with orbiting fireballs); Sun 05:45: **B13** projectile flight look, built by Danish in `src/fx/views/projectile-view.js` + `fx/tuning.js` (Fanturu: heads-up, avoid those two files until it merges). New mob art lands with C14.
 - The p2 tint bug request (Sat 17:50) is now row **B6**; the arena and sprite requests (Sat 16:15/16:20)
   are rows **C3**, **C11**, **C12** with specs in *Hand-off contracts*.
