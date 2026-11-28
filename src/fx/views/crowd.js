@@ -1,4 +1,4 @@
-// Crowd (lane B): two staggered rows of Greek spectators standing at the pit wall. No allocation after construction.
+// Crowd (lane B): two staggered rows of village spectators standing at the pit wall. No allocation after construction.
 // Modes (readable by tests): 'idle' | 'cheer' | 'gasp' | 'silent'.
 //   idle   slow bob, now and then someone waves     cheer  jump with both arms up (frames flip) for cheerTime, then idle
 //   gasp   lean back, hands to cheeks for gasp.time, then idle      silent  still, arms down until resume()
@@ -7,8 +7,8 @@ import { WORLD, LAYERS } from '../../core/config.js';
 import { FX_TUNING } from '../tuning.js';
 import { ensureSpectators, VARIANT_COUNT } from './crowd-art.js';
 
-// Spread the six characters so neighbours differ.
-const ORDER = [0, 3, 1, 4, 2, 5];
+// Spread the eight characters so neighbours differ.
+const ORDER = [0, 4, 2, 6, 1, 5, 3, 7];
 
 export class Crowd {
   /** @param {Phaser.Scene} scene */
