@@ -8,6 +8,10 @@ export const UI_TUNING = Object.freeze({
   retryHint: 'Press Enter or click to fight again',
   // M mutes; shown on the title screen.
   muteHint: 'M: mute',
+  // Opening story scene (src/ui/story.js): once per page load before round 1. enabled:false removes it.
+  // epilogueDelay: seconds the CHAMPION screen shows before the "home sweet home" scene plays over it.
+  // turningDelay: seconds after the Zombie's round clear before the old-woman scene pauses the game for itself.
+  story: { enabled: true, charsPerSecond: 42, glitchMs: 700, epilogueDelay: 2.5, turningDelay: 0.7 },
   // Player HP bar: how many blocks it is cut into, and the colour once HP ratio drops below each step.
   // Checked top to bottom; anything below the last step is red.
   hpSegments: 10,

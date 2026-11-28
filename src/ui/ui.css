@@ -136,3 +136,66 @@ html, body {
 .screen .rule b { color: #7fe3ff; }
 .screen .stats { font-size: calc(var(--u) * 8); margin: calc(var(--u) * 4) 0 0; line-height: 1.5; }
 @media (prefers-reduced-motion: reduce) { .banner.show { animation-duration: 0.01s; opacity: 1; } .bar.shake, .hpbar.shake, .hpbar .hp-heart, .boss.enraged .boss-emblem, .boss-fill.hit { animation: none !important; } }
+
+/* ---------- opening story scene (src/ui/story.js) ---------- */
+.story { position: absolute; inset: 0; z-index: 30; pointer-events: auto; cursor: pointer; background: #12121a; overflow: hidden; }
+.story[hidden] { display: none; }
+.story.out { pointer-events: none; animation: storyout 0.7s steps(1) forwards; }
+.story-bg { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.story-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(8, 8, 20, 0.55) 100%); }
+.story-tv { position: absolute; background: repeating-linear-gradient(0deg, #3fe05a 0 calc(var(--u) * 1), #2fb848 calc(var(--u) * 1) calc(var(--u) * 2)); box-shadow: 0 0 calc(var(--u) * 6) rgba(63, 224, 90, 0.55); animation: tvidle 2.4s steps(2) infinite; }
+.story.hot .story-tv { background: repeating-linear-gradient(0deg, #d8ffe0 0 calc(var(--u) * 1), #7dff9a calc(var(--u) * 1) calc(var(--u) * 2)); box-shadow: 0 0 calc(var(--u) * 16) rgba(120, 255, 150, 0.9); animation: tvhot 0.4s steps(2) infinite; }
+@keyframes tvidle { 50% { opacity: 0.85; } }
+@keyframes tvhot { 50% { opacity: 0.7; } }
+
+.story-portrait { position: absolute; z-index: 3; left: calc(var(--u) * 8); bottom: calc(var(--u) * 26); width: calc(var(--u) * 80); height: calc(var(--u) * 104); }
+.story-portrait[hidden], .story-name[hidden] { display: none; }
+.story-portrait canvas { width: 100%; height: 100%; image-rendering: pixelated; filter: drop-shadow(0 calc(var(--u) * 1) 0 rgba(0, 0, 0, 0.5)); }
+.story-name { position: absolute; z-index: 3; left: calc(var(--u) * 8); bottom: calc(var(--u) * 6); width: calc(var(--u) * 80); height: calc(var(--u) * 16); box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  background: #2b3a45; border: calc(var(--u) * 1.5) solid #c9b27a; outline: calc(var(--u) * 1) solid var(--ink); font-weight: bold; font-size: calc(var(--u) * 8); letter-spacing: 0.1em; color: #f4efe0; }
+.story-box { position: absolute; left: calc(var(--u) * 8); right: calc(var(--u) * 8); bottom: calc(var(--u) * 6); height: calc(var(--u) * 62); box-sizing: border-box; padding: calc(var(--u) * 7) calc(var(--u) * 10) calc(var(--u) * 7) calc(var(--u) * 94);
+  background: #2b3a45; border: calc(var(--u) * 2) solid #c9b27a; outline: calc(var(--u) * 1) solid var(--ink); box-shadow: inset 0 0 0 calc(var(--u) * 1) #16202a; }
+.story.narration .story-box { padding-left: calc(var(--u) * 14); }
+.story.narration .story-text { font-style: italic; color: #cfd8e6; }
+.story-box::before, .story-box::after { content: ''; position: absolute; right: calc(var(--u) * -3); width: calc(var(--u) * 9); height: calc(var(--u) * 9); border: calc(var(--u) * 2) solid #e0b13b; }
+.story-box::before { top: calc(var(--u) * -3); border-left: 0; border-bottom: 0; }
+.story-box::after { bottom: calc(var(--u) * -3); border-left: 0; border-top: 0; }
+.story-text { margin: 0; font-size: calc(var(--u) * 9); line-height: 1.35; font-weight: bold; color: #f4efe0; text-shadow: calc(var(--u) * 0.6) calc(var(--u) * 0.6) 0 var(--ink); }
+.story-next { position: absolute; right: calc(var(--u) * 12); bottom: calc(var(--u) * 5); font-size: calc(var(--u) * 7); color: #e0b13b; animation: blink 0.9s steps(2) infinite; }
+.story-next[hidden] { display: none; }
+.story-hint { position: absolute; right: calc(var(--u) * 6); top: calc(var(--u) * 4); font-size: calc(var(--u) * 5.5); opacity: 0.7; text-shadow: calc(var(--u) * 0.6) calc(var(--u) * 0.6) 0 var(--ink); }
+/* glitch out when the TV pulls you in: sliced, shifted, colour-rotated, then gone */
+@keyframes storyout {
+  0% { clip-path: inset(0); transform: none; filter: none; }
+  14% { clip-path: inset(0 0 55% 0); transform: translateX(calc(var(--u) * -6)); filter: hue-rotate(90deg) saturate(2); }
+  28% { clip-path: inset(40% 0 20% 0); transform: translateX(calc(var(--u) * 9)); filter: hue-rotate(200deg) saturate(2.4); }
+  42% { clip-path: inset(8% 0 72% 0); transform: translateX(calc(var(--u) * -12)); filter: hue-rotate(300deg); }
+  56% { clip-path: inset(66% 0 0 0); transform: translateX(calc(var(--u) * 14)); filter: hue-rotate(40deg) saturate(3); }
+  70% { clip-path: inset(24% 0 48% 0); transform: translateX(calc(var(--u) * -8)); filter: hue-rotate(160deg); }
+  84% { clip-path: inset(46% 0 40% 0); transform: translateX(calc(var(--u) * 5)); filter: brightness(1.4); }
+  100% { clip-path: inset(50% 0 50% 0); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .story-tv, .story.hot .story-tv, .story-next { animation: none !important; } .story.out { animation: none; opacity: 0; } }
+
+/* story: black "inside the game" backdrop, no-portrait lines, system messages, TV text, fade-out */
+.story-bg { transition: opacity 0.8s; }
+.story.dark { background: #05050a; }
+.story.dark .story-bg, .story.dark .story-tv { opacity: 0; }
+.story.dark .story-shade { background: radial-gradient(ellipse at 50% 40%, rgba(40, 60, 120, 0.18), transparent 70%); }
+.story-tv { transition: opacity 0.4s; display: flex; align-items: center; justify-content: center; }
+.story-tv-text { text-align: center; font-weight: bold; font-size: calc(var(--u) * 4.6); line-height: 1.15; padding: calc(var(--u) * 2); color: #04280c; word-break: break-word; }
+.story.nop .story-box { padding-left: calc(var(--u) * 14); }
+.story.system .story-text { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; color: #7dff9a; letter-spacing: 0.06em; text-shadow: 0 0 calc(var(--u) * 3) rgba(125, 255, 154, 0.7), calc(var(--u) * 0.6) calc(var(--u) * 0.6) 0 var(--ink); }
+.story.system .story-box { background: #0c1812; border-color: #3fae5a; }
+.story.system .story-name { background: #0c1812; border-color: #3fae5a; color: #7dff9a; }
+.story.fade { pointer-events: none; animation: storyfade 0.7s ease-out forwards; }
+@keyframes storyfade { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .story.fade { animation: none; opacity: 0; } }
+.story.dark .story-tv { animation: none !important; opacity: 0; }
+
+/* story: village backdrop (act 5) */
+.story-village { opacity: 0; transition: opacity 0.6s; }
+.story.village .story-village { opacity: 1; }
+.story.village .story-bg:not(.story-village), .story.village .story-tv { opacity: 0; }
+.story.village .story-tv { animation: none !important; }
+.story.village .story-shade { background: radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(20, 10, 40, 0.5) 100%); }

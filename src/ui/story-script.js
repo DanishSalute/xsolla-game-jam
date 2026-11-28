@@ -1,0 +1,67 @@
+// Story scripts (lane C). Full outline: docs/story.md. Two scenes are built:
+//   intro     (title -> round 1)  acts 1-3: break at home, the forgotten map, waking up inside the game
+//   turning   (between rounds 2 and 3) act 5: the old woman, the roof and the firewood
+//   epilogue  (after CHAMPION)    act 6: home sweet home
+//
+// Line fields:
+//   who   speaker id from SPEAKERS, or null for narration
+//   mood  portrait expression (story-art MOODS) for speakers that have a portrait
+//   text  what is said
+//   hot   TV screen flares (flicker, max ~2.5 Hz)
+//   bg    'dark' = black "inside the game" backdrop, 'village' = the cottage at dusk; omitted = the bedroom
+//   tv    text on the TV screen (stays until the next `tv`; '' clears it)
+
+export const SPEAKERS = Object.freeze({
+  boboi: { name: 'BOBOI', portrait: true },   // Azfar Baharum; his mom calls him Boboi
+  nenek: { name: 'NENEK', portrait: true },   // the old woman (nenek = grandmother) in act 5
+  mom: { name: 'MOM' },                       // heard from downstairs, never seen
+  sys: { name: 'SYSTEM', system: true },      // the game's error messages
+  voice: { name: '???' },                     // the NPC who explains the rules of the world
+});
+
+const INTRO = [
+  { who: null, text: 'Azfar Baharum, whom his mom calls Boboi, is finally home for the semester break.' },
+  { who: null, text: 'Assignments, projects, exams and endless deadlines left no time for his favourite hobby: gaming.' },
+  { who: 'boboi', mood: 'sleepy', text: 'Finally. Time to play that old pixel RPG again.' },
+  { who: null, text: 'He unpacks, switches on his computer, launches the game, and loses hours to it.' },
+  { who: 'mom', text: 'Boboi! Stop playing that old game and come help me with the housework!' },
+  { who: 'boboi', mood: 'neutral', text: "Later, Mom! I'm almost done!" },
+  { who: null, text: "He isn't almost done. He has just found a map he has never seen: no name, an unfinished area hidden outside the game's boundaries." },
+  { who: 'boboi', mood: 'worried', text: 'What is this place...? Mom can wait. Just a quick look.' },
+  { who: 'sys', hot: true, tv: 'ERROR', text: 'ERROR: UNKNOWN LOCATION' },
+  { who: 'sys', hot: true, text: 'PLAYER DATA FOUND' },
+  { who: 'sys', hot: true, text: 'ENTERING UNREGISTERED STAGE...' },
+  { who: null, bg: 'dark', tv: '', text: 'Everything goes black.' },
+  { who: null, bg: 'dark', text: 'When Boboi opens his eyes, he is no longer in his bedroom. He is inside the game.' },
+  { who: 'voice', bg: 'dark', text: 'This world is split into stages, each ruled by a boss. Defeat them all and unlock the final gate. That is the only way home.' },
+  { who: 'boboi', mood: 'shocked', bg: 'dark', text: "No way... Fine. Then I'll beat every one of them." },
+];
+
+const V = 'village';
+const TURNING = [
+  { who: null, bg: V, text: "Between the Zombie's pit and the Witch's tower, Boboi finds a small cottage with a hole in its roof." },
+  { who: 'nenek', mood: 'sad', bg: V, text: "Oh, young one! Could you help an old woman? My roof is leaking, and I have no firewood left for the night." },
+  { who: 'boboi', mood: 'neutral', bg: V, text: "Sorry, I don't have time. I need to defeat the boss and get out of here." },
+  { who: 'nenek', mood: 'kind', bg: V, text: 'Everyone is always in a hurry to reach somewhere.' },
+  { who: 'nenek', mood: 'kind', bg: V, text: 'But sometimes, the people waiting for us are the ones we forget along the way.' },
+  { who: null, bg: V, text: 'Boboi freezes. He hears a voice calling from downstairs, again and again, while he kept playing.' },
+  { who: 'boboi', mood: 'worried', bg: V, text: '...Mom.' },
+  { who: 'boboi', mood: 'neutral', bg: V, text: "Where's your ladder, Nenek? And your axe?" },
+  { who: 'nenek', mood: 'smile', bg: V, text: 'Bless you, child.' },
+  { who: null, bg: V, text: 'He patches the roof and chops a pile of firewood. For the first time since he got here, he is not in a hurry.' },
+  { who: 'sys', bg: V, text: 'SIDE QUEST COMPLETED: A ROOF OVER HER HEAD' },
+  { who: 'boboi', mood: 'happy', bg: V, text: 'Okay. Now, about that Witch...' },
+];
+
+const EPILOGUE = [
+  { who: null, text: 'The final gate opens. Boboi looks back at the world, and at the people who helped him. Then he steps into the portal.' },
+  { who: 'sys', hot: true, tv: 'QUEST COMPLETED: HOME SWEET HOME', text: 'QUEST COMPLETED: HOME SWEET HOME' },
+  { who: null, text: 'He wakes up in his bedroom. The computer is still running. Only a few minutes have passed.' },
+  { who: 'mom', text: 'BOBOI! I told you to help me with the housework!' },
+  { who: 'boboi', mood: 'happy', text: 'Coming, Mom!' },
+  { who: 'mom', text: 'Eh? What happened to you? Usually I have to call you ten times!' },
+  { who: 'boboi', mood: 'happy', text: "Nothing, Mom. I just thought I'd help." },
+  { who: null, text: "Don't get so caught up in your own world that you forget the people waiting for you in the real one." },
+];
+
+export const SCRIPTS = Object.freeze({ intro: Object.freeze(INTRO), turning: Object.freeze(TURNING), epilogue: Object.freeze(EPILOGUE) });
