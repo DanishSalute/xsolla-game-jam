@@ -34,8 +34,7 @@ export function resolve(world, bus) {
     for (const pr of world.projectiles) {
       if (!pr.alive || pr.team !== 'mob' || pr.resolved) continue;
       tmpCircle.x = pr.x; tmpCircle.y = pr.y; tmpCircle.r = pr.radius;
-      const r = threat(world, bus, tmpCircle, pr.kind ?? 'volley', pr.damage, pr.knockback, pr.x - pr.vx * 0.05, pr.y - pr.vy * 0.05);
-      if (r === 'perfect') pr.resolved = true; // flies on past the player
+      const r = threat(world, bus, tmpCircle, pr.kind ?? 'volley', pr.damage, pr.knockback, pr.x - pr.vx * 0.05, pr.y - pr.vy * 0.05, false);
       if (r === 'hit') {
         pr.resolved = true;
         pr.alive = false;
@@ -72,14 +71,15 @@ export function resolve(world, bus) {
 }
 
 /**
- * The Perfect Dodge rule (04 §3).
+ * The Perfect Dodge rule (04 §3). `canPerfect` false (projectiles): no reward, and dodge i-frames do not protect.
  * @returns {'none'|'perfect'|'avoided'|'hit'}
  */
-function threat(world, bus, shape, kind, damage, knockback, fromX, fromY) {
+function threat(world, bus, shape, kind, damage, knockback, fromX, fromY, canPerfect = true) {
   const p = world.player;
   const d = p.dodge;
   const covers = hits(shape, p.x, p.y, p.radius);
-  const recent = world.time - d.startedAt <= T.perfect.window;
+  // Projectiles never give a Perfect Dodge: dodge away from them, no reward for rolling through.
+  const recent = canPerfect && world.time - d.startedAt <= T.perfect.window;
   const coversFrom = recent && hits(shape, d.fromX, d.fromY, p.radius);
   if (!covers && !coversFrom) return 'none';
 
@@ -91,7 +91,9 @@ function threat(world, bus, shape, kind, damage, knockback, fromX, fromY) {
     bus.emit(EVENTS.PLAYER_PERFECT_DODGE, { x: p.x, y: p.y, attackKind: kind, focus: p.focus.value, focusMax: p.focus.max });
     return 'perfect';
   }
-  if (p.isInvulnerable || world.godMode) return 'avoided';
+  // Projectiles ignore the dodge's i-frames: rolling into one hurts. Hurt/skill i-frames still protect.
+  const shielded = p.isInvulnerable && (canPerfect || !d.active);
+  if (shielded || world.godMode) return 'avoided';
 
   hurtPlayer(world, bus, damage, knockback, kind, fromX, fromY);
   return 'hit';
