@@ -20,7 +20,7 @@ Lanes: **A** Gameplay · **B** Juice/VFX · **C** Art/Audio/UI/SDK/Ship (see CLA
 | 12 | Telegraph, projectile, hazard, shadow/z views | B | Fanturu | done | #13 |
 | 12b | Arena dressing: wall, gate, crowd reactions | B | Fanturu | done | #14 |
 | 13 | Particles, float text, camera FX | B | Fanturu | done | #15 |
-| 14 | `juice.js` event table + hitstop/slow-mo | B | | todo | |
+| 14 | `juice.js` event table + hitstop/slow-mo | B | Fanturu | doing | fanturu/14-juice |
 | 15 | DOM HUD | C | | todo | |
 | 16 | Screens: title, how-to, pause, game over | C | | todo | |
 | 17 | Audio player + event table | C | | todo | |
