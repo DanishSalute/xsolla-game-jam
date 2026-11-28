@@ -30,7 +30,7 @@ the other agents don't know it.
 | File | What | Who writes |
 |---|---|---|
 | `JAM.md` | Concept sentence, core loop, art style, timeline, cut list | Lead (via `/jam-plan`) |
-| `TASKS.md` | Task board: who owns what, status | Everyone — claim before you start |
+| `TASKS.md` | Milestones + per-lane priority order (top = next), who owns what, status | Lead orders it; everyone claims before they start |
 | `DECISIONS.md` | Append-only log of decisions and contract changes | Everyone |
 | `src/core/events.js` | Event-bus contract between lanes | Change = PR + DECISIONS.md entry |
 
