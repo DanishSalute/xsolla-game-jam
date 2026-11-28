@@ -33,11 +33,14 @@ won't start other work until onboarding is done. If this file changes, everyone 
    screenshots, no subagents for small tasks, no `cavecrew-*` agents (no haiku on the jam key).
 6. **Secrets never leave the terminal.** No keys, tokens or upload URLs in code, commits, chat or
    screenshots. Images come only from `node scripts/gen-image.mjs`.
-7. **Humans decide outward actions.** The agent asks before every push, merge to `main`, upload or
-   GamePix submit.
-8. **No new mechanics** after the concept is locked; juice is welcome. Feature freeze Sun 29 Nov
+7. **Humans decide outward actions.** The agent asks before every push, upload or GamePix submit.
+8. **Agents never merge to `main`.** Every change reaches `main` only through a pull request that
+   the lead (DanishSalute) reviews and merges. The agent pushes its branch, opens the PR, posts the
+   link and stops. No `gh pr merge`, no direct `git push` to `main`, no force push
+   (`--force`, `-f`, `--force-with-lease`) to `main` or to anyone else's branch.
+9. **No new mechanics** after the concept is locked; juice is welcome. Feature freeze Sun 29 Nov
    10:30 KL — after that, crash and soft-lock fixes only.
-9. **Write decisions down** in `DECISIONS.md`. A decision only in your chat doesn't exist for the team.
+10. **Write decisions down** in `DECISIONS.md`. A decision only in your chat doesn't exist for the team.
 
 ## 4. Pitch your own game idea (before the concept is locked)
 The concept is **not locked yet**. Proposals so far are in `docs/game-ideas/` (start with its
@@ -50,7 +53,7 @@ The concept is **not locked yet**. Proposals so far are in `docs/game-ideas/` (s
       buildable in Phaser in a day.
 - [ ] Commit it on your own branch and open a PR (the agent asks before pushing).
 The team picks one concept together; the lead writes it into `JAM.md` with `/jam-plan` and logs it
-in `DECISIONS.md`. After that, rule 8 applies: no new mechanics.
+in `DECISIONS.md`. After that, rule 9 applies: no new mechanics.
 
 ## 5. Acknowledge
 `/jam-onboard` asks for your name and lane, then records them in `.claude/onboarded.local.json`

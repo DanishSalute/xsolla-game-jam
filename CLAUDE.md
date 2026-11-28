@@ -68,7 +68,8 @@ Run locally: `node scripts/serve.mjs` → http://127.0.0.1:5173 (preview config 
   the card + diff, not the codebase.
 - Gates: `node scripts/check.mjs` (lane, syntax, secrets, CDN, events) prints a `diff-id`;
   ship needs `test: PASS` and `review: 0🔴` on the same diff-id.
-- One task = one short branch `<name>/<task>` = one PR. Merge to `main` every 30–90 min.
+- One task = one short branch `<name>/<task>` = one PR. Open a PR every 30–90 min.
+  **Agents never merge:** the lead reviews and merges every PR; no direct or force push to `main`.
   Long-lived branches are how three agents drift apart.
 - Use the installed `gamedev` plugin skills: `game-jam`, `game-feel`, `create-game-assets`,
   `shader-programming`, `phaser-core`, `game-ui-ux`, `audio-design`.

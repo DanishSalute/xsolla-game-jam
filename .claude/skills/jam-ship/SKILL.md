@@ -1,6 +1,6 @@
 ---
 name: jam-ship
-description: Commit, push and squash-merge the current task to main after /jam-test PASS and /jam-review 0🔴 on the same diff-id — rebase, stage only the card's files, one-line commit message, PR, merge, mark done. Use when the user says ship, commit, push, merge or "send it".
+description: Commit, push and open a PR for the lead to review (agents never merge) after /jam-test PASS and /jam-review 0🔴 on the same diff-id — rebase, stage only the card's files, one-line commit message, PR, hand off to the lead. Use when the user says ship, commit, push, merge or "send it".
 ---
 
 # Jam ship (commit)
@@ -16,7 +16,9 @@ description: Commit, push and squash-merge the current task to main after /jam-t
    - Body ≤3 lines: why · how to test (card #N) · 🟡 left open, if any. Then the harness trailer.
 5. Show `git diff --cached --stat` + the message. **Ask before pushing.**
 6. `git push -u origin HEAD` → `gh pr create --base main --title "<subject>" --body "<card goal> · Test: tasks/<N>-<slug>.md · test PASS / review 0🔴 @<diff-id>"`.
-7. `gh pr merge --squash --delete-branch`. If the PR touches `src/core/events.js` or `config.js`,
-   ask the user to ping a teammate first.
-8. `git switch main && git pull --rebase`. TASKS.md → `done`, card Log `ship: merged <PR url>`,
-   commit `tasks: done #N`, push. One line to the user: what landed + next task for their lane.
+7. **Stop here. Never merge.** No `gh pr merge`, no push to `main`, no force push (CONTRACT rule 8).
+   Card Log `ship: PR <url> awaiting lead review`, TASKS.md → `review`. One line to the user: the PR
+   link + "waiting for lead review". If the PR touches `src/core/events.js` or `config.js`, say so
+   in the PR body so the lead pings the lane owners.
+8. After the lead merges: `git switch main && git pull --rebase`, TASKS.md → `done`, card Log
+   `ship: merged <PR url>`, and put that bookkeeping in your next task's PR (not a direct push).
