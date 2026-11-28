@@ -64,6 +64,32 @@
           "fps": 1
         }
       }
+    },
+    "mob.zombie": {
+      "src": "sprites/zombie.png",
+      "frameW": 40,
+      "frameH": 48,
+      "anims": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 1
+        }
+      }
+    },
+    "mob.witch": {
+      "src": "sprites/witch.png",
+      "frameW": 40,
+      "frameH": 52,
+      "anims": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 1
+        }
+      }
     }
   },
   "audio": {}
