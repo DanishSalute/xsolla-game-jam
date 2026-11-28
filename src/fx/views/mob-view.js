@@ -33,6 +33,7 @@ export class MobView extends ActorView {
     else this.rotation = 0;
     this.alphaMul = s === 'dead' ? Math.max(0, 1 - m.stateTime / 0.8) : s === 'blink' ? 0.35 + 0.3 * Math.sin(this.time * 12) : 1;
     if (m.phase !== this.phaseApplied) this._applyPhase(m);
+    this.playAnim(FX_TUNING.anims.mob[s]);
     super.sync(m, dt);
   }
 
@@ -48,7 +49,7 @@ export class MobView extends ActorView {
     if (m.phase < 2) return;
     const p2 = `${m.sprite}.p2`;
     if (this.usesSprite && hasTexture(this.scene, p2)) {
-      this.body.setTexture(p2);
+      this.swapSheet(p2);
       this.p2Swaps++;
     } else if (this.glow === null) {
       const T = FX_TUNING.phase2Tint;

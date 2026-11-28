@@ -16,6 +16,7 @@ export class ActorView {
    */
   constructor(scene, { spriteKey, placeholderKey, color, size, radius }) {
     this.scene = scene;
+    this.spriteKey = spriteKey;
     const key = hasTexture(scene, spriteKey) ? spriteKey : hasTexture(scene, placeholderKey) ? placeholderKey : null;
     this.textureKey = key;
     this.usesSprite = Boolean(key);
@@ -33,11 +34,50 @@ export class ActorView {
     /** Persistent glow colour (phase 2, rise), or null. Flash and warn colours win over it. */
     this.glow = null;
     this.facing = 1;
+    /** Animation names known for this sprite (cached once; null when the body is not an animated sprite). */
+    this.activeKey = key === spriteKey ? spriteKey : null; // sprite key whose anims play (changes on a phase swap)
+    this.anims = this.activeKey ? this._knownAnims(this.activeKey) : null;
+    this.animName = null;
     /** Set by subclasses each sync: null, or a FILL colour for warnings (e.g. locked telegraph). */
     this.warnColor = null;
     /** Extra rotation (stagger wobble, lying down). */
     this.rotation = 0;
     this.alphaMul = 1;
+  }
+
+  /** Names of the manifest animations that exist for this sprite key, looked up once. @returns {Set<string>|null} */
+  _knownAnims(key) {
+    const prefix = `${key}:`;
+    const set = new Set();
+    for (const k of this.scene.anims.anims.keys()) if (k.startsWith(prefix)) set.add(k.slice(prefix.length));
+    return set.size ? set : null;
+  }
+
+  /**
+   * Play the first existing animation in `names` (ordered fallbacks). No-op for placeholder / quad bodies and
+   * when nothing in the list exists (the static frame stays). Never restarts the animation already playing.
+   * @param {string[]} names
+   */
+  playAnim(names) {
+    if (!this.anims || !names) return;
+    for (const n of names) {
+      if (!this.anims.has(n)) continue;
+      if (n !== this.animName) { this.animName = n; this.body.play(`${this.activeKey}:${n}`); }
+      return;
+    }
+  }
+
+  /**
+   * Move to another sprite sheet (phase-2 art). Its own animations take over; a sheet without any keeps the
+   * static texture. Resets the animation so the next playAnim() starts on the new sheet.
+   * @param {string} key
+   */
+  swapSheet(key) {
+    this.activeKey = key;
+    this.anims = this._knownAnims(key);
+    this.animName = null;
+    this.body.stop();
+    this.body.setTexture(key);
   }
 
   /** Flash the body (white by default) for `s` real seconds. */
