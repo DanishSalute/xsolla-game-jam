@@ -1,8 +1,10 @@
-// Story art (lane C): the bedroom backdrop and Boboi's portrait, drawn in code (no image files).
+// Story art (lane C): the bedroom backdrop and the portrait set, drawn in code (no image files).
+// Portraits: Azfar in story-azfar.js, Nenek in story-village.js.
 // Original pixel art in the spirit of the references: striped green wallpaper, wooden shelves,
 // a snowy night window, a bed and an old TV with a green screen.
 
 import { drawNenek, NENEK_MOODS } from './story-village.js';
+import { drawAzfar, AZFAR } from './story-azfar.js';
 
 export const ROOM = Object.freeze({ w: 480, h: 270 });
 /** The TV screen in game pixels; a glowing overlay is placed exactly here. */
@@ -115,50 +117,6 @@ export function drawBedroom(canvas) {
   f(W.dark, 262, 154, 12, 90); f(W.wood, 264, 156, 8, 86); ell(c, 268, 150, 6, 6, W.light); ell(c, 267, 148, 2, 2, W.hi);
 }
 
-// ---- Boboi (Azfar Baharum): short messy black hair, thick straight brows, tan skin, grey t-shirt ----
-// Stylised from a photo the player supplied: the features are exaggerated into 16-bit pixel art.
-const SKIN = ['#d9a273', '#b57a50'];
-const HAIR = ['#14121a', '#3a3548'];
-const SHIRT = ['#9aa0aa', '#7a808a'];
-const INK = '#2a1a14';
-
-function drawBoboi(c, mood) {
-  const f = (col, x, y, w = 1, h = 1) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
-  const [sk, sh] = SKIN;
-  // t-shirt (broad shoulders), neck, collar
-  f(SHIRT[0], 5, 41, 30, 11); f(SHIRT[0], 9, 38, 22, 4); f(SHIRT[1], 27, 41, 8, 11); f(SHIRT[1], 12, 44, 1, 8);
-  f(sk, 16, 34, 8, 6); f(sh, 16, 37, 8, 3); ell(c, 20, 40, 6, 3, sk); f(SHIRT[1], 14, 41, 12, 1);
-  // ears + face (squarish jaw)
-  f(sk, 9, 24, 2, 5); f(sh, 9, 26, 1, 2); f(sk, 30, 24, 2, 5);
-  ell(c, 20, 24, 10, 11, sk); f(sk, 10, 26, 20, 9); f(sk, 12, 35, 16, 2); f(sh, 26, 28, 4, 7); f(sh, 12, 36, 16, 1);
-  // messy, swept-up hair: cap, spikes on top, side hair, jagged fringe
-  ell(c, 20, 13, 12, 8, HAIR[0]);
-  for (const [x, y, w, h] of [[10, 5, 3, 5], [14, 3, 3, 6], [18, 1, 3, 7], [22, 2, 3, 6], [26, 4, 3, 5], [29, 7, 2, 4]]) f(HAIR[0], x, y, w, h);
-  f(HAIR[0], 8, 14, 3, 9); f(HAIR[0], 29, 14, 3, 9); f(HAIR[0], 10, 14, 20, 4);
-  for (const [x, w] of [[11, 2], [14, 3], [19, 2], [23, 3], [27, 2]]) f(HAIR[0], x, 18, w, 1);
-  f(HAIR[0], 15, 19, 2, 1); f(HAIR[0], 24, 19, 2, 1);
-  for (const [x, y] of [[13, 5], [19, 3], [24, 6], [12, 11], [26, 12]]) f(HAIR[1], x, y, 2, 1);
-  // eyebrows (thick, straight)
-  if (mood === 'worried') { for (const [x, y] of [[11, 22], [12, 22], [13, 21], [14, 21], [15, 20], [16, 20], [29, 22], [28, 22], [27, 21], [26, 21], [25, 20], [24, 20]]) { f(HAIR[0], x, y); f(HAIR[0], x, y - 1); } }
-  else if (mood === 'shocked') { f(HAIR[0], 11, 19, 7, 2); f(HAIR[0], 23, 19, 7, 2); }
-  else { f(HAIR[0], 11, 21, 7, 2); f(HAIR[0], 23, 21, 7, 2); f(HAIR[0], 17, 22); f(HAIR[0], 23, 22); }
-  // eyes
-  const eye = (cx) => {
-    if (mood === 'happy') { for (const [dx, dy] of [[-2, 2], [-1, 1], [0, 1], [1, 1], [2, 2]]) f(INK, cx + dx, 24 + dy - 1 + 1); }
-    else if (mood === 'shocked') { f('#f4efe0', cx - 2, 23, 5, 5); f(INK, cx - 1, 24, 3, 3); f('#ffffff', cx - 1, 24); }
-    else if (mood === 'sleepy') { f('#f4efe0', cx - 2, 25, 5, 2); f('#2a1a14', cx - 1, 25, 3, 2); f(sh, cx - 2, 24, 5, 1); f(INK, cx - 3, 24, 7, 1); }
-    else { f('#f4efe0', cx - 2, 24, 5, 3); f('#2a1a14', cx - 1, 24, 3, 3); f('#ffffff', cx, 24); f(INK, cx - 3, 23, 7, 1); }
-  };
-  eye(14); eye(26);
-  // nose + mouth
-  f('#e8b88a', 20, 25, 1, 4); f(sh, 18, 29, 5, 1); f('#7a4a30', 18, 30, 2, 1); f('#7a4a30', 21, 30, 2, 1);
-  const M = '#5a1a1a';
-  if (mood === 'happy') { f(M, 14, 33, 12, 3); f('#ffffff', 15, 33, 10, 1); f('#e0606a', 18, 35, 4, 1); }
-  else if (mood === 'worried') { f('#8a4a42', 17, 34, 6, 1); f('#8a4a42', 16, 35); f('#8a4a42', 23, 35); }
-  else if (mood === 'shocked') { f(M, 18, 33, 5, 5); f('#e0606a', 19, 36, 3, 1); }
-  else { f('#8a4a42', 16, 34, 9, 1); f('#c98070', 17, 35, 7, 2); f('#a05a52', 17, 37, 7, 1); }
-}
-
 /** 1 px dark outline round every opaque pixel (the canvas has a 1 px empty margin). */
 function outline(canvas) {
   const w = canvas.width, h = canvas.height, ctx = canvas.getContext('2d');
@@ -170,18 +128,24 @@ function outline(canvas) {
   }
 }
 
-/** Portrait canvases per speaker id, then per mood: { boboi: { neutral: canvas, ... }, nenek: { kind: canvas, ... } }. */
+/**
+ * Portrait canvases per speaker id, then per mood: { boboi: { neutral: canvas, ... }, nenek: { kind: canvas, ... } }.
+ * Sizes differ per speaker (Boboi 64x84, Nenek 40x52); the story box scales either to the same slot.
+ */
 export function makePortraits() {
-  const sets = { boboi: [drawBoboi, MOODS], nenek: [drawNenek, NENEK_MOODS] };
+  const sets = {
+    boboi: { draw: drawAzfar, moods: MOODS, w: AZFAR.w, h: AZFAR.h, dy: 0, edge: false },
+    nenek: { draw: drawNenek, moods: NENEK_MOODS, w: PORTRAIT.w, h: PORTRAIT.h, dy: 4, edge: true }, // 4 px headroom for the bun
+  };
   const out = {};
-  for (const [who, [draw, moods]] of Object.entries(sets)) {
+  for (const [who, s] of Object.entries(sets)) {
     out[who] = {};
-    for (const mood of moods) {
+    for (const mood of s.moods) {
       const cv = document.createElement('canvas');
-      cv.width = PORTRAIT.w; cv.height = PORTRAIT.h;
+      cv.width = s.w; cv.height = s.h;
       const c = cv.getContext('2d');
-      c.save(); c.translate(0, 4); draw(c, mood); c.restore(); // 4 px of headroom for the hair
-      outline(cv);
+      c.save(); c.translate(0, s.dy); s.draw(c, mood); c.restore();
+      if (s.edge) outline(cv);
       out[who][mood] = cv;
     }
   }
