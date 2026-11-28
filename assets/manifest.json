@@ -40,13 +40,56 @@
       }
     },
     "player": {
-      "src": "sprites/player.png",
+      "src": "sprites/player-sheet.png",
       "frameW": 28,
-      "frameH": 28,
+      "frameH": 34,
       "anims": {
         "idle": {
           "frames": [
-            0
+            0,
+            5
+          ],
+          "fps": 2.5
+        },
+        "move": {
+          "frames": [
+            0,
+            5
+          ],
+          "fps": 9
+        },
+        "dodge": {
+          "frames": [
+            3
+          ],
+          "fps": 1
+        },
+        "strike": {
+          "frames": [
+            1,
+            2
+          ],
+          "fps": 22,
+          "loop": false
+        },
+        "skill": {
+          "frames": [
+            1,
+            2,
+            2
+          ],
+          "fps": 10,
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            3
+          ],
+          "fps": 1
+        },
+        "dead": {
+          "frames": [
+            4
           ],
           "fps": 1
         }
