@@ -29,6 +29,7 @@ export class PlayerView extends ActorView {
   sync(p, dt) {
     this.time += dt;
     this.rotation = p.state === 'dead' ? Math.PI / 2 : 0;
+    this.playAnim(FX_TUNING.anims.player[p.state]);
     this.alphaMul = 1;
     super.sync(p, dt);
 

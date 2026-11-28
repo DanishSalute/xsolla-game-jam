@@ -56,6 +56,15 @@ export const FX_TUNING = Object.freeze({
     hurt: { vignette: 0.5, time: 0.4, color: '#c23b3b' }, dead: { desaturate: 0.8, time: 1.0 }, phase: { vignette: 0.3, time: 0.3, color: '#ff9a3c' } },
   // Phase-2 look (task B1): tint used when a mob has no <sprite>.p2 texture. Per mob id, else `default`.
   phase2Tint: { slime: '#ff7a5c', zombie: '#9be36a', witch: '#ff6bd6', default: '#ff9a3c' },
+  // Sprite animation (task B2): state -> manifest anim name, with ordered fallbacks. First existing one plays.
+  // Anim keys are '<spriteKey>:<name>' (assets.js createAnims). Unknown / missing -> static frame.
+  anims: {
+    player: { idle: ['idle'], move: ['move', 'idle'], dodge: ['dodge', 'move', 'idle'], strike: ['strike', 'idle'],
+      skill: ['skill', 'strike', 'idle'], hurt: ['hurt', 'idle'], dead: ['dead', 'hurt', 'idle'] },
+    mob: { intro: ['idle'], move: ['move', 'idle'], telegraph: ['telegraph', 'idle'], locked: ['telegraph', 'idle'],
+      active: ['attack', 'telegraph', 'idle'], recover: ['recover', 'idle'], stagger: ['stagger', 'idle'], roar: ['roar', 'idle'],
+      down: ['dead', 'stagger', 'idle'], dead: ['dead', 'idle'], blink: ['blink', 'move', 'idle'] },
+  },
   // Squash & stretch eases back to 1 at this rate (per second).
   squashRecover: 14,
   // Juice table numbers (src/fx/juice.js). Times in real seconds, shake 0..1.
