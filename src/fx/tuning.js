@@ -51,6 +51,9 @@ export const FX_TUNING = Object.freeze({
     zoom: { maxPunch: 0.15 },
     flash: { minGap: 0.34 }, // seconds: merges flashes so they never exceed 3 Hz
   },
+  // Post pass (task 20): camera filters. Strengths are capped; effects ease in and out, never blink.
+  post: { maxVignette: 0.6, vignetteScale: 0.5, easeIn: 0.08, vignetteRadius: 0.7, barrel: 0.12, perfect: { chroma: 0.5, time: 0.4, vignette: 0.4, color: '#7fe3ff' },
+    hurt: { vignette: 0.5, time: 0.4, color: '#c23b3b' }, dead: { desaturate: 0.8, time: 1.0 }, phase: { vignette: 0.3, time: 0.3, color: '#ff9a3c' } },
   // Squash & stretch eases back to 1 at this rate (per second).
   squashRecover: 14,
   // Juice table numbers (src/fx/juice.js). Times in real seconds, shake 0..1.

@@ -11,6 +11,7 @@ import { ViewSystem } from './views/view-system.js';
 import { Particles } from './particles.js';
 import { FloatText } from './float-text.js';
 import { CameraFx } from './camera-fx.js';
+import { Post } from './post.js';
 import { installJuice } from './juice.js';
 
 export class Fx {
@@ -29,6 +30,8 @@ export class Fx {
     this.views = null;
     /** Effect toolkit (task 13); task 14's juice.js maps events onto it. @type {{ particles: Particles, floatText: FloatText, cameraFx: CameraFx }|null} */
     this.toolkit = null;
+    /** Screen-wide filters (task 20): vignette, desaturate, chroma kick. No-ops without WebGL filters. @type {Post|null} */
+    this.post = null;
     /** Asset manifest (assets/manifest.json, lane C). Null until it exists: views use placeholders. */
     this.manifest = null;
     /** @type {((realDt: number) => void)|null} */
@@ -76,7 +79,8 @@ export class Fx {
     this.scene = scene;
     this.views = new ViewSystem(scene, this.game);
     this.toolkit = { particles: new Particles(scene), floatText: new FloatText(scene), cameraFx: new CameraFx(scene) };
-    installJuice({ scene, bus: this.bus, clock: this.clock, game: this.game, toolkit: this.toolkit, views: () => this.views });
+    this.post = new Post(scene);
+    installJuice({ scene, bus: this.bus, clock: this.clock, game: this.game, toolkit: this.toolkit, views: () => this.views, post: this.post });
     this._resolveLoad?.();
   }
 
@@ -91,6 +95,7 @@ export class Fx {
     // Real-time: effects keep running during hitstop and slow-mo.
     const t = this.toolkit;
     if (t) { t.particles.update(realDt); t.floatText.update(realDt); t.cameraFx.update(realDt); }
+    this.post?.update(realDt);
   }
 
   /**
