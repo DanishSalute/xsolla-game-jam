@@ -20,3 +20,6 @@ reset-claude.*
 
 # agent worktrees (Claude Code subagents)
 .claude/worktrees/
+
+# raw generated images and screenshots (working files, regenerate with scripts/gen-image.mjs)
+assets/_raw/

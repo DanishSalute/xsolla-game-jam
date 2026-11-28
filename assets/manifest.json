@@ -1,0 +1,70 @@
+{
+  "sprites": {
+    "projectile.bubble": {
+      "src": "sprites/bubble.png",
+      "frameW": 12,
+      "frameH": 12,
+      "anims": {
+        "fly": {
+          "frames": [
+            0
+          ],
+          "fps": 1
+        }
+      }
+    },
+    "projectile.magicBall": {
+      "src": "sprites/magic-ball.png",
+      "frameW": 12,
+      "frameH": 12,
+      "anims": {
+        "fly": {
+          "frames": [
+            0
+          ],
+          "fps": 1
+        }
+      }
+    },
+    "projectile.potion": {
+      "src": "sprites/potion.png",
+      "frameW": 12,
+      "frameH": 12,
+      "anims": {
+        "fly": {
+          "frames": [
+            0
+          ],
+          "fps": 1
+        }
+      }
+    },
+    "player": {
+      "src": "sprites/player.png",
+      "frameW": 28,
+      "frameH": 28,
+      "anims": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 1
+        }
+      }
+    },
+    "mob.slime": {
+      "src": "sprites/slime.png",
+      "frameW": 48,
+      "frameH": 40,
+      "anims": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 1
+        }
+      }
+    }
+  },
+  "audio": {}
+}

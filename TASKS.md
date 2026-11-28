@@ -37,7 +37,7 @@ Lanes: **A** Gameplay (Danish, also lead) · **B** Juice/VFX (Fanturu) · **C** 
 | # | Task | Lane | Owner | Milestone | Status | Done when |
 |---|------|------|-------|-----------|--------|-----------|
 | C1 | **GamePix: `assets/manifest.json` stub + SDK adapter (`src/sdk/gamepix.js`, read the GamePix SDK docs, no invented calls) + draft upload with `/jam-publish`** (was #3, #4) | C | | M1 | todo | M1 exit check passes; publisher must use the registered email and authorise the `xsolla` MCP via `/mcp` |
-| C2 | Sprites batch 1: player, slime, zombie, witch, bubble, magic ball, potion, puddle (request below) (was #19) | C | | M2 | todo | in `assets/sprites/` + manifest; the game shows them instead of placeholders |
+| C2 | Sprites batch 1: player, slime, zombie, witch, bubble, magic ball, potion, puddle (request below) (was #19) | C | Danish | M2 | doing | in `assets/sprites/` + manifest; the game shows them instead of placeholders |
 | C3 | Arena background `arena.floor` 480×270 (request below) | C | | M3 | todo | sand lines up with `WORLD.ARENA`; crowd and gate still readable on it |
 | C4 | Phase-2 sprites `mob.*.p2` | C | | M3 | todo | in manifest; B1 swaps them in |
 | C5 | Real sounds + one music loop (was #22); keep `src/ui/audio.js` API, swap beeps for files | C | | M4 | todo | every row of 04 §8 has a sound; M mutes; no autoplay errors |
