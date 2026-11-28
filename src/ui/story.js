@@ -115,10 +115,11 @@ export class Story {
     this.name.hidden = !sp;
     if (sp) this.name.textContent = sp.name;
     if (hasPortrait) {
-      const ctx = this.portraitCanvas.getContext('2d');
-      ctx.clearRect(0, 0, PORTRAIT.w, PORTRAIT.h);
       const set = this.portraits[l.who];
-      ctx.drawImage(set[l.mood] || Object.values(set)[0], 0, 0);
+      const img = set[l.mood] || Object.values(set)[0];
+      this.portraitCanvas.width = img.width; // resizing also clears it; CSS scales it into the same slot
+      this.portraitCanvas.height = img.height;
+      this.portraitCanvas.getContext('2d').drawImage(img, 0, 0);
     }
     this.render();
   }
