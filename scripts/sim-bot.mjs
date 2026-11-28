@@ -148,6 +148,6 @@ export function botFrame(t) {
   if (!m) return;
   const d = Math.hypot(m.x - p.x, m.y - p.y);
   if (p.focus.isFull && d < SKILL_RANGE && m.canBeHit) t.press.add('skill');
-  if (d > 26 + m.radius * 0.5) input.move = norm(m.x - p.x, m.y - p.y);
+  if (d > 30 + m.radius * 0.5) input.move = norm(m.x - p.x, m.y - p.y);
   else t.press.add('strike');
 }
