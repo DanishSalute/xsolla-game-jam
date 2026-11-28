@@ -12,6 +12,14 @@ export const FX_TUNING = Object.freeze({
   telegraph: { color: '#ff9a3c', lockColor: '#c23b3b', fillAlpha: 0.45, outlineAlpha: 0.9, lockBlinkHz: 3, lockLow: 0.5 },
   projectile: { size: 8, shadowRadius: 5 },
   hazard: { fadeFrac: 0.25, alpha: 0.5 },
+  // Arena dressing (task 12b).
+  gate: { w: 56, h: 40, openTime: 0.35, holdOpen: 0.8, closeTime: 0.35, color: '#1b2140', frame: '#4a4d5c' },
+  crowd: {
+    count: 36, size: 8, rowY: 34, jitterY: 8, margin: 34, gateClear: 40,
+    idleBob: 1.5, idleHz: 0.6, cheerBob: 7, cheerHz: 2.2, cheerTime: 0.9,
+    gasp: { lean: 3, time: 0.5 },
+    colors: ['#d9b87c', '#c23b3b', '#5f8f3e', '#9b6bff', '#ff9a3c', '#f1e9d2'],
+  },
   // Squash & stretch eases back to 1 at this rate (per second).
   squashRecover: 14,
 });

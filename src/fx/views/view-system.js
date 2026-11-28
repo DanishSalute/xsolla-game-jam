@@ -12,7 +12,7 @@ export class ViewSystem {
   constructor(scene, game) {
     this.scene = scene;
     this.game = game;
-    this.arena = new ArenaView(scene);
+    this.arena = new ArenaView(scene, game.bus);
     this.player = new PlayerView(scene, game.world.player);
     /** @type {MobView|null} */
     this.mob = null;
@@ -26,6 +26,7 @@ export class ViewSystem {
   /** @param {number} realDt seconds, unscaled (views keep animating during hitstop) */
   update(realDt) {
     const w = this.game.world;
+    this.arena.update(realDt);
     this.player.sync(w.player, realDt);
 
     const m = w.mob && !w.mob.removed ? w.mob : null;
