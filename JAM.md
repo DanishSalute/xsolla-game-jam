@@ -41,7 +41,9 @@ Full design: `docs/architecture/` (start with its README; mobs in `06-mobs.md`).
 | `player:dodge` | dust, squash & stretch, afterimage trail | B |
 
 ## Art style (paste into every image prompt — keeps 3 people's art consistent)
-`STYLE:` 16-bit pixel art, medieval fantasy gladiator arena, 3/4 top-down view, chunky pixels with a 1px dark outline, limited warm palette (sandstone, dirt brown, moss green, torch orange, deep night blue), flat shading with one highlight, readable silhouette, single subject centered, plain flat magenta #FF00FF background, no text, no shadows on the background
+`STYLE:` 16-bit pixel art game sprite, medieval fantasy gladiator arena, 3/4 top-down view, chunky pixels, 1px outline in a darker shade of the body colour (not pure black), 2-3 tone shading with a small white gloss highlight, saturated colours that pop against a dark night-blue background, readable silhouette at 48px, one original detail that tells the creature's story, single subject centred, plain flat magenta #FF00FF background, no text, no shadows on the background
+
+Style rules (28 Nov, from the team's references): describe the look in words like the line above. **Never** write "Terraria" or name existing games/bosses in prompts, and don't copy their characters (no crowned slime, no giant eyeball boss): our mobs must be original.
 
 Palette anchors (for UI and particles too): sand `#d9b87c`, dirt `#7a5232`, moss `#5f8f3e`,
 torch `#ff9a3c`, night `#1b2140`, stone `#6b6f80`, blood `#c23b3b`, magic `#9b6bff`.
