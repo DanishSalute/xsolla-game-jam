@@ -8,10 +8,30 @@ Lanes: **A** Gameplay · **B** Juice/VFX · **C** Art/Audio/UI/SDK/Ship (see CLA
 
 | # | Task | Lane | Owner | Status | Branch / PR |
 |---|------|------|-------|--------|-------------|
-| 1 | Lock concept + events contract (`/jam-plan`) | A | | todo | |
-| 2 | Skeleton: index.html, main loop, event bus, vendored three.js | A | | todo | |
-| 3 | GamePix SDK pause/resume/focus | C | | todo | |
+| 1 | Lock concept + events contract (`/jam-plan`) — architecture drafted in `docs/architecture/` | A | | doing | |
+| 5 | Core contract: `src/core/*` per `docs/architecture/01-03` | A | | todo | |
+| 6 | Skeleton loop + empty facades (`main.js`, `Game`, `Fx`, `Ui`) | A | | todo | |
+| 7 | Player: move, dodge, strike, Focus | A | | todo | |
+| 8 | Health, attack instances, resolver, Perfect Dodge | A | | todo | |
+| 9 | Mob AI + slam/lunge/volley + Slime round | A | | todo | |
+| 9b | swipe/lob, hazards, Rise Again, Blink + Zombie and Witch rounds | A | | todo | |
+| 10 | Flow, rounds, score, cheats | A | | todo | |
+| 11 | Stage, assets, sprite, view system (placeholders) | B | | todo | |
+| 12 | Telegraph, projectile, hazard, shadow/z views | B | | todo | |
+| 12b | Arena dressing: wall, gate, crowd reactions | B | | todo | |
+| 13 | Particles, float text, camera FX | B | | todo | |
+| 14 | `juice.js` event table + hitstop/slow-mo | B | | todo | |
+| 15 | DOM HUD | C | | todo | |
+| 16 | Screens: title, how-to, pause, game over | C | | todo | |
+| 17 | Audio player + event table | C | | todo | |
+| 3 | GamePix SDK pause/resume/focus (arch task 18) | C | | todo | |
 | 4 | Test upload of skeleton to GamePix (draft only) | C | | todo | |
+| 19 | Sprite sheets + `assets/manifest.json` | C | | todo | |
+| 20 | Post pass: chroma, vignette, flash, desaturate | B | | todo | |
+| 22 | Real sounds + music | C | | todo | |
+| 23 | Icon + cover | C | | todo | |
+
+Phases, dependencies and done-when for each row: `docs/architecture/05-build-order.md`.
 
 ## Requests to other lanes
 - _(from → to: what you need, e.g. "A → B: need a 'dash' trail effect on `player:dash`")_
