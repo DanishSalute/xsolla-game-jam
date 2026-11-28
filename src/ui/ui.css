@@ -64,6 +64,11 @@ html, body {
 .pip { width: calc(var(--u) * 7); height: calc(var(--u) * 7); border-radius: 50%; background: #2a2f40; border: calc(var(--u) * 1) solid var(--ink); transition: transform 0.15s; }
 .pip.on { background: #7fe3ff; transform: scale(1.15); }
 .pip.on.full { background: var(--focus); box-shadow: 0 0 calc(var(--u) * 4) var(--focus); }
+.dodge-row { margin-top: calc(var(--u) * 2); }
+.dodge-label { color: #ffd27a; }
+.dpip { position: relative; width: calc(var(--u) * 12); height: calc(var(--u) * 7); background: #2a2f40; border: calc(var(--u) * 1) solid var(--ink); overflow: hidden; }
+.dpip-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: #ffb347; }
+.dpip.on { box-shadow: 0 0 calc(var(--u) * 3) #ffb347; }
 .hud-phase { color: var(--torch); font-weight: bold; margin-top: calc(var(--u) * 2); font-size: calc(var(--u) * 6); }
 .hud-bottom { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 4); text-align: center; font-size: calc(var(--u) * 5.5); opacity: 0.75; }
 

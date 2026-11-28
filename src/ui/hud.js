@@ -21,6 +21,9 @@ export class Hud {
     const focus = el('div', 'focus', left);
     el('span', 'focus-label', focus, 'FOCUS');
     this.pips = [0, 1, 2].map(() => el('span', 'pip', focus));
+    const dodge = el('div', 'focus dodge-row', left);
+    el('span', 'focus-label dodge-label', dodge, 'DODGE');
+    this.dodgePips = [0, 1].map(() => { const c = el('span', 'dpip', dodge); el('span', 'dpip-fill', c); return c; });
 
     const right = el('div', 'hud-right', this.root);
     this.mobLabel = el('div', 'hud-label', right);
@@ -55,6 +58,16 @@ export class Hud {
     });
     this.set('focus', p.focus.value, (v) => {
       this.pips.forEach((pip, i) => { pip.classList.toggle('on', i < v); pip.classList.toggle('full', v >= p.focus.max); });
+    });
+
+    const st = p.stamina;
+    this.dodgePips.forEach((pip, i) => {
+      // Full charge = solid; the next one to come back shows its refill progress; the rest are empty.
+      const fill = i < st.charges ? 1 : i === st.charges ? st.progress : 0;
+      this.set(`dp${i}`, `${Math.round(fill * 20)}`, () => {
+        pip.firstChild.style.height = `${fill * 100}%`;
+        pip.classList.toggle('on', fill >= 1);
+      });
     });
 
     const m = game.world.mob;

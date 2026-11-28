@@ -73,7 +73,7 @@ Lanes: **A** Gameplay (Danish, also lead) · **B** Juice/VFX (Fanturu) · **C** 
 ## Lane C — Art, audio, UI, SDK, ship (lead holds it; claimable) — files `src/ui/**`, `src/sdk/**`, `assets/**`, `index.html`
 | # | Task | Owner | Milestone | Status | Done when |
 |---|------|-------|-----------|--------|-----------|
-| C9 | HUD dodge pips under FOCUS: branch `danish/hud-dodge-pips` (0d05377) is ready on top of main; open the PR, check it rendered at 960×540 | Danish | M2 | review | pips fill/empty with `player:stamina`; merged |
+| C9 | HUD dodge pips under FOCUS: branch `danish/hud-dodge-pips` (0d05377) is ready on top of main; open the PR, check it rendered at 960×540 | Danish | M2 | done | pips fill/empty with `player:stamina`; merged |
 | C1 | **GamePix (overdue, never cut):** real SDK adapter in `src/sdk/gamepix.js` from the GamePix SDK docs (no invented calls; no-op when SDK absent) mapping pause/resume to `sdk:pause` / `sdk:resume`; zip with `scripts/make-zip.mjs`; draft upload via `/jam-publish` (registered email; `xsolla` MCP authorised via `/mcp`) | | M1 | todo | M1 exit check passes in the GamePix iframe |
 | C3 | Arena background `arena.floor` (spec in Hand-off contracts) | | M3 | todo | in `assets/sprites/` + manifest; B7 draws it |
 | C11 | Puddle sprite `hazard.puddle` (flat oval, not a pill) + player `dodge` pose on `player-sheet.png` | | M3 | todo | in manifest; puddle shows once B7 lands; dodge pose plays |
