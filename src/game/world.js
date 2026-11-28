@@ -5,6 +5,10 @@ import { clamp } from '../core/math.js';
 import { Player } from './player/player.js';
 import { AttackInstance } from './combat/attack-instance.js';
 import { resolve } from './combat/resolver.js';
+import { ProjectilePool } from './projectiles/projectile-pool.js';
+import { Mob } from './mobs/mob.js';
+import { getMobDef, scaledDef } from './mobs/defs.js';
+import { EVENTS } from '../core/events.js';
 
 export class World {
   /** @param {{ bus: import('../core/events.js').EventBus, rng: import('../core/rng.js').Rng }} deps */
@@ -17,9 +21,11 @@ export class World {
     this._nextId = 1;
     const b = this.bounds;
     this.player = new Player({ id: this.nextId(), x: b.x + b.w * 0.3, y: b.y + b.h * 0.55, bus });
-    /** @type {import('./mobs/mob.js').Mob|null} one mob per round (task 9) */
+    /** @type {Mob|null} one mob per round */
     this.mob = null;
-    this.projectiles = [];
+    this.projectilePool = new ProjectilePool(bus);
+    /** Live projectiles (read API). Same array the pool manages. */
+    this.projectiles = this.projectilePool.live;
     /** @type {import('../core/types.js').TelegraphView[]} */
     this.telegraphs = [];
     /** @type {import('../core/types.js').HazardView[]} */
@@ -45,20 +51,33 @@ export class World {
     return attack;
   }
 
+  /**
+   * Bring a mob into the arena through the gate (top centre).
+   * @param {string} mobId 'slime' | 'zombie' | 'witch' @param {number} [level] endless scaling
+   */
+  spawnMob(mobId, level = 0) {
+    const b = this.bounds;
+    const def = scaledDef(getMobDef(mobId), level);
+    this.mob = new Mob({ id: this.nextId(), def, level, x: b.x + b.w / 2, y: b.y + def.radius + 6, world: this });
+    this.bus.emit(EVENTS.MOB_SPAWN, { id: this.mob.id, mobId, x: this.mob.x, y: this.mob.y });
+    return this.mob;
+  }
+
   /** @param {number} step @param {import('../core/input.js').Input} input */
   update(step, input) {
     this.time += step;
-    // 1. player  2. mob (task 9)  3. projectiles (task 9)
+    // 1. player  2. mob  3. projectiles
     this.player.update(step, input, this);
+    if (this.mob) this.mob.update(step, this);
+    this.projectilePool.update(step, this);
     // 4. every hit, Perfect Dodge and death
     resolve(this, this.bus);
     // 5. drop expired attacks and dead projectiles (in place, no allocation)
     let w = 0;
     for (const a of this.attacks) if (!a.isExpired(this.time)) this.attacks[w++] = a;
     this.attacks.length = w;
-    w = 0;
-    for (const p of this.projectiles) if (p.alive) this.projectiles[w++] = p;
-    this.projectiles.length = w;
+    this.projectilePool.sweep();
+    if (this.mob?.removed) this.mob = null;
   }
 
   /** Keep an actor's body inside the arena floor. @param {{x: number, y: number, radius: number}} actor */

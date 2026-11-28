@@ -14,6 +14,8 @@ so each agent sees the same shapes without reading the other lanes' code.
 /** @typedef {{ type: 'circle', x: number, y: number, r: number }} CircleShape */
 /** @typedef {{ type: 'capsule', x1: number, y1: number, x2: number, y2: number, r: number }} CapsuleShape */
 /** @typedef {CircleShape|CapsuleShape} Shape */
+/** Telegraph-only shape for volleys: rays from (x, y). Not a hitbox (projectiles are).
+ * @typedef {{ type: 'rays', x: number, y: number, angle: number, count: number, spread: number, ring: boolean, length: number }} RaysShape */
 ```
 
 ## Read API (what lanes B and C may read every frame)
@@ -58,7 +60,7 @@ Any field not listed here is private to lane A and may change without notice.
  * @typedef {{ id: number, x: number, y: number, radius: number, t: number, duration: number, sprite: string }} HazardView */
 
 /** A danger zone shown before an attack. The shape is the exact hitbox the resolver will test.
- * @typedef {{ id: number, ownerId: number, attackId: string, attackKind: AttackKind, shape: Shape,
+ * @typedef {{ id: number, ownerId: number, attackId: string, attackKind: AttackKind, shape: Shape|RaysShape,
  *             t: number, duration: number, locked: boolean, repeatIndex: number }} TelegraphView */
 
 /** @typedef {{ roundsCleared: number, perfects: number, time: number, best: number }} ScoreView */
