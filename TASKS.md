@@ -44,6 +44,7 @@ Lanes: **A** Gameplay (Danish, also lead) · **B** Juice/VFX (Fanturu) · **C** 
 |---|---|---|---|---|
 | `arena.floor` | C3 | B7 | 480×270 full background, no magenta; walkable sand = `WORLD.ARENA` x 24–456, y 56–250, corner radius 32; gate centred x 240 in the top 56 px | current code-drawn arena |
 | `hazard.puddle` | C11 | B7 | 96×48 flat top-down oval, magenta bg; manifest anim `bubble` (1–4 frames) | current Graphics circle |
+| C13 | Player walk cycle + more detailed player sprite (40 px, 48 colours, outline): `scripts/build-player-sheet.py`, card `tasks/c13-player-walk.md` | Danish | M3 | review | `player:move` plays a 4-frame walk; feet on the shadow |
 | `player` anim `dodge` | C11 | player view (already plays manifest anims) | 1–2 frames on `player-sheet.png`, same 28×34 frame | hurt frame |
 | `mob.<id>` anims `telegraph`, `attack`, `recover`, `stagger` | C12 | B2 (done, plays any anim present) | extra frames on the mob's sheet, same frame size; also `<id>.p2` if time | static frame |
 | sound keys `sfx.*`, `music.*` | C5 | `src/ui/audio.js` (lane C) | names and events in `04-gameplay-spec.md` §8; files in `assets/audio/`, listed in manifest `audio` | current WebAudio beep per key |
