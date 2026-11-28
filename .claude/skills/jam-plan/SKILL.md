@@ -1,32 +1,34 @@
 ---
 name: jam-plan
-description: Plan the jam game or a new feature — lock the one-sentence concept, the 1-2 core mechanics, the juice list, the art STYLE line and the events contract, then break work into lane tasks in TASKS.md. Use at kickoff, when the theme is announced, or before starting any feature that isn't already a task.
+description: Plan the jam game or one task. Kickoff mode locks the concept, core loop, juice list, STYLE line and events contract and breaks work into lane tasks. Feature mode writes a scope card (tasks/<N>-<slug>.md) — goal, exact files, events, done-when and ≤5 UI/UX test steps — that every later stage reads instead of the codebase. Use at kickoff, when the theme drops, or before any task that has no card.
 ---
 
 # Jam plan
 
-Uses the `gamedev:game-jam` skill for scoping and `gamedev:game-feel` for the juice list.
-The output is written to the repo, not just said in chat — the other agents only see the repo.
+Uses `gamedev:game-jam` (scope) and `gamedev:game-feel` (juice). Output goes in the repo — the
+other agents only see the repo.
 
-## Kickoff (concept not yet in JAM.md)
-1. Run `/jam-sync`. Ask for the theme if JAM.md doesn't have it.
-2. Pitch ~8 ideas fast, each as *"You [verb] to [goal] while [constraint]."* Every idea must be
-   a **sprite game with 1–2 mechanics** whose fun is amplified by visual effects. Reject anything
-   needing levels, dialogue, inventories, multiplayer or physics puzzles. Don't recreate an
-   existing game.
-3. After the user picks: fill JAM.md — concept, core loop, win/lose, juice list (event → effect →
-   lane), STYLE line for image prompts, stretch list.
-4. Write the **events contract** — the list of event names and payloads gameplay will emit
-   (e.g. `player:jump {x,y}`, `enemy:hit {x,y,dmg}`, `game:over {score}`). This goes in
-   `src/core/events.js` as an exported frozen `EVENTS` object plus the tiny bus. It lets lane B
-   (juice) and lane C (UI/audio) build in parallel with lane A (gameplay).
-5. Break into tasks in TASKS.md, each ≤90 min, tagged A/B/C, ordered so the loop is playable with
-   primitives first. Log the concept in DECISIONS.md.
-6. Show the user the diff and ask before committing (then use `/jam-ship`).
+## Kickoff (JAM.md concept still TBD)
+1. `/jam-sync`. Ask for the theme if JAM.md lacks it.
+2. Pitch ~8 ideas, one line each: *"You [verb] to [goal] while [constraint]."* Each = sprite game,
+   1–2 mechanics, fun amplified by effects. Reject levels, dialogue, inventories, multiplayer,
+   physics puzzles, recreations of existing games.
+3. After the user picks: fill JAM.md (concept, loop, win/lose, juice list event→effect→lane,
+   STYLE line, stretch list).
+4. Events contract in `src/core/events.js`: frozen `EVENTS` object + tiny bus, names like
+   `enemy:hit {x,y,dmg}`. Lanes B and C build against it in parallel with A.
+5. TASKS.md rows (≤90 min each, A/B/C, playable-with-primitives first). Log concept in DECISIONS.md.
+6. Show the diff; ask before committing (`/jam-ship`).
 
-## Feature planning (concept already locked)
-1. `/jam-sync`, then check the feature against the pillars in CLAUDE.md. If it's a new mechanic,
-   say so plainly and suggest the juice version instead.
-2. Write a 5-line mini-spec in the task row's PR description or TASKS.md: goal, files touched
-   (must be inside the lane), events used/added, done-when, how to test.
-3. If it needs a new event, the contract change goes in its own small PR first.
+## Feature mode → scope card (the token saver)
+1. Check against CLAUDE.md pillars. New mechanic? Say so; offer the juice version.
+2. Locate, don't explore: Grep for the 1–3 symbols the task hooks into. Read only hits.
+3. Copy `tasks/_card-template.md` to `tasks/<N>-<slug>.md` and fill it:
+   - `Files` = every file the task may touch, all in **one lane** (+ `src/core/config.js` allowed).
+     Two lanes → split into two cards.
+   - `Reads` ≤3 files. `Out of scope` names the tempting extra.
+   - `Test` ≤5 steps, each `action → expected`, observable in the browser (console, DOM text,
+     `window.__jam` state, or a visual). UI/input tasks include one phone-width step.
+   - New event → separate contract card first.
+4. Add/point the TASKS.md row at the card. Show the card (it is short); **wait for the user's OK.**
+5. Append Log: `plan: ok <date time>`.

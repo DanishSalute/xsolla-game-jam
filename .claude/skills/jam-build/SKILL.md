@@ -1,22 +1,23 @@
 ---
 name: jam-build
-description: Build one claimed task from TASKS.md inside the owner's lane — claim it, branch, implement in small playable steps, and hand off to /jam-qc. Use when the user says "build", "implement", "add", or picks a task.
+description: Build one task from its scope card inside the owner's lane — claim, branch, implement in small playable steps touching only the card's Files, then hand off to /jam-test. Also used to fix exactly the items a /jam-test or /jam-review FAIL listed. Use when the user says "build", "implement", "add", "fix the findings", or picks a task.
 ---
 
 # Jam build
 
-1. `/jam-sync` first. Confirm which task and which lane (A gameplay, B juice/VFX, C art/audio/UI/SDK).
-2. **Claim:** set Owner + `doing` in TASKS.md, commit `tasks: claim #N` on main and push it right
-   away (so nobody else starts the same thing). Then `git switch -c <name>/<short-task>`.
-3. Load the matching gamedev skills before writing code:
-   - gameplay → `gamedev:threejs-scene-setup` (+ genre skill if one fits, e.g. `gamedev:platformer`)
-   - juice → `gamedev:game-feel`, `gamedev:threejs-materials-lighting`, `gamedev:shader-programming`
-   - art → `gamedev:create-game-assets`; UI → `gamedev:game-ui-ux`; audio → `gamedev:audio-design`
-4. Stay in your lane's files (CLAUDE.md). Cross-lane needs: emit/subscribe an event, or add a
-   request in TASKS.md. Never edit another lane's files to "quickly fix" something.
-5. Build in small steps: change one thing → reload in the browser → it still runs → next.
-   Put tunables in `src/core/config.js`. Use `dt`. Pool particles.
-6. Art: generate one image at a time with
-   `node scripts/gen-image.mjs "<subject, pose, plain magenta background>" assets/sprites/<name>.png`
-   (it adds the JAM.md STYLE line). Never call the image API from game code.
-7. When the task's done-when is met, run `/jam-qc`. Don't commit unverified work to main.
+1. No card → `/jam-plan` first. Read the card, then only its `Reads` + `Files`.
+2. **Claim** (first build only): TASKS.md Owner + `doing`, commit `tasks: claim #N` on main, push
+   right away. Then `git switch -c <branch from card>`.
+3. Load only the matching gamedev skill: gameplay `gamedev:threejs-scene-setup` · juice
+   `gamedev:game-feel` (+ `gamedev:shader-programming` for shaders) · art `gamedev:create-game-assets`
+   · UI `gamedev:game-ui-ux` · audio `gamedev:audio-design`.
+4. Touch only the card's `Files`. Need another file → stop, update the card, tell the user.
+   Cross-lane need → event or a TASKS.md request, never an edit.
+5. Small steps: change → reload → still runs → next. Tunables in `src/core/config.js`, `dt`
+   everywhere, pool particles. Expose test hooks on `window.__jam` (state, score, flags) so
+   `/jam-test` can assert with one JS call instead of screenshots.
+6. Art: one image at a time via `node scripts/gen-image.mjs "<subject>, plain magenta background" assets/sprites/<name>.png`.
+7. Finish: `node scripts/check.mjs` must PASS. Append Log `build: done @<diff-id>` → `/jam-test`.
+
+**Fix mode** (after FAIL): fix only the listed items, no refactors, then re-run check.mjs and
+return to the stage that failed with the step/finding numbers to re-check.

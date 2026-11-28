@@ -1,11 +1,24 @@
 {
+  "env": {
+    "CAVEMAN_DEFAULT_MODE": "ultracave"
+  },
   "extraKnownMarketplaces": {
     "awesome-gamedev-agent-skills": {
-      "source": { "source": "github", "repo": "gamedev-skills/awesome-gamedev-agent-skills" }
+      "source": {
+        "source": "github",
+        "repo": "gamedev-skills/awesome-gamedev-agent-skills"
+      }
+    },
+    "caveman": {
+      "source": {
+        "source": "github",
+        "repo": "JuliusBrussee/caveman"
+      }
     }
   },
   "enabledPlugins": {
-    "gamedev@awesome-gamedev-agent-skills": true
+    "gamedev@awesome-gamedev-agent-skills": true,
+    "caveman@caveman": true
   },
   "permissions": {
     "allow": [
@@ -14,7 +27,9 @@
       "Bash(git log:*)",
       "Bash(git fetch:*)",
       "Bash(node --check:*)",
-      "Bash(node scripts/make-zip.mjs)"
+      "Bash(node scripts/make-zip.mjs)",
+      "Bash(node scripts/check.mjs:*)",
+      "Bash(node scripts/check.mjs)"
     ],
     "deny": [
       "Read(./.env)",
@@ -25,7 +40,16 @@
     "SessionStart": [
       {
         "hooks": [
-          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/session-context.sh\"", "timeout": 20 }
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/onboard-check.mjs\"",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/session-context.sh\"",
+            "timeout": 20
+          }
         ]
       }
     ]
