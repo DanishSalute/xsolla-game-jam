@@ -52,7 +52,7 @@ Lanes: **A** Gameplay (Danish, also lead) · **B** Juice/VFX (Fanturu) · **C** 
 | A1 | **Lead:** review PRs, keep `main` green, run `/jam-test` on `main` at every milestone | A | Danish | all | doing | each milestone's exit check signed off in DECISIONS.md |
 | A2 | Fairness audit + sim check: every tell ≥ 0.35 s and recover ≥ 0.35 s at every level; a scripted perfect-dodge bot clears all 3 rounds without damage | A | Danish | M2 | done | new sim-test check passes |
 | A3 | Tuning pass 1 from the 3 playtests (`src/game/tuning.js`, `mobs/defs.js`) | A | | M2 | todo | numbers changed + reasons logged in DECISIONS.md |
-| A4 | Rounded arena corners: movement, mob spawn and Blink spots respect a stadium-shaped floor (radius 32) | A | | M3 | todo | nobody stands in a corner the arena art shows as wall |
+| A4 | Rounded arena corners: movement, mob spawn and Blink spots respect a stadium-shaped floor (radius 32) | A | Danish | M3 | review | nobody stands in a corner the arena art shows as wall |
 | A5 | GamePix texts: title check, description (100–500 chars), how-to-play, tags incl. `vibe-coded` | A | | M4 | todo | text in `docs/store-page.md`, handed to C8 |
 | A6 | Stretch 1: endless mode after CHAMPION (rounds loop with `level + 1`) | A | | M4 | todo | only if M1–M3 done; sim-test covers level 1 |
 | A7 | Tuning pass 2 + bug bash with everyone | A | | Sun 10:30 | todo | no crash or soft-lock in 3 full runs each |

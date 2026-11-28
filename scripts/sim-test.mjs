@@ -8,6 +8,7 @@ import { Rng } from '../src/core/rng.js';
 import { STEP } from '../src/core/config.js';
 import { TUNING } from '../src/game/tuning.js';
 import { Game } from '../src/game/game.js';
+import { inArena } from '../src/game/arena.js';
 import { MOB_DEFS, scaledDef } from '../src/game/mobs/defs.js';
 import { botFrame } from './sim-bot.mjs';
 
@@ -294,6 +295,37 @@ check('bot-run', () => {
   const perfects = t.events(EVENTS.PLAYER_PERFECT_DODGE);
   assert.ok(perfects.length > 0, 'bot never perfect-dodged');
   console.log(`  bot: 3 rounds, ${tells.length} tells, ${perfects.length} perfect dodges, ${t.game.world.time.toFixed(0)}s, 0 damage`);
+});
+
+check('rounded-corners', () => {
+  const t = makeGame();
+  startFight(t);
+  const w = t.game.world, b = w.bounds, r = TUNING.arena.corner, pr = TUNING.player.radius;
+  // Push the player into each corner for 4.5 s (crosses the arena at 115 px/s): it must stay on the stadium floor.
+  for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    t.game.cheats.godMode(true);
+    t.run(4.5, () => { t.input.move = { x: sx, y: sy }; });
+    assert.ok(inArena(b, w.player.x, w.player.y, pr), `player left the floor in corner ${sx},${sy} at (${w.player.x}, ${w.player.y})`);
+    const cx = sx < 0 ? b.x + r : b.x + b.w - r, cy = sy < 0 ? b.y + r : b.y + b.h - r;
+    const d = Math.hypot(w.player.x - cx, w.player.y - cy);
+    assert.ok(d >= r - pr - 0.5 && d <= r - pr + 0.5, `player should sit on the corner arc, dist ${d.toFixed(1)}`);
+  }
+  // The centre of the arc is walkable, the square corner is not.
+  assert.ok(inArena(b, b.x + b.w / 2, b.y + b.h / 2), 'centre on floor');
+  assert.ok(!inArena(b, b.x + 2, b.y + 2), 'square corner is wall');
+  // Blink never picks a spot in a corner (20 seeds).
+  for (let seed = 1; seed <= 20; seed++) {
+    const g = makeGame(seed);
+    g.game.boot(); g.bus.emit(EVENTS.UI_START, {});
+    g.game.cheats.skipTo(2);
+    g.runUntil(() => g.game.state === 'fighting', 3, 'fighting');
+    g.game.cheats.godMode(true);
+    const wm = g.game.world;
+    g.run(12, () => { const m = wm.mob; if (m && m.state === 'move') { wm.player.x = m.x + 10; wm.player.y = m.y; } });
+    for (const e of g.events(EVENTS.MOB_BLINK_END)) {
+      assert.ok(inArena(wm.bounds, e.x, e.y, wm.mob?.radius ?? 13), `seed ${seed}: blink landed in a corner (${e.x.toFixed(0)}, ${e.y.toFixed(0)})`);
+    }
+  }
 });
 
 let failed = 0;

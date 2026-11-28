@@ -1,7 +1,7 @@
 // The simulation world: entities, active attacks, the fixed update order.
 // Update order is documented in docs/architecture/01-modules.md (World); don't reorder it.
 import { WORLD } from '../core/config.js';
-import { clamp } from '../core/math.js';
+import { inArena, clampToStadium } from './arena.js';
 import { Player } from './player/player.js';
 import { AttackInstance } from './combat/attack-instance.js';
 import { resolve } from './combat/resolver.js';
@@ -91,10 +91,13 @@ export class World {
     if (this.mob?.removed) this.mob = null;
   }
 
-  /** Keep an actor's body inside the arena floor. @param {{x: number, y: number, radius: number}} actor */
+  /** Keep an actor's body inside the arena floor (rounded corners). @param {{x: number, y: number, radius: number}} actor */
   clampToArena(actor) {
-    const b = this.bounds;
-    actor.x = clamp(actor.x, b.x + actor.radius, b.x + b.w - actor.radius);
-    actor.y = clamp(actor.y, b.y + actor.radius, b.y + b.h - actor.radius);
+    clampToStadium(this.bounds, actor);
+  }
+
+  /** Is the point on the floor? `inset` shrinks it (an actor radius); negative grows it. */
+  inArena(x, y, inset = 0) {
+    return inArena(this.bounds, x, y, inset);
   }
 }
