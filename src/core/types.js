@@ -37,7 +37,7 @@
  * }} PlayerView */
 
 /** @typedef {ActorView & {
- *   mobId: string, name: string, title: string, level: number, sprite: string,
+ *   mobId: string, name: string, title: string, level: number, sprite: string, color: string,
  *   phase: number,
  *   attackId: string|null,
  *   attackKind: AttackKind|null,

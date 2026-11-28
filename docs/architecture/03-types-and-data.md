@@ -45,7 +45,7 @@ Any field not listed here is private to lane A and may change without notice.
  * }} PlayerView */
 
 /** @typedef {ActorView & {
- *   mobId: string, name: string, title: string, level: number, sprite: string,
+ *   mobId: string, name: string, title: string, level: number, sprite: string, color: string,
  *   phase: number,                      // 1, then 2 after the phase change
  *   attackId: string|null,              // current attack id from MobDef.attacks, if any
  *   attackKind: AttackKind|null,
