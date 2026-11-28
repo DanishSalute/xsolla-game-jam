@@ -141,10 +141,12 @@ What this means in play:
 | `intro` | 1.0 s | gate opens, mob walks in, round banner, `round:intro` |
 | `fighting` | until someone faints | |
 | `between` | 1.8 s | `round:clear`, player heals 20, can move, projectiles and hazards cleared, crowd cheers |
-| `gameover` | until `ui:restart` | after 1.2 s death slow-mo |
+| `gameover` | until `ui:restart` | "FALLEN" screen after 1.2 s death slow-mo |
+| `victory` | until `ui:restart` | "CHAMPION" screen after round 3's `mob:dead` slow-mo (time, Perfect Dodges, best) |
 
-Run order: Slime, Zombie, Witch (`MOB_DEFS` order), then repeat with `level + 1` scaling (03 §MobDef).
-Score: kills first, then perfects, then time. Best (kills) saved by `ui/save.js`.
+Run order: Slime, Zombie, Witch (`MOB_DEFS` order). Beating the Witch = **victory**. Endless mode
+(repeat with `level + 1` scaling, 03 §MobDef) is stretch #1 in `JAM.md`.
+Score: rounds cleared first, then fastest winning time, then perfects. Best saved by `ui/save.js`.
 
 ## 6. Tuning (starting values, `src/game/tuning.js`)
 

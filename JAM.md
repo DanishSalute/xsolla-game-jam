@@ -5,39 +5,67 @@
 - Platform: GamePix, jam code `xsolla-game-jam-28-nov`. Web build, index.html at zip root.
 - Engine: three.js / Godot / Unity → **three.js**.
 - AI tools: allowed (it's an AI jam). Tag the game `vibe-coded`.
-- Theme: _TBD — fill in at kickoff_
+- Theme: **medieval gladiator arena** (chosen by the team).
 
-## Concept (one sentence)
-> You **[verb]** to **[goal]** while **[constraint]**.
+## Concept (one sentence) — LOCKED 28 Nov
+> You **dodge at the last moment** to **charge a crushing finisher** while **three arena beasts —
+> a Slime, a Zombie and a Witch — try to end your gladiator career**.
 
-_TBD — fill in with `/jam-plan`_
+Title: **Die Once** — tagline: *"The zombie rises twice. You die once."* One death sends you back
+to round 1. Backup title if taken on GamePix (titles are unique there): _Gladiators Die Once_.
+Full design: `docs/architecture/` (start with its README; mobs in `06-mobs.md`).
 
 ## Core loop (max 2 mechanics)
-1. Mechanic 1: _TBD_
-2. Mechanic 2 (optional): _TBD_
-- Win / lose: _TBD_
-- Session length: 1–3 minutes, instant restart.
+1. **Dodge** (Space): a short dash with i-frames. Dodging within 0.15 s of a hit = **Perfect Dodge**:
+   slow-mo, +1 Focus, small heal.
+2. **Strike + Skill**: J = quick strike, always available. K = Skill, costs 3 Focus, big hit + stagger.
+- Each round: one mob enters through the arena gate. Every attack is telegraphed; every attack ends
+  in a punish window.
+- **Win:** beat all 3 rounds (Slime → Zombie → Witch) → "CHAMPION" screen with time and Perfect Dodges.
+- **Lose:** HP 0 → "FALLEN" screen, instant restart from round 1.
+- Session length: 2–3 minutes for a full win, instant restart.
+- View: 2D sprites, 3/4 top-down (fake 2.5D: y-sort, shadows, `z` height for jumps and arcs).
 
-## Juice list (this is where we win)
+## Juice list (this is where we win) — full table in `docs/architecture/04-gameplay-spec.md` §7
 | Event | Effect | Owner |
 |---|---|---|
-| _e.g. enemy:hit_ | _hit-stop 60ms, white flash, 8 particles, shake 0.2_ | B |
+| `player:perfectDodge` | slow-mo 0.2× for 0.4 s, chroma pulse, cyan ring, "PERFECT!", rising chime, crowd cheer | B (+C sound) |
+| `mob:hit` (skill) | hitstop 0.16 s, zoom punch, gold flash, big number, heavy shake | B |
+| `mob:hit` (strike) | hitstop 0.05 s, white flash, sparks, number | B |
+| `player:hurt` | hitstop 0.08 s, red vignette, shake, crowd gasp | B (+C sound) |
+| `mob:telegraph` / `mob:telegraphLock` | danger shape fills; turns red and blinks on lock | B |
+| `mob:phase` | roar shockwave, screen pulse, mob glows for the rest of the fight | B |
+| `mob:down` / `mob:rise` | zombie falls, crowd goes silent; green glow as it rises | B |
+| `round:intro` | gate opens with dust, round banner, crowd roar | B + C |
+| `mob:dead` | slow-mo, pixel burst in mob colour, white flash, crowd cheer | B |
+| `player:dodge` | dust, squash & stretch, afterimage trail | B |
 
 ## Art style (paste into every image prompt — keeps 3 people's art consistent)
-`STYLE:` _TBD, e.g. "16-bit pixel art, limited 16-colour palette, dark outline, flat shading, plain magenta #FF00FF background"_
+`STYLE:` 16-bit pixel art, medieval fantasy gladiator arena, 3/4 top-down view, chunky pixels with a 1px dark outline, limited warm palette (sandstone, dirt brown, moss green, torch orange, deep night blue), flat shading with one highlight, readable silhouette, single subject centered, plain flat magenta #FF00FF background, no text, no shadows on the background
 
-## Timeline (KL time)
+Palette anchors (for UI and particles too): sand `#d9b87c`, dirt `#7a5232`, moss `#5f8f3e`,
+torch `#ff9a3c`, night `#1b2140`, stone `#6b6f80`, blood `#c23b3b`, magic `#9b6bff`.
+
+## Timeline (KL time) — re-planned 28 Nov 15:15, we started late
 | When | Milestone |
 |---|---|
-| Sat 28, +2h | Concept locked, events contract written, skeleton on `main` |
-| Sat 28, +6h | Core loop playable with primitives (start → play → lose → restart) |
-| Sat 28, evening | Real sprites in, first juice pass, **test upload to GamePix** |
-| Sun 29, 08:00 | Polish, audio, title/end screens |
+| Sat 28, 15:30 | Concept locked, events contract on `main` (this PR) |
+| Sat 28, 17:00 | Core + skeleton on `main` (tasks 5, 6) — lane B and C start coding after this |
+| Sat 28, 21:00 | **Slime round playable with primitives** (start → fight → win/lose → restart), **test upload to GamePix** |
+| Sat 28, 23:59 | Zombie + Witch rounds, first sprites in, first juice pass |
+| Sun 29, 08:00 | Polish, audio, title/victory/defeat screens; stretch only if all of this is done |
 | Sun 29, 10:30 | **Feature freeze** — only crash/soft-lock fixes |
 | Sun 29, 12:00 | Submitted |
 
-## Stretch list (only after the loop is fun)
-- _..._
+## Stretch list (in cut order: top = first to build, first to cut)
+1. **Endless mode** after the Champion screen (rounds loop with scaling) — data only, ~30 min.
+2. **Courtyard hub** (only if the 3 rounds are polished by Sun 08:00): one small screen outside the
+   arena with 2–3 NPCs that say one line each when you walk near them (speech bubble, no dialogue
+   trees, no quests), and the arena gate you walk into to start. Lanes: A (walk + trigger), B (map
+   tiles, NPC idle anims), C (bubbles, art). Cut first if anything is late.
+3. Touch controls for mobile.
+4. Upgrade pick between rounds (pick 1 of 2).
 
 ## Cut log
-- _(date, what was cut, why)_
+- 28 Nov 15:15 — free-roam map with NPCs moved to stretch #2: a second scene + NPCs costs 3–5 h
+  across all lanes and is not the core loop. Arena rounds come first.
