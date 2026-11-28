@@ -1,6 +1,32 @@
 // DOM HUD (lane C): player HP + Focus pips, mob name/title + HP, bottom run stats.
 // Reads game state every frame but writes to the DOM only when a shown value changed.
 
+import { UI_TUNING } from './tuning.js';
+import { BossBar } from './boss-bar.js';
+
+// Pixel heart, 11x10. o outline, r body, d shade, h gloss.
+const HEART = [
+  '..ooo.ooo..',
+  '.orrrorrro.',
+  'orhhrrrrrro',
+  'orhrrrrrrdo',
+  'orrrrrrrrdo',
+  'orrrrrrrrdo',
+  '.orrrrrrdo.',
+  '..orrrrdo..',
+  '...orrdo...',
+  '....ooo....',
+];
+const HEART_FILL = { o: '#3a0d14', r: '#e8333f', d: '#a3182b', h: '#ffb0b6' };
+
+const heartSvg = () => {
+  const rects = HEART.flatMap((row, y) => [...row].map((c, x) => (c === '.' ? '' : `<rect x="${x}" y="${y}" width="1" height="1" fill="${HEART_FILL[c]}"/>`))).join('');
+  return `<svg class="hp-heart" viewBox="0 0 11 10" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
+};
+
+/** Bar colour name for an HP ratio (UI_TUNING.hpLevels, red below the last step). */
+const hpLevel = (ratio) => (UI_TUNING.hpLevels.find((l) => ratio > l.above) || { name: 'red' }).name;
+
 const el = (tag, cls, parent, text = '') => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -15,8 +41,12 @@ export class Hud {
     this.root = el('div', 'hud', root);
     const left = el('div', 'hud-left', this.root);
     this.playerLabel = el('div', 'hud-label', left, 'YOU');
-    const pbar = el('div', 'bar', left);
-    this.playerFill = el('div', 'bar-fill bar-player', pbar);
+    this.playerRow = el('div', 'hpbar', left);
+    this.playerRow.insertAdjacentHTML('afterbegin', heartSvg());
+    const pbar = el('div', 'bar', this.playerRow);
+    this.playerFill = el('div', 'bar-fill bar-player hp-green', pbar);
+    const segs = el('div', 'bar-segs', pbar);
+    segs.style.setProperty('--seg', `${100 / UI_TUNING.hpSegments}%`);
     this.playerText = el('div', 'bar-text', pbar);
     const focus = el('div', 'focus', left);
     el('span', 'focus-label', focus, 'FOCUS');
@@ -25,11 +55,7 @@ export class Hud {
     el('span', 'focus-label dodge-label', dodge, 'DODGE');
     this.dodgePips = [0, 1].map(() => { const c = el('span', 'dpip', dodge); el('span', 'dpip-fill', c); return c; });
 
-    const right = el('div', 'hud-right', this.root);
-    this.mobLabel = el('div', 'hud-label', right);
-    const mbar = el('div', 'bar', right);
-    this.mobFill = el('div', 'bar-fill bar-mob', mbar);
-    this.mobPhase = el('div', 'hud-phase', right);
+    this.boss = new BossBar(this.root);
 
     this.bottom = el('div', 'hud-bottom', this.root);
     this.last = {};
@@ -52,8 +78,13 @@ export class Hud {
     const p = game.world.player;
     const hp = Math.ceil(p.health.current);
     this.set('php', hp, () => {
-      this.playerFill.style.width = `${p.health.ratio * 100}%`;
-      this.playerFill.classList.toggle('low', p.health.ratio <= 0.35);
+      // Fill in whole blocks (any HP left shows at least one), like the segmented bars in the art reference.
+      const n = UI_TUNING.hpSegments;
+      const blocks = Math.ceil(p.health.ratio * n - 1e-6);
+      const level = hpLevel(p.health.ratio);
+      this.playerFill.style.width = `${(blocks / n) * 100}%`;
+      this.playerFill.className = `bar-fill bar-player hp-${level}`;
+      this.playerRow.dataset.level = level;
       this.playerText.textContent = `${hp}/${p.health.max}`;
     });
     this.set('focus', p.focus.value, (v) => {
@@ -70,13 +101,7 @@ export class Hud {
       });
     });
 
-    const m = game.world.mob;
-    this.set('mobShow', Boolean(m), (v) => { this.mobLabel.parentElement.hidden = !v; });
-    if (m) {
-      this.set('mobName', `${m.name}|${m.title}`, () => { this.mobLabel.textContent = `${m.name.toUpperCase()} · ${m.title}`; this.mobFill.style.background = m.color; });
-      this.set('mobHp', `${m.health.current}/${m.health.max}`, () => { this.mobFill.style.width = `${m.health.ratio * 100}%`; });
-      this.set('mobPhase', m.phase, (v) => { this.mobPhase.textContent = v > 1 ? 'ENRAGED' : ''; });
-    }
+    this.boss.update(game.world.mob);
 
     const r = game.run;
     const sc = game.score;
@@ -87,8 +112,8 @@ export class Hud {
 
   /** Shake the HP bar when hurt (called from ui.js on player:hurt). */
   hurt() {
-    this.playerFill.parentElement.classList.remove('shake');
-    void this.playerFill.offsetWidth; // restart the CSS animation
-    this.playerFill.parentElement.classList.add('shake');
+    this.playerRow.classList.remove('shake');
+    void this.playerRow.offsetWidth; // restart the CSS animation
+    this.playerRow.classList.add('shake');
   }
 }
