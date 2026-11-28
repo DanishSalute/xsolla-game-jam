@@ -6,8 +6,9 @@ import { UI_TUNING } from './tuning.js';
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 export class Screens {
-  /** @param {HTMLElement} root @param {import('../core/events.js').EventBus} bus */
-  constructor(root, bus) {
+  /** @param {HTMLElement} root @param {import('../core/events.js').EventBus} bus
+   *  @param {() => void} [onStart] title click; default emits ui:start (Ui passes the story-aware one) */
+  constructor(root, bus, onStart = () => bus.emit(EVENTS.UI_START, {})) {
     this.root = root;
     this.bus = bus;
     this.screens = {};
@@ -19,7 +20,7 @@ export class Screens {
         <span><b>WASD</b> move</span><span><b>SPACE</b> dodge</span><span><b>J</b> strike</span><span><b>K</b> skill</span>
       </div>
       <p class="rule">Dodge right before a hit lands for a <b>PERFECT DODGE</b>: +1 Focus. 3 Focus = Skill.</p>
-      <p class="hint">${T.startHint}</p>`, () => bus.emit(EVENTS.UI_START, {}));
+      <p class="hint">${T.startHint}</p>`, onStart);
     this.screens.paused = this.make('paused', `<h2>PAUSED</h2><p class="hint">${T.pauseHint}</p>`,
       () => bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}));
     this.screens.gameover = this.make('gameover', `
