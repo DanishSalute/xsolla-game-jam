@@ -61,7 +61,7 @@ Any field not listed here is private to lane A and may change without notice.
  * @typedef {{ id: number, ownerId: number, attackId: string, attackKind: AttackKind, shape: Shape,
  *             t: number, duration: number, locked: boolean, repeatIndex: number }} TelegraphView */
 
-/** @typedef {{ kills: number, perfects: number, time: number, best: number }} ScoreView */
+/** @typedef {{ roundsCleared: number, perfects: number, time: number, best: number }} ScoreView */
 ```
 
 `game.world` exposes: `player` (PlayerView), `mob` (MobView | null),

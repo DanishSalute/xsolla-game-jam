@@ -9,7 +9,7 @@ Lanes: **A** Gameplay · **B** Juice/VFX · **C** Art/Audio/UI/SDK/Ship (see CLA
 | # | Task | Lane | Owner | Status | Branch / PR |
 |---|------|------|-------|--------|-------------|
 | 1 | Lock concept + events contract (`/jam-plan`) | A | Danish | review | danish/kickoff |
-| 5 | Core contract: rest of `src/core/*` (types, config, clock, input, math, rng) per `docs/architecture/01-03`; `events.js` done in #1 | A | | todo | |
+| 5 | Core contract: rest of `src/core/*` (types, config, clock, input, math, rng) per `docs/architecture/01-03`; `events.js` done in #1 | A | Danish | review | danish/5-core |
 | 6 | Skeleton loop + empty facades (`main.js`, `Game`, `Fx`, `Ui`) | A | | todo | |
 | 7 | Player: move, dodge, strike, Focus | A | | todo | |
 | 8 | Health, attack instances, resolver, Perfect Dodge | A | | todo | |

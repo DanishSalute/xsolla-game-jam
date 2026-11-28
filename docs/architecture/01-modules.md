@@ -71,7 +71,8 @@ JSDoc `@typedef`s only, no runtime code (`export {}`). Content in `03-types-and-
 
 ### config.js
 ```js
-export const WORLD = Object.freeze({ W: 480, H: 270, ARENA: { x: 24, y: 28, w: 432, h: 222 } });
+export const WORLD = Object.freeze({ W: 480, H: 270, ARENA: { x: 24, y: 56, w: 432, h: 194 } }); // top 56 px = wall + crowd
+export const MAX_FRAME_DT = 0.1;       // clamp after tab switches
 export const STEP = 1 / 60;            // simulation step, seconds
 export const MAX_STEPS = 5;            // spiral-of-death guard
 export const LAYERS = Object.freeze({ FLOOR: 0, DECAL: 1, SHADOW: 2, ACTOR: 3, PROJECTILE: 4, PARTICLE: 5, TEXT: 6 });
