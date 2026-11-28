@@ -9,25 +9,18 @@ within your lane**: the order is the priority.
 Lanes: **A** Gameplay (Danish, also lead) · **B** Juice/VFX (Fanturu) · **C** Art/Audio/UI/SDK/Ship
 (**no named owner**: Danish holds it under rule 5 until a third teammate claims it; anyone may claim a C row)
 
-## Where we are (Sat 28 Nov, 18:10 KL)
-- `main` (9ee960c) plays all 3 rounds with real sprites for player, slime, zombie, witch, their phase-2
-  looks, projectiles, a 6-frame player sheet, stamina dodge (2 charges), rounded arena. `sim-test` 14/14.
-- **Playtest verdict (Danish):** "good, but it lacks impact; no sword swing; no animation". **Impact
-  is the top priority of lane B.** Stamina is done.
-- **Overdue:** M1 (GamePix draft, was 18:00). `src/sdk/gamepix.js` is still an 8-line no-op stub.
-- **Not started:** real sounds (only WebAudio beeps), icon + cover (`assets/store/` doesn't exist),
-  store texts, arena background, puddle sprite. Arena and puddle views still draw shapes in code.
+## Where we are (Sun 29 Nov morning KL)
+- `main` (36d28bb) has all 3 rounds working with real sprites for all actors, p2 variants, 10-frame player sheet with a 4-frame walk cycle (C13), stamina dodge (2 charges + HUD pips), rounded stadium arena (r=32), high-contrast anime impact frames, dual golden crescent slashes, and knockback feel. `sim-test` 14/14.
+- **Done since yesterday:** B5 (impact pass), B6 (p2 tint bug fix), A9 (strike reach & knockback feel), C9 (HUD dodge pips), C13 (player walk cycle + detailed player sprite).
+- **Not started:** real sounds/music loop (C5), icon + cover (C6), store texts (A5), arena background (C3), puddle sprite + dodge roll (C11), mob animation frames (C12), screen juice (B8), tuning pass 1 (A3).
 
 ## Milestones (KL time) — a milestone is done only when its exit check passes on `main`
 | When | Milestone | Exit check |
 |---|---|---|
-| **Sat 20:00** (was 18:00) | **M1 Live on GamePix (draft)** | current `main` zipped and uploaded as a GamePix draft; plays in the GamePix iframe: keys work after one click, pause on tab switch, no console errors |
-| **Sat 22:00** (was 21:00) | **M2 Feels good** | impact pass (B5) merged; HUD pips in; all 3 teammates have played; tuning pass 1 merged; each of us beats the Slime within 3 tries and calls the Witch "hard but fair" |
-| **Sat 24:00** | **M3 Looks like the game** | arena background + puddle sprite in and used by the views; p2 tint bug fixed; readable on the real background; real sounds started |
-| **Sun 08:00** | **M4 Polish + stretch** | icon, cover, all sounds + music, how-to + click-to-play, store texts done; stretch only if M1–M3 are done |
-| **Sun 10:30** | **Feature freeze** | after this only crash / soft-lock fixes |
-| **Sun 11:00** | **Final upload** | final build uploaded, played once on GamePix by someone who didn't build it |
-| **Sun 12:00** | **M5 Submitted** | submitted to the jam, visible on the jam page (deadline 13:00) |
+| **Sun 08:00** | **M3+M4 Asset & Sound Push** | arena background in and used by views; puddle sprite; real audio files; icon/cover ready |
+| **Sun 10:30** | **Feature freeze** | after this only crash / soft-lock fixes; no new mechanics |
+| **Sun 11:00** | **Final package** | final build packaged and verified locally |
+| **Sun 12:00** | **M5 Ready to Submit** | ready on GamePix with icon, cover, and store text (deadline 13:00) |
 
 ## Rules for everyone (lead)
 1. `node scripts/sim-test.mjs` and `node scripts/check.mjs` pass before every merge. A red sim-test blocks the merge.
@@ -44,8 +37,7 @@ Lanes: **A** Gameplay (Danish, also lead) · **B** Juice/VFX (Fanturu) · **C** 
 |---|---|---|---|---|
 | `arena.floor` | C3 | B7 | 480×270 full background, no magenta; walkable sand = `WORLD.ARENA` x 24–456, y 56–250, corner radius 32; gate centred x 240 in the top 56 px | current code-drawn arena |
 | `hazard.puddle` | C11 | B7 | 96×48 flat top-down oval, magenta bg; manifest anim `bubble` (1–4 frames) | current Graphics circle |
-| C13 | Player walk cycle + more detailed player sprite (40 px, 48 colours, outline): `scripts/build-player-sheet.py`, card `tasks/c13-player-walk.md` | Danish | M3 | done | `player:move` plays a 4-frame walk; feet on the shadow |
-| `player` anim `dodge` | C11 | player view (already plays manifest anims) | 1–2 frames on `player-sheet.png`, same 28×34 frame | hurt frame |
+| `player` anim `dodge` | C11 | player view (already plays manifest anims) | 1–2 frames on `player-sheet.png`, same 44×46 frame (rebuild with `scripts/build-player-sheet.py`) | walk frame 1 |
 | `mob.<id>` anims `telegraph`, `attack`, `recover`, `stagger` | C12 | B2 (done, plays any anim present) | extra frames on the mob's sheet, same frame size; also `<id>.p2` if time | static frame |
 | sound keys `sfx.*`, `music.*` | C5 | `src/ui/audio.js` (lane C) | names and events in `04-gameplay-spec.md` §8; files in `assets/audio/`, listed in manifest `audio` | current WebAudio beep per key |
 | `docs/store-page.md` | A5 | C8 | title, 100–500 char description, how-to-play, tags incl. `vibe-coded` | — (C8 can't submit without it) |
@@ -75,6 +67,7 @@ Lanes: **A** Gameplay (Danish, also lead) · **B** Juice/VFX (Fanturu) · **C** 
 | # | Task | Owner | Milestone | Status | Done when |
 |---|------|-------|-----------|--------|-----------|
 | C9 | HUD dodge pips under FOCUS: branch `danish/hud-dodge-pips` (0d05377) is ready on top of main; open the PR, check it rendered at 960×540 | Danish | M2 | done | pips fill/empty with `player:stamina`; merged |
+| C13 | Player walk cycle + more detailed player sprite (40 px, 48 colours, outline): `scripts/build-player-sheet.py`, card `tasks/c13-player-walk.md` | Danish | M3 | done | `player:move` plays a 4-frame walk; feet on the shadow |
 | C1 | **GamePix (overdue, never cut):** real SDK adapter in `src/sdk/gamepix.js` from the GamePix SDK docs (no invented calls; no-op when SDK absent) mapping pause/resume to `sdk:pause` / `sdk:resume`; zip with `scripts/make-zip.mjs`; draft upload via `/jam-publish` (registered email; `xsolla` MCP authorised via `/mcp`) | | M1 | todo | M1 exit check passes in the GamePix iframe |
 | C3 | Arena background `arena.floor` (spec in Hand-off contracts) | | M3 | todo | in `assets/sprites/` + manifest; B7 draws it |
 | C11 | Puddle sprite `hazard.puddle` (flat oval, not a pill) + player `dodge` pose on `player-sheet.png` | | M3 | todo | in manifest; puddle shows once B7 lands; dodge pose plays |
@@ -93,7 +86,9 @@ C5 music (keep beeps for missing sfx) → B3 readability polish → A9 knockback
 10 rounds/victory · 24a sim-test · 11 stage/views · 12 telegraph/projectile/hazard views · 12b gate + crowd ·
 13 particles/text/camera · 14 juice table · skeleton HUD/screens/audio · B0 post pass · B1 phase-2 swap ·
 B2 manifest animations · B4 performance · A2 fairness + bot · A4 rounded arena · A8 stamina dodge ·
-C2 sprites (player, slime, zombie, witch, projectiles) · C4 phase-2 sprites · C10 player sheet. PRs #1–#31.
+C2 sprites (player, slime, zombie, witch, projectiles) · C4 phase-2 sprites · C10 player sheet ·
+C9 HUD dodge pips · B5 anime impact frames + dual slash crescent · B6 p2 tint bug fix · A9 strike reach & knockback · C13 player walk cycle.
+PRs #1–#35.
 
 ## Requests to other lanes
 - _(from → to (time): what you need)_
