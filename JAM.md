@@ -3,7 +3,7 @@
 ## Rules (from the participant guide)
 - Deadline: **Sun 29 Nov 2026, 1:00 PM KL (05:00 UTC)**. Aim to submit by **12:00 PM KL**.
 - Platform: GamePix, jam code `xsolla-game-jam-28-nov`. Web build, index.html at zip root.
-- Engine: three.js / Godot / Unity → **three.js**.
+- Engine: any framework that runs in the browser on GamePix (organizer confirmed) → **Phaser 4.2.1**.
 - AI tools: allowed (it's an AI jam). Tag the game `vibe-coded`.
 - Theme: **medieval gladiator arena** (chosen by the team).
 

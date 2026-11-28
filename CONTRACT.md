@@ -47,7 +47,7 @@ The concept is **not locked yet**. Proposals so far are in `docs/game-ideas/` (s
       `docs/game-ideas/pitches/<your-name>.md` and fill it in. `/jam-onboard` asks you for it and
       writes the file for you. Your own idea, or an improvement of one already proposed, both count.
 - [ ] Keep it jam-sized: 1–2 mechanics, readable in 10 seconds, playable in 1–3 minutes,
-      buildable in three.js in a day.
+      buildable in Phaser in a day.
 - [ ] Commit it on your own branch and open a PR (the agent asks before pushing).
 The team picks one concept together; the lead writes it into `JAM.md` with `/jam-plan` and logs it
 in `DECISIONS.md`. After that, rule 8 applies: no new mechanics.

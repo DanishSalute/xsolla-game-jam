@@ -11,8 +11,8 @@ the other agents don't know it.
 ## Jam facts (from the participant guide)
 - Submit by **Sun 29 Nov 2026, 1:00 PM KL time (05:00 UTC)** on GamePix. Feature freeze 10:30 AM KL.
 - Jam code `xsolla-game-jam-28-nov` — must be set when the game is *created* on GamePix.
-- Engine: three.js, Godot or Unity, must run in a browser. **We use three.js (plain ES modules,
-  no build step, orthographic camera + sprite quads)** — change only via DECISIONS.md.
+- Engine: anything that runs in a browser on GamePix (organizer confirmed 28 Nov). **We use Phaser 4.2.1 (plain ES modules,
+  no build step, vendored, keyboard + audio off in Phaser)** — change only via DECISIONS.md.
 - Build = folder with `index.html` at the zip root. Never zip with Compress-Archive (backslashes).
 - Integrate the GamePix SDK so the game pauses/resumes and handles focus.
 - Icon: square PNG ≥256px, <1 MB. Cover: 1360×850 PNG, <1.5 MB.
@@ -47,7 +47,7 @@ Need something in someone else's lane? Add a line to TASKS.md for them, don't ed
 
 ## Project layout
 ```
-index.html            entry; import map points to vendor/three.module.min.js
+index.html            entry; import map points to vendor/phaser.esm.min.js
 src/main.js           boot, renderer, game loop
 src/core/events.js    event bus + the list of event names (the contract)
 src/core/config.js    shared constants (world size, layers, palette)
@@ -71,7 +71,7 @@ Run locally: `node scripts/serve.mjs` → http://127.0.0.1:5173 (preview config 
 - One task = one short branch `<name>/<task>` = one PR. Merge to `main` every 30–90 min.
   Long-lived branches are how three agents drift apart.
 - Use the installed `gamedev` plugin skills: `game-jam`, `game-feel`, `create-game-assets`,
-  `shader-programming`, `threejs-scene-setup`, `threejs-materials-lighting`, `game-ui-ux`, `audio-design`.
+  `shader-programming`, `phaser-core`, `game-ui-ux`, `audio-design`.
 
 ## Token budget (shared jam key — every token counts)
 - **Caveman ultracave is on automatically** in every session and subagent (`.caveman.json` +
@@ -85,7 +85,7 @@ Run locally: `node scripts/serve.mjs` → http://127.0.0.1:5173 (preview config 
 ## Code conventions
 - Plain JavaScript ES modules, no framework, no bundler. Vendor libraries into `vendor/` (no CDN at runtime).
 - Tunable numbers go in your lane's `tuning.js`, not inline. Follow `docs/architecture/` for APIs.
-- `src/game/**` never imports three.js or touches the DOM; fx/ui only read game state and react to events.
+- `src/game/**` never imports Phaser or touches the DOM; fx/ui only read game state and react to events.
 - Frame-rate independent: everything uses `dt` seconds.
 - Effects must be cheap: pool particles, no per-frame allocations in hot loops.
 - Keep files small (<300 lines) and named by what they do.

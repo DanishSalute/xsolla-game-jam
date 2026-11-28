@@ -9,7 +9,7 @@ coding. Times are targets, not promises; anything past its slot gets cut or simp
 | # | Task | Lane | Files | Done when |
 |---|---|---|---|---|
 | 5 | Core contract | A | `src/core/*` (events, types, config, clock, input, math, rng) | files match `01`/`02`/`03`; `node --check` passes |
-| 6 | Skeleton loop | A | `index.html` (minimal; C takes it over after), `src/main.js`, `src/game/game.js`, `src/fx/fx.js`, `src/ui/ui.js`, three tuning files, `vendor/three.module.min.js` | page shows a coloured placeholder square you can move with WASD; facades exist with empty methods; `window.__jam` works |
+| 6 | Skeleton loop | A | `index.html` (minimal; C takes it over after), `src/main.js`, `src/game/game.js`, `src/fx/fx.js`, `src/ui/ui.js`, three tuning files, `vendor/phaser.esm.min.js` | page shows a coloured placeholder square you can move with WASD; facades exist with empty methods; `window.__jam` works |
 
 The facades (`Fx`, `Ui`, `Game`) are created **empty but with the final method names**, so B and C
 fill in their own folders without touching `main.js`.
