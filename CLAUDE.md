@@ -50,7 +50,9 @@ Need something in someone else's lane? Add a line to TASKS.md for them, don't ed
 index.html            entry; import map points to vendor/three.module.min.js
 src/main.js           boot, renderer, game loop
 src/core/events.js    event bus + the list of event names (the contract)
-src/core/config.js    tunables (speeds, timings, colours) — easy to tweak
+src/core/config.js    shared constants (world size, layers, palette)
+src/*/tuning.js       per-lane tunables: game/tuning.js (A), fx/tuning.js (B), ui/tuning.js (C)
+docs/architecture/    module APIs, events, types, gameplay spec, build order — read before coding
 src/game/  src/fx/  src/ui/  src/sdk/gamepix.js
 assets/sprites  assets/audio  assets/fx  assets/store (icon, cover)
 scripts/              terminal-only tools (image gen, zip)
@@ -82,7 +84,8 @@ Run locally: `node scripts/serve.mjs` → http://127.0.0.1:5173 (preview config 
 
 ## Code conventions
 - Plain JavaScript ES modules, no framework, no bundler. Vendor libraries into `vendor/` (no CDN at runtime).
-- Tunable numbers go in `src/core/config.js`, not inline.
+- Tunable numbers go in your lane's `tuning.js`, not inline. Follow `docs/architecture/` for APIs.
+- `src/game/**` never imports three.js or touches the DOM; fx/ui only read game state and react to events.
 - Frame-rate independent: everything uses `dt` seconds.
 - Effects must be cheap: pool particles, no per-frame allocations in hot loops.
 - Keep files small (<300 lines) and named by what they do.
