@@ -26,9 +26,9 @@ export function applyPhase(mob, phase) {
   for (const id of phase.enable ?? []) mob.enabled.add(id);
   for (const id of phase.disable ?? []) mob.enabled.delete(id);
   for (const [path, value] of Object.entries(phase.set ?? {})) {
-    // 'potionLob.params.puddleRadius' -> mob.attacks[potionLob].params.puddleRadius
+    // 'potionLob.params.puddleRadius' -> mob.def.attacks[potionLob].params.puddleRadius
     const [attackId, ...keys] = path.split('.');
-    let obj = mob.attacks.find((a) => a.id === attackId);
+    let obj = mob.def.attacks.find((a) => a.id === attackId); // def is a per-mob deep copy (scaledDef)
     for (let i = 0; obj && i < keys.length - 1; i++) obj = obj[keys[i]];
     if (obj) obj[keys[keys.length - 1]] = value;
   }

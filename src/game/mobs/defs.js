@@ -27,7 +27,7 @@ export const MOB_DEFS = Object.freeze([
       { id: 'charge', kind: 'lunge', role: 'skill', cooldown: 5, range: { min: 120, max: 400 }, tell: 0.7, recover: 0.4,
         damage: 20, knockback: 220, params: { speed: 260, overshoot: 85, maxLength: 320, wallStagger: 1.2 } },
       { id: 'frenzySwipe', kind: 'swipe', role: 'basic', phase: 2, weight: 1, range: { min: 0, max: 50 }, tell: 0.5, recover: 0.6,
-        repeat: 2, repeatTellScale: 0.6, damage: 15, knockback: 180, params: { reach: 20, radius: 22 } },
+        repeat: 2, repeatTellScale: 0.7, damage: 15, knockback: 180, params: { reach: 20, radius: 22 } },
     ] },
   { id: 'witch', name: 'Witch', title: 'The Finale', sprite: 'mob.witch', color: '#b38cff',
     hp: 260, radius: 13, speed: 50, keepDistance: 140, hover: 6, cycle: 5.0, lockAt: 0.65,

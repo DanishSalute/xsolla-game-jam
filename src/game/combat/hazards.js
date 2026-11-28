@@ -15,7 +15,7 @@ export class Hazards {
    * @param {number} now simulation time
    */
   spawn(o, now) {
-    const h = { ...o, t: 0, nextTickAt: now };
+    const h = { ...o, t: 0, nextTickAt: now + o.tick }; // first tick after one interval: a Perfect Dodge out of the impact can end on the puddle edge
     this.live.push(h);
     this.bus.emit(EVENTS.HAZARD_SPAWN, { id: h.id, x: h.x, y: h.y, radius: h.radius, duration: h.duration });
     return h;
