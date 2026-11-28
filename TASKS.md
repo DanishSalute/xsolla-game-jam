@@ -6,22 +6,25 @@ Status: `todo` → `doing` → `review` (PR open) → `done` (merged to main).
 Each task gets a scope card in `tasks/` via `/jam-plan` before code. Pick tasks **top to bottom
 within your lane**: the order is the priority.
 
-Lanes: **A** Gameplay (Danish, also lead) · **B** Juice/VFX (Fanturu) · **C** Art/Audio/UI/SDK/Ship (**no owner yet**)
+Lanes: **A** Gameplay (Danish, also lead) · **B** Juice/VFX (Fanturu) · **C** Art/Audio/UI/SDK/Ship
+(**no named owner**: Danish holds it under rule 5 until a third teammate claims it; anyone may claim a C row)
 
-## Where we are (Sat 28 Nov, 16:30 KL)
-- The whole game works on `main`: 3 rounds (Slime → Zombie → Witch), Perfect Dodge, Skill, phases,
-  Rise Again, Blink, puddles, victory/death/restart, HUD, banners, end screens, juice, beeps,
-  placeholder art drawn in code. `node scripts/sim-test.mjs` = 10/10.
-- **Biggest risks:** (1) nothing has been tested on GamePix yet, (2) lane C has no owner,
-  (3) no human has play-tested the balance.
+## Where we are (Sat 28 Nov, 18:10 KL)
+- `main` (9ee960c) plays all 3 rounds with real sprites for player, slime, zombie, witch, their phase-2
+  looks, projectiles, a 6-frame player sheet, stamina dodge (2 charges), rounded arena. `sim-test` 14/14.
+- **Playtest verdict (Danish):** "good, but it lacks impact; no sword swing; no animation". **Impact
+  is the top priority of lane B.** Stamina is done.
+- **Overdue:** M1 (GamePix draft, was 18:00). `src/sdk/gamepix.js` is still an 8-line no-op stub.
+- **Not started:** real sounds (only WebAudio beeps), icon + cover (`assets/store/` doesn't exist),
+  store texts, arena background, puddle sprite. Arena and puddle views still draw shapes in code.
 
 ## Milestones (KL time) — a milestone is done only when its exit check passes on `main`
 | When | Milestone | Exit check |
 |---|---|---|
-| **Sat 18:00** | **M1 Live on GamePix (draft)** | current `main` zipped and uploaded as a GamePix draft; plays in the GamePix iframe: keys work after one click, pause on tab switch, no console errors |
-| **Sat 21:00** | **M2 Feels good** | all 3 teammates have played; tuning pass 1 merged; each of us beats the Slime within 3 tries and calls the Witch "hard but fair"; first real sprites in |
-| **Sat 24:00** | **M3 Looks like the game** | all sprites + arena background + phase-2 looks in; post FX in; readable on the real background; real sounds started |
-| **Sun 08:00** | **M4 Polish + stretch** | icon, cover, sounds, music, how-to text done; stretch #1 (endless) only if M1–M3 are done |
+| **Sat 20:00** (was 18:00) | **M1 Live on GamePix (draft)** | current `main` zipped and uploaded as a GamePix draft; plays in the GamePix iframe: keys work after one click, pause on tab switch, no console errors |
+| **Sat 22:00** (was 21:00) | **M2 Feels good** | impact pass (B5) merged; HUD pips in; all 3 teammates have played; tuning pass 1 merged; each of us beats the Slime within 3 tries and calls the Witch "hard but fair" |
+| **Sat 24:00** | **M3 Looks like the game** | arena background + puddle sprite in and used by the views; p2 tint bug fixed; readable on the real background; real sounds started |
+| **Sun 08:00** | **M4 Polish + stretch** | icon, cover, all sounds + music, how-to + click-to-play, store texts done; stretch only if M1–M3 are done |
 | **Sun 10:30** | **Feature freeze** | after this only crash / soft-lock fixes |
 | **Sun 11:00** | **Final upload** | final build uploaded, played once on GamePix by someone who didn't build it |
 | **Sun 12:00** | **M5 Submitted** | submitted to the jam, visible on the jam page (deadline 13:00) |
@@ -31,60 +34,67 @@ Lanes: **A** Gameplay (Danish, also lead) · **B** Juice/VFX (Fanturu) · **C** 
 2. Every PR gets one review by another lane (the lead reviews within 30 min if no one else can).
 3. Improve existing files; don't rebuild. Stay in your lane's files; ask through *Requests* below.
 4. A task that runs over its milestone by 1 hour gets cut or simplified: tell the lead, log it in the JAM.md cut log.
-5. **If lane C still has no owner at 17:00**, the lead takes C1 (GamePix) and C2 (sprites); lane B keeps B tasks.
+5. Lane C has no named owner: the lead holds it; a third teammate may claim any C row (put your name in Owner).
+6. **No lane waits for another.** Every hand-off below goes through a fixed asset key or an existing
+   event, and every view already falls back to code-drawn art when a key is missing. Build against the
+   key; the art or the consumer can land in either order.
 
-## Board — open work, in priority order per lane
-| # | Task | Lane | Owner | Milestone | Status | Done when |
-|---|------|------|-------|-----------|--------|-----------|
-| C1 | **GamePix: `assets/manifest.json` stub + SDK adapter (`src/sdk/gamepix.js`, read the GamePix SDK docs, no invented calls) + draft upload with `/jam-publish`** (was #3, #4) | C | | M1 | todo | M1 exit check passes; publisher must use the registered email and authorise the `xsolla` MCP via `/mcp` |
-| C2 | Sprites batch 1: player, slime, zombie, witch, bubble, magic ball, potion, puddle (request below) (was #19) | C | Danish | M2 | doing | in `assets/sprites/` + manifest; the game shows them instead of placeholders |
-| C3 | Arena background `arena.floor` 480×270 (request below) | C | | M3 | todo | sand lines up with `WORLD.ARENA`; crowd and gate still readable on it |
-| C4 | Phase-2 sprites `mob.*.p2` | C | Danish | M3 | review | in manifest; B1 swaps them in |
-| C5 | Real sounds + one music loop (was #22); keep `src/ui/audio.js` API, swap beeps for files | C | | M4 | todo | every row of 04 §8 has a sound; M mutes; no autoplay errors |
-| C6 | Icon 256² + cover 1360×850 (was #23), from gameplay with real sprites | C | | M4 | todo | files in `assets/store/`, under size limits |
-| C7 | HUD/screens polish (was #15, #16): "click to play" focus prompt for the iframe, how-to on title, check at 960×540 and phone width | C | | M4 | todo | readable at every size; focus prompt appears until first click |
-| C8 | Final publish + submit (`/jam-publish`) | C | | M5 | todo | submitted; visible on the jam page |
-| B0 | Post pass: chroma, vignette, flash, desaturate (was #20) | B | Fanturu | M3 | done | perfect dodge and death look distinct; flash ≤ 3 Hz |
-| B1 | Phase-2 look: swap to `<sprite>.p2` when `mob.phase >= 2`, tint fallback | B | Fanturu | M3 | done | slime/zombie/witch look different after the roar |
-| B2 | Sprite animations from manifest `anims` (idle, move, telegraph, attack, recover, stagger, roar, dead) with placeholder fallback | B | Fanturu | M3 | done | animated where frames exist, static otherwise |
-| B3 | Readability pass on the real arena background: telegraph contrast, shadows, float-text size | B | | M3 | todo | each telegraph is clear in a screenshot at 1× |
-| B4 | Performance: 60 fps on a mid laptop, particle cap respected, no per-frame allocations | B | Fanturu | M4 | done | 3-minute run without drops in the Performance panel |
-| A1 | **Lead:** review PRs, keep `main` green, run `/jam-test` on `main` at every milestone | A | Danish | all | doing | each milestone's exit check signed off in DECISIONS.md |
-| A2 | Fairness audit + sim check: every tell ≥ 0.35 s and recover ≥ 0.35 s at every level; a scripted perfect-dodge bot clears all 3 rounds without damage | A | Danish | M2 | done | new sim-test check passes |
-| A3 | Tuning pass 1 from the 3 playtests (`src/game/tuning.js`, `mobs/defs.js`) | A | | M2 | todo | numbers changed + reasons logged in DECISIONS.md |
-| A4 | Rounded arena corners: movement, mob spawn and Blink spots respect a stadium-shaped floor (radius 32) | A | Danish | M3 | done | nobody stands in a corner the arena art shows as wall |
-| A5 | GamePix texts: title check, description (100–500 chars), how-to-play, tags incl. `vibe-coded` | A | | M4 | todo | text in `docs/store-page.md`, handed to C8 |
-| A6 | Stretch 1: endless mode after CHAMPION (rounds loop with `level + 1`) | A | | M4 | todo | only if M1–M3 done; sim-test covers level 1 |
-| A7 | Tuning pass 2 + bug bash with everyone | A | | Sun 10:30 | todo | no crash or soft-lock in 3 full runs each |
+## Hand-off contracts (fixed now, so lanes don't block each other)
+| Key / thing | Made by | Used by | Spec | Fallback until both sides land |
+|---|---|---|---|---|
+| `arena.floor` | C3 | B7 | 480×270 full background, no magenta; walkable sand = `WORLD.ARENA` x 24–456, y 56–250, corner radius 32; gate centred x 240 in the top 56 px | current code-drawn arena |
+| `hazard.puddle` | C11 | B7 | 96×48 flat top-down oval, magenta bg; manifest anim `bubble` (1–4 frames) | current Graphics circle |
+| `player` anim `dodge` | C11 | player view (already plays manifest anims) | 1–2 frames on `player-sheet.png`, same 28×34 frame | hurt frame |
+| `mob.<id>` anims `telegraph`, `attack`, `recover`, `stagger` | C12 | B2 (done, plays any anim present) | extra frames on the mob's sheet, same frame size; also `<id>.p2` if time | static frame |
+| sound keys `sfx.*`, `music.*` | C5 | `src/ui/audio.js` (lane C) | names and events in `04-gameplay-spec.md` §8; files in `assets/audio/`, listed in manifest `audio` | current WebAudio beep per key |
+| `docs/store-page.md` | A5 | C8 | title, 100–500 char description, how-to-play, tags incl. `vibe-coded` | — (C8 can't submit without it) |
+| `assets/store/icon.png`, `cover.png` | C6 | C8 | 256×256 < 1 MB; 1360×850 < 1.5 MB; from a gameplay screenshot + title "DIE ONCE" | — (never cut) |
 
-Cut order if we run late (first to go first): A6 endless → B2 animations (keep static sprites) → C4 phase-2 sprites (tint fallback stays) → C5 music (keep beeps) → B4 perf polish. **Never cut:** C1, C6, C8, A2.
+## Lane A — Gameplay + lead (Danish) — files `src/game/**`, `src/main.js`, `scripts/sim-*`
+| # | Task | Owner | Milestone | Status | Done when |
+|---|------|-------|-----------|--------|-----------|
+| A1 | **Lead:** review PRs within 30 min, keep `main` green, run `/jam-test` on `main` at every milestone, sign each one off in DECISIONS.md | Danish | all | doing | each milestone's exit check signed off |
+| A5 | GamePix store texts in `docs/store-page.md` (title check that "Die Once" is free, else backup title; description 100–500 chars; how-to-play; tags incl. `vibe-coded`) | | M1 | todo | file merged; C1/C8 copy from it |
+| A9 | Strike feel, gameplay side: strike hitbox matches the visible slash (reach/arc in `tuning.js`), small knockback on `mob:hit` from a strike, bigger on Skill; no new event (uses existing `mob:hit` payload) | | M2 | todo | sim-test green incl. `bot-run`; feels like the sword connects |
+| A3 | Tuning pass 1 from 3 playtests (`src/game/tuning.js`, `mobs/defs.js`) | | M2 | todo | numbers + reasons in DECISIONS.md; Slime beatable in 3 tries |
+| A7 | Tuning pass 2 + bug bash with everyone; fix crash / soft-lock only after 10:30 | | Sun 10:30 | todo | 3 full runs each, no crash or soft-lock |
+| A6 | Stretch: endless mode after CHAMPION (rounds loop with `level + 1`) | | M4 | todo | only if M1–M3 done; sim-test covers level 2 |
+
+## Lane B — Juice / VFX (Fanturu) — files `src/fx/**`, `assets/fx/**`
+| # | Task | Owner | Milestone | Status | Done when |
+|---|------|-------|-----------|--------|-----------|
+| B6 | **Bug (~15 min): p2 art tinted orange.** On `mob:phase`, `juice.js` ~l.138 calls `setGlow(phaseGlow)` before `MobView._applyPhase` swaps to `<sprite>.p2`, so `hasP2Art` is false and the multiply tint stays. Fix in `MobView.setGlow`: treat the mob as p2 when `hasTexture(scene, `${spriteKey}.p2`)`, or clear the glow after `swapSheet` | Fanturu | M2 | todo | `__jam.fx.scene.children.list` → `mob.slime.p2` has `tintTopLeft` 16777215 after the roar |
+| B5 | **Impact pass (top priority from the playtest).** In `juice.js` + `fx/tuning.js`: big bright slash arc + trail on `player:strike` (readable over a 28 px sprite); 1–2 frame white impact flash on the mob + longer hitstop on `mob:hit`; directional sparks along the hit angle; Skill hit = shockwave ring + bigger zoom punch + heavier shake; stronger `player:hurt` (red flash, knock shake). Keep flashes ≤ 3 Hz | Fanturu | M2 | todo | a stranger can tell strike, Skill and getting hurt apart with eyes closed to the HUD; 60 fps holds |
+| B7 | Views use the new art keys: `arena-view.js` draws `arena.floor` when the texture exists (crowd and gate stay on top); `hazard-view.js` draws `hazard.puddle` (scaled to the hazard radius, plays `bubble`) with the circle as fallback | | M3 | todo | with the keys: art shows; without: today's look, no errors |
+| B3 | Readability on the real background: telegraph contrast, shadows, float-text size (test with `arena.floor` if in, else a screenshot of the C3 draft) | | M3 | todo | each telegraph is clear in a 1× screenshot |
+| B8 | Title + end screen juice hooks: camera drift / particles behind title, slow-mo + burst on CHAMPION, desaturate on FALLEN (fx only; screens stay lane C) | | M4 | todo | both end screens feel different; no effect runs during pause |
+| B9 | Final perf check with all art + sounds in: 3-minute run, particle cap, no per-frame allocations | | Sun 10:30 | todo | no drops in the Performance panel |
+
+## Lane C — Art, audio, UI, SDK, ship (lead holds it; claimable) — files `src/ui/**`, `src/sdk/**`, `assets/**`, `index.html`
+| # | Task | Owner | Milestone | Status | Done when |
+|---|------|-------|-----------|--------|-----------|
+| C9 | HUD dodge pips under FOCUS: branch `danish/hud-dodge-pips` (0d05377) is ready on top of main; open the PR, check it rendered at 960×540 | Danish | M2 | review | pips fill/empty with `player:stamina`; merged |
+| C1 | **GamePix (overdue, never cut):** real SDK adapter in `src/sdk/gamepix.js` from the GamePix SDK docs (no invented calls; no-op when SDK absent) mapping pause/resume to `sdk:pause` / `sdk:resume`; zip with `scripts/make-zip.mjs`; draft upload via `/jam-publish` (registered email; `xsolla` MCP authorised via `/mcp`) | | M1 | todo | M1 exit check passes in the GamePix iframe |
+| C3 | Arena background `arena.floor` (spec in Hand-off contracts) | | M3 | todo | in `assets/sprites/` + manifest; B7 draws it |
+| C11 | Puddle sprite `hazard.puddle` (flat oval, not a pill) + player `dodge` pose on `player-sheet.png` | | M3 | todo | in manifest; puddle shows once B7 lands; dodge pose plays |
+| C5 | Real sounds + one fight music loop + crowd loop; keep the `audio.js` API, swap each beep for a file, keep the beep if a file is missing | | M4 | todo | every row of 04 §8 has a sound; M mutes; no autoplay errors |
+| C7 | HUD/screens polish: "click to play" focus prompt for the iframe, how-to on title (Space dodge, J strike, K Skill, M mute), check at 960×540 and phone width | | M4 | todo | readable at every size; prompt shows until first click |
+| C6 | Icon 256² + cover 1360×850 from gameplay with real sprites + title "DIE ONCE" (never cut) | | M4 | todo | files in `assets/store/`, under size limits |
+| C12 | Mob animation frames: `telegraph`, `attack`, `recover`, `stagger` for slime, zombie, witch (one pose strip per mob via `scripts/sheet-process.py`) | | M4 | todo | anims listed in manifest; B2 plays them |
+| C8 | Final publish + submit with `/jam-publish` (texts from A5, art from C6) | | M5 | todo | submitted by 12:00; visible on the jam page |
+
+Cut order if we run late (first to go first): A6 endless → C12 mob anim frames → B8 screen juice →
+C5 music (keep beeps for missing sfx) → B3 readability polish → A9 knockback.
+**Never cut:** C1, C6, C8, B5, A5.
 
 ## Done
 1 concept + events · 5 core · 6 skeleton · 7 player · 8 resolver · 9 mob AI + Slime · 9b Zombie + Witch ·
 10 rounds/victory · 24a sim-test · 11 stage/views · 12 telegraph/projectile/hazard views · 12b gate + crowd ·
-13 particles/text/camera · 14 juice table · skeleton HUD/screens/audio (base for C5, C7).
-PRs #1–#19.
+13 particles/text/camera · 14 juice table · skeleton HUD/screens/audio · B0 post pass · B1 phase-2 swap ·
+B2 manifest animations · B4 performance · A2 fairness + bot · A4 rounded arena · A8 stamina dodge ·
+C2 sprites (player, slime, zombie, witch, projectiles) · C4 phase-2 sprites · C10 player sheet. PRs #1–#31.
 
 ## Requests to other lanes
 - _(from → to (time): what you need)_
-- A/C -> B (Sat 17:50): **bug, p2 art is tinted orange.** On `mob:phase`, `src/fx/juice.js` (~line 138) calls `mobView()?.setGlow(hexNum(J.phaseGlow))`, but the swap to `<sprite>.p2` only happens a frame later in `MobView._applyPhase`, so `hasP2Art` is still false, the glow is set, and it multiplies over the p2 sprite (teal slime turns dark green). Fix: in `MobView.setGlow`, treat a mob whose `<sprite>.p2` texture exists as p2 already (`hasTexture(scene, `${spriteKey}.p2`)`), or clear the glow inside `_applyPhase` after `swapSheet`. Check with `__jam.fx.scene.children.list` (find `mob.slime.p2`, read `tintTopLeft`: should be 16777215).
-- A → C (Sat 16:20): **arena background** in the STYLE line, from the team's reference (stone colosseum, 3/4 top-down, stepped stands, portcullis gate top-centre, red banners, torches/braziers, sand floor with pebbles and grass tufts). Key `arena.floor`, one image **480×270**, no magenta (it's the full background). It must line up with gameplay:
-  - walkable sand = `WORLD.ARENA` in `src/core/config.js`: **x 24–456, y 56–250**, corners rounded with radius ~32 px (stadium shape, not a full oval);
-  - top 56 px: wall + stands (Fanturu's crowd sprites sit there, keep a calm area for them) with the gate centred at x 240;
-  - sides 24 px and bottom 20 px: thin walls only, so the floor stays big;
-  - no characters, no text, no dark shadows on the sand (telegraphs are drawn on it and must stay readable).
-  Generate at a larger size if needed, then downscale with nearest-neighbour to 480×270. Lane A will make movement respect the rounded corners.
-- A → C (Sat 16:15): **sprites in the new STYLE (JAM.md)**, task 19. Generate with `node scripts/gen-image.mjs` (STYLE line first in every prompt; no game/boss names), key out the magenta, save to `assets/sprites/`, list each in `assets/manifest.json` (`03-types-and-data.md` format). **One static image per key is enough to start**: views swap the code-drawn placeholder for any key that exists, animations can come later.
-  | Key | Size | Subject (original, one story detail) |
-  |---|---|---|
-  | `player` | 24×24 | small gladiator: round shield, short sword, crested helmet |
-  | `mob.slime` | 48×40 | glossy green jelly blob, bubbles + a swallowed rusty sword inside |
-  | `mob.slime.p2` | 48×40 | same slime enraged: angry eyes, spiky jelly ridges, darker green |
-  | `mob.zombie` | 40×48 | hunched undead gladiator: torn armour, broken helmet, arms forward |
-  | `mob.zombie.p2` | 40×48 | risen zombie: ribs showing, glowing green eyes, faster pose |
-  | `mob.witch` | 40×52 | hovering witch: crooked hat, potion belt, purple robe |
-  | `mob.witch.p2` | 40×52 | enraged witch: glowing eyes, magic swirling around her |
-  | `projectile.bubble` / `projectile.magicBall` / `projectile.potion` | 12×12 | slime bubble / purple magic orb / green potion bottle |
-  | `hazard.puddle` | 96×48 | bubbling purple puddle, top-down ellipse |
-  | icon / cover | 256² / 1360×850 | task 23, from a gameplay screenshot + title "DIE ONCE" |
-  Until `assets/manifest.json` exists even as `{"sprites":{},"audio":{}}`, every page load logs a 404.
+- The p2 tint bug request (Sat 17:50) is now row **B6**; the arena and sprite requests (Sat 16:15/16:20)
+  are rows **C3**, **C11**, **C12** with specs in *Hand-off contracts*.
