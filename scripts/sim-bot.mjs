@@ -16,7 +16,8 @@ function shapeCenter(s) {
 }
 
 /** Direction that leaves the threat: away from its centre (perpendicular for fast movers). */
-function awayFrom(p, c, perpendicularTo, bounds) {
+function awayFrom(p, c, perpendicularTo, world) {
+  const bounds = world.bounds;
   if (perpendicularTo) {
     const d = norm(perpendicularTo.x, perpendicularTo.y);
     // Sidestep toward the arena centre so a dodge never ends against a wall.
@@ -30,12 +31,18 @@ function awayFrom(p, c, perpendicularTo, bounds) {
   const reach = TUNING.dodge.speed * TUNING.dodge.duration + 30;
   let best = DIRS[0], bestD = -1;
   for (const d of DIRS) {
-    const ex = Math.min(bounds.x + bounds.w - p.radius, Math.max(bounds.x + p.radius, p.x + d.x * reach));
-    const ey = Math.min(bounds.y + bounds.h - p.radius, Math.max(bounds.y + p.radius, p.y + d.y * reach));
+    const { x: ex, y: ey } = clampTo(world, p.x + d.x * reach, p.y + d.y * reach, p.radius);
     const dist = Math.hypot(ex - c.x, ey - c.y);
     if (dist > bestD) { bestD = dist; best = d; }
   }
   return best;
+}
+
+/** Where the sim would put a body wanting to stand at (x, y): same clamp as the real floor. */
+function clampTo(world, x, y, radius) {
+  const a = { x, y, radius };
+  world.clampToArena(a);
+  return a;
 }
 
 const DIRS = Array.from({ length: 16 }, (_, i) => ({ x: Math.cos((i * Math.PI) / 8), y: Math.sin((i * Math.PI) / 8) }));
@@ -46,7 +53,6 @@ const DIRS = Array.from({ length: 16 }, (_, i) => ({ x: Math.cos((i * Math.PI) /
  */
 function clearanceSteer(w) {
   const p = w.player;
-  const b = w.bounds;
   const speed = TUNING.player.speed;
   const threats = [];
   for (const pr of w.projectiles) if (pr.alive && pr.team === 'mob' && !pr.resolved) threats.push({ x: pr.x, y: pr.y, vx: pr.vx, vy: pr.vy, r: pr.radius });
@@ -59,8 +65,7 @@ function clearanceSteer(w) {
     for (let k = 1; k <= 6; k++) {
       const tt = k * 0.1;
       // Predict where the sim will really put us: walls stop the walk (World.clampToArena).
-      const px = Math.min(b.x + b.w - p.radius, Math.max(b.x + p.radius, p.x + d.x * speed * tt));
-      const py = Math.min(b.y + b.h - p.radius, Math.max(b.y + p.radius, p.y + d.y * speed * tt));
+      const { x: px, y: py } = clampTo(w, p.x + d.x * speed * tt, p.y + d.y * speed * tt, p.radius);
       for (const t of threats) worst = Math.min(worst, Math.hypot(t.x + t.vx * tt - px, t.y + t.vy * tt - py) - t.r - p.radius);
     }
     if (worst > bestScore) { bestScore = worst; best = d; }
@@ -71,7 +76,6 @@ function clearanceSteer(w) {
 /** Direction that gets out of every puddle in the least time, or null when not inside one. */
 function puddleExit(w) {
   const p = w.player;
-  const b = w.bounds;
   const inside = (x, y) => w.hazards.some((h) => Math.hypot(h.x - x, h.y - y) < h.radius + p.radius + 2);
   if (!inside(p.x, p.y)) return null;
   const speed = TUNING.player.speed;
@@ -79,8 +83,7 @@ function puddleExit(w) {
   for (const d of DIRS) {
     for (let k = 1; k <= 30; k++) {
       const tt = k * 0.05;
-      const px = Math.min(b.x + b.w - p.radius, Math.max(b.x + p.radius, p.x + d.x * speed * tt));
-      const py = Math.min(b.y + b.h - p.radius, Math.max(b.y + p.radius, p.y + d.y * speed * tt));
+      const { x: px, y: py } = clampTo(w, p.x + d.x * speed * tt, p.y + d.y * speed * tt, p.radius);
       if (!inside(px, py)) { if (tt < bestT) { bestT = tt; best = d; } break; }
     }
   }
@@ -106,15 +109,15 @@ export function botFrame(t) {
     for (const tel of w.telegraphs) {
       if (tel.duration - tel.t > LEAD || !hits(tel.shape, p.x, p.y, p.radius)) continue;
       if (tel.shape.type === 'capsule') {
-        dir = awayFrom(p, shapeCenter(tel.shape), { x: tel.shape.x2 - tel.shape.x1, y: tel.shape.y2 - tel.shape.y1 }, w.bounds);
+        dir = awayFrom(p, shapeCenter(tel.shape), { x: tel.shape.x2 - tel.shape.x1, y: tel.shape.y2 - tel.shape.y1 }, w);
       } else {
-        dir = awayFrom(p, shapeCenter(tel.shape), null, w.bounds);
+        dir = awayFrom(p, shapeCenter(tel.shape), null, w);
       }
       break;
     }
     if (!dir && m && m.state === 'active' && m.attackKind === 'lunge') {
       const near = Math.hypot(m.x - p.x, m.y - p.y) - m.radius - p.radius;
-      if (near <= 260 * LEAD * 1.2) dir = awayFrom(p, m, { x: p.x - m.x, y: p.y - m.y }, w.bounds);
+      if (near <= 260 * LEAD * 1.2) dir = awayFrom(p, m, { x: p.x - m.x, y: p.y - m.y }, w);
     }
     if (!dir) {
       for (const pr of w.projectiles) {
@@ -122,7 +125,7 @@ export function botFrame(t) {
         const speed = Math.hypot(pr.vx, pr.vy) || 1;
         const near = Math.hypot(pr.x - p.x, pr.y - p.y) - pr.radius - p.radius;
         if (near > speed * LEAD * 1.2) continue;
-        dir = awayFrom(p, pr, { x: pr.vx, y: pr.vy }, w.bounds);
+        dir = awayFrom(p, pr, { x: pr.vx, y: pr.vy }, w);
         break;
       }
     }

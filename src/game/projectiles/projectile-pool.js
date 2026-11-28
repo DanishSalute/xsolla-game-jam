@@ -32,7 +32,6 @@ export class ProjectilePool {
 
   /** Move, steer, expire. @param {number} step @param {import('../world.js').World} world */
   update(step, world) {
-    const b = world.bounds;
     const target = world.player;
     for (const p of this.live) {
       if (!p.alive) continue;
@@ -44,7 +43,7 @@ export class ProjectilePool {
       p.x += p.vx * step;
       p.y += p.vy * step;
       if (p.bob) p.z = 4 + Math.sin(p.age * 6) * p.bob;
-      const out = p.x < b.x - p.radius || p.x > b.x + b.w + p.radius || p.y < b.y - p.radius || p.y > b.y + b.h + p.radius;
+      const out = !world.inArena(p.x, p.y, -p.radius); // dies on the wall, rounded corners included
       if (out || p.age >= p.maxAge) this.kill(p, out ? 'wall' : 'expired');
     }
   }

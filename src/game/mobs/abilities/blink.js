@@ -23,6 +23,7 @@ export const blink = {
     for (let i = 0; i < TRIES; i++) {
       const x = rng.range(a.x + pad, a.x + a.w - pad);
       const y = rng.range(a.y + pad, a.y + a.h - pad);
+      if (!world.inArena(x, y, pad)) continue; // not in a rounded corner
       const d = Math.hypot(x - p.x, y - p.y);
       if (d > bestD) { bestX = x; bestY = y; bestD = d; }
       if (d >= b.minDistance && i >= 3) break;
