@@ -19,9 +19,11 @@ const NUM = { blue: 0x3c8cff, red: 0xff3c50, gold: 0xffe27a, white: 0xffffff, or
  *           game: import('../game/game.js').Game,
  *           toolkit: { particles: import('./particles.js').Particles, floatText: import('./float-text.js').FloatText,
  *                      cameraFx: import('./camera-fx.js').CameraFx },
- *           views: () => import('./views/view-system.js').ViewSystem|null }} fx
+ *           views: () => import('./views/view-system.js').ViewSystem|null,
+ *           post?: import('./post.js').Post|null }} fx
  */
-export function installJuice({ scene, bus, clock, game, toolkit, views }) {
+export function installJuice({ scene, bus, clock, game, toolkit, views, post = null }) {
+  const PO = FX_TUNING.post;
   const { particles: P, floatText: T, cameraFx: C } = toolkit;
   // Particle presets go through spawn() (not spawn('…') literals) so scripts/check.mjs doesn't read them as bus events.
   const spawn = (preset, x, y, opts) => P.emit(preset, x, y, opts);
@@ -44,6 +46,8 @@ export function installJuice({ scene, bus, clock, game, toolkit, views }) {
     spawn('ring', e.x, e.y, { color: COL.cyan, radius: p.ring });
     spawn('sparks', e.x, e.y, { count: p.sparks, color: COL.cyan });
     T.spawn('PERFECT!', e.x, e.y - 18, 'perfect');
+    post?.vignette(PO.perfect.color, PO.perfect.vignette, PO.perfect.time);
+    post?.chroma(PO.perfect.chroma, PO.perfect.time);
   });
 
   on(EVENTS.PLAYER_FOCUS, (e) => {
@@ -68,6 +72,7 @@ export function installJuice({ scene, bus, clock, game, toolkit, views }) {
     spawn('sparks', e.x, e.y, { count: h.sparks, color: COL.red });
     playerView()?.flash(0.12, NUM.red);
     T.spawn(`-${e.damage}`, e.x, e.y - 14, 'hurt');
+    post?.vignette(PO.hurt.color, PO.hurt.vignette, PO.hurt.time);
   });
 
   on(EVENTS.PLAYER_HEAL, (e) => {
@@ -81,6 +86,7 @@ export function installJuice({ scene, bus, clock, game, toolkit, views }) {
     C.shake(0.6);
     spawn('burst', e.x, e.y, { count: 30, color: COL.red });
     T.spawn('YOU DIED ONCE', e.x, e.y - 22, 'big');
+    post?.desaturate(PO.dead.desaturate, PO.dead.time);
   });
 
   // ---------- mob ----------
@@ -131,6 +137,7 @@ export function installJuice({ scene, bus, clock, game, toolkit, views }) {
     spawn('burst', m.x, m.y, { count: 24, color: COL.orange });
     mobView()?.setGlow(hexNum(J.phaseGlow));
     T.spawn('ENRAGED!', m.x, m.y - 30, 'warn');
+    post?.vignette(PO.phase.color, PO.phase.vignette, PO.phase.time);
   });
 
   on(EVENTS.MOB_DOWN, (e) => {
@@ -178,6 +185,7 @@ export function installJuice({ scene, bus, clock, game, toolkit, views }) {
     P.clear();
     T.clear();
     C.reset();
+    post?.clear();
   });
 
   // ---------- projectiles & hazards ----------
