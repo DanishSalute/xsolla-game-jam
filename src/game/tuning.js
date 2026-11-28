@@ -6,7 +6,7 @@ export const TUNING = Object.freeze({
   dodge: { duration: 0.16, speed: 310, invuln: 0.2, cooldown: 0.35 },
   stamina: { charges: 2, regen: 1.2 }, // dodge charges; a Perfect Dodge refunds one
   perfect: { window: 0.15, heal: 4, focusMax: 3 },
-  strike: { cooldown: 0.26, active: 0.06, damage: 6, knockback: 40, reach: 18, radius: 12, softLock: 70 },
+  strike: { cooldown: 0.26, active: 0.06, damage: 6, knockback: 80, reach: 22, radius: 16, softLock: 75 },
   skill: { cost: 3, radius: 85, damage: 40, stagger: 1.3, lock: 0.25 },
   mob: { introTime: 1.0, deadTime: 0.8, backOffFactor: 0.5, roarTime: 1.0, roarPush: 160, minRecover: 0.35, minTell: 0.35 },
   flow: { betweenTime: 1.8, betweenHeal: 20, deathDelay: 1.2, victoryDelay: 1.5 },
