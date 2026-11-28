@@ -16,7 +16,7 @@ Lanes: **A** Gameplay · **B** Juice/VFX · **C** Art/Audio/UI/SDK/Ship (see CLA
 | 9 | Mob AI + slam/lunge/volley + Slime round | A | Danish | done | #8 |
 | 9b | swipe/lob, hazards, Rise Again, Blink + Zombie and Witch rounds | A | Danish | review | danish/9b-zombie-witch |
 | 10 | Flow, rounds, score, cheats | A | Danish | done | #9 |
-| 11 | Stage, assets, sprite, view system (placeholders) | B | Fanturu | doing | fanturu/11-stage |
+| 11 | Stage, assets, sprite, view system (placeholders) | B | Fanturu | done | #10 |
 | 12 | Telegraph, projectile, hazard, shadow/z views | B | | todo | |
 | 12b | Arena dressing: wall, gate, crowd reactions | B | | todo | |
 | 13 | Particles, float text, camera FX | B | | todo | |

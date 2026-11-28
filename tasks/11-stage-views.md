@@ -29,3 +29,4 @@ review: 1🔴 2🟡 @cca0b0b5 (shadow alpha applied twice; blink 6 Hz; per-frame
 review: fixed shadow double-alpha, blink 12→6 Hz, flash only on change; re-test steps 1-5 PASS, check PASS @be6796b5
 review: 0🔴 0🟡 @be6796b5 (self-review of the 3 changed hunks; test steps 1-5 re-run PASS on this diff-id)
 ship: rebased on task 10, steps 1-5 re-run PASS, check PASS @90203345
+ship: merged https://github.com/DanishSalute/xsolla-game-jam/pull/10
