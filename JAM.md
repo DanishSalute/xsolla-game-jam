@@ -48,16 +48,19 @@ Style rules (28 Nov, from the team's references): describe the look in words lik
 Palette anchors (for UI and particles too): sand `#d9b87c`, dirt `#7a5232`, moss `#5f8f3e`,
 torch `#ff9a3c`, night `#1b2140`, stone `#6b6f80`, blood `#c23b3b`, magic `#9b6bff`.
 
-## Timeline (KL time) — re-planned 28 Nov 15:15, we started late
+## Timeline (KL time) — re-planned Sat 16:30 by the lead (Danish)
+Ahead of the first plan: all three rounds already play. Milestones with exit checks and the per-lane
+priority order live in **TASKS.md**; summary:
+
 | When | Milestone |
 |---|---|
-| Sat 28, 15:30 | Concept locked, events contract on `main` (this PR) |
-| Sat 28, 17:00 | Core + skeleton on `main` (tasks 5, 6) — lane B and C start coding after this |
-| Sat 28, 21:00 | **Slime round playable with primitives** (start → fight → win/lose → restart), **test upload to GamePix** |
-| Sat 28, 23:59 | Zombie + Witch rounds, first sprites in, first juice pass |
-| Sun 29, 08:00 | Polish, audio, title/victory/defeat screens; stretch only if all of this is done |
-| Sun 29, 10:30 | **Feature freeze** — only crash/soft-lock fixes |
-| Sun 29, 12:00 | Submitted |
+| Sat 18:00 | **M1 Live on GamePix (draft)**: test upload, SDK pause/focus checked in the iframe |
+| Sat 21:00 | **M2 Feels good**: 3 playtests, tuning pass 1, fairness check, first real sprites |
+| Sat 24:00 | **M3 Looks like the game**: all sprites, arena art, phase-2 looks, post FX |
+| Sun 08:00 | **M4 Polish**: icon, cover, sounds, music, store texts; endless mode only if M1–M3 done |
+| Sun 10:30 | **Feature freeze**: crash / soft-lock fixes only |
+| Sun 11:00 | Final upload, played once on GamePix by someone who didn't build it |
+| Sun 12:00 | **Submitted** (hard deadline 13:00) |
 
 ## Stretch list (in cut order: top = first to build, first to cut)
 1. **Endless mode** after the Champion screen (rounds loop with scaling) — data only, ~30 min.
