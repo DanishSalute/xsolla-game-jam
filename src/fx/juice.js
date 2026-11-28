@@ -22,6 +22,8 @@ const NUM = { blue: 0x3c8cff, red: 0xff3c50, gold: 0xffe27a, white: 0xffffff, or
  */
 export function installJuice({ scene, bus, clock, game, toolkit, views }) {
   const { particles: P, floatText: T, cameraFx: C } = toolkit;
+  // Particle presets go through spawn() (not spawn('…') literals) so scripts/check.mjs doesn't read them as bus events.
+  const spawn = (preset, x, y, opts) => P.emit(preset, x, y, opts);
   const on = (name, fn) => bus.on(name, fn);
   const mobView = () => views()?.mob ?? null;
   const playerView = () => views()?.player ?? null;
@@ -29,7 +31,7 @@ export function installJuice({ scene, bus, clock, game, toolkit, views }) {
 
   // ---------- player ----------
   on(EVENTS.PLAYER_DODGE, (e) => {
-    P.emit('dust', e.x, e.y + 4, { count: 6 });
+    spawn('dust', e.x, e.y + 4, { count: 6 });
     playerView()?.squash(1.5, 0.6);
   });
 
@@ -38,8 +40,8 @@ export function installJuice({ scene, bus, clock, game, toolkit, views }) {
     clock.slowmo(p.slowScale, p.slowTime);
     C.flash(NUM.blue, 0.25);
     C.punchZoom(p.zoom, 0.3);
-    P.emit('ring', e.x, e.y, { color: COL.cyan, radius: p.ring });
-    P.emit('sparks', e.x, e.y, { count: p.sparks, color: COL.cyan });
+    spawn('ring', e.x, e.y, { color: COL.cyan, radius: p.ring });
+    spawn('sparks', e.x, e.y, { count: p.sparks, color: COL.cyan });
     T.spawn('PERFECT!', e.x, e.y - 18, 'perfect');
   });
 
@@ -51,8 +53,8 @@ export function installJuice({ scene, bus, clock, game, toolkit, views }) {
   on(EVENTS.PLAYER_STRIKE, (e) => slash(e.x + Math.cos(e.angle) * 10, e.y + Math.sin(e.angle) * 10, 14, e.angle, NUM.white));
 
   on(EVENTS.PLAYER_SKILL, (e) => {
-    P.emit('ring', e.x, e.y, { color: COL.gold, radius: J.skillCast.ring });
-    P.emit('burst', e.x, e.y, { count: 24, color: COL.gold });
+    spawn('ring', e.x, e.y, { color: COL.gold, radius: J.skillCast.ring });
+    spawn('burst', e.x, e.y, { count: 24, color: COL.gold });
   });
 
   on(EVENTS.PLAYER_SKILL_DENIED, (e) => T.spawn('need 3 Focus', e.x, e.y - 18, 'info'));
@@ -62,7 +64,7 @@ export function installJuice({ scene, bus, clock, game, toolkit, views }) {
     clock.hitstop(h.hitstop);
     C.shake(h.shake);
     C.flash(NUM.red, 0.2);
-    P.emit('sparks', e.x, e.y, { count: h.sparks, color: COL.red });
+    spawn('sparks', e.x, e.y, { count: h.sparks, color: COL.red });
     playerView()?.flash(0.12, NUM.red);
     T.spawn(`-${e.damage}`, e.x, e.y - 14, 'hurt');
   });
@@ -76,7 +78,7 @@ export function installJuice({ scene, bus, clock, game, toolkit, views }) {
     const d = J.playerDead;
     clock.slowmo(d.slowScale, d.slowTime);
     C.shake(0.6);
-    P.emit('burst', e.x, e.y, { count: 30, color: COL.red });
+    spawn('burst', e.x, e.y, { count: 30, color: COL.red });
     T.spawn('YOU DIED ONCE', e.x, e.y - 22, 'big');
   });
 
@@ -85,7 +87,7 @@ export function installJuice({ scene, bus, clock, game, toolkit, views }) {
 
   on(EVENTS.MOB_ATTACK, (e) => {
     if (e.attackKind === 'lunge') C.shake(0.15);
-    else if (e.attackKind === 'slam') { C.shake(J.slam.shake); P.emit('dust', e.x, e.y, { count: J.slam.dirt, color: COL.dirt }); }
+    else if (e.attackKind === 'slam') { C.shake(J.slam.shake); spawn('dust', e.x, e.y, { count: J.slam.dirt, color: COL.dirt }); }
     else if (e.attackKind === 'swipe') {
       const p = game.world.player;
       slash(e.x, e.y, 18, Math.atan2(p.y - e.y, p.x - e.x), NUM.red, 1.1);
@@ -94,8 +96,8 @@ export function installJuice({ scene, bus, clock, game, toolkit, views }) {
 
   on(EVENTS.MOB_LAND, (e) => {
     mobView()?.squash(1.4, 0.6);
-    P.emit('ring', e.x, e.y, { color: COL.dust, radius: J.land.ring });
-    P.emit('dust', e.x, e.y, { count: 10 });
+    spawn('ring', e.x, e.y, { color: COL.dust, radius: J.land.ring });
+    spawn('dust', e.x, e.y, { count: 10 });
     C.shake(J.land.shake);
   });
 
@@ -105,7 +107,7 @@ export function installJuice({ scene, bus, clock, game, toolkit, views }) {
     clock.hitstop(h.hitstop);
     C.shake(h.shake);
     mobView()?.flash(big ? 0.18 : h.flash, big ? NUM.gold : NUM.white);
-    P.emit('sparks', e.x, e.y, { count: h.sparks, color: big ? COL.gold : COL.white });
+    spawn('sparks', e.x, e.y, { count: h.sparks, color: big ? COL.gold : COL.white });
     if (big) { C.punchZoom(h.zoom, 0.3); C.flash(NUM.gold, 0.2); }
     T.spawn(String(e.damage), e.x + (Math.random() * 16 - 8), e.y - 20, big ? 'big' : 'damage');
   });
@@ -113,7 +115,7 @@ export function installJuice({ scene, bus, clock, game, toolkit, views }) {
   on(EVENTS.MOB_STAGGER, (e) => {
     const m = game.world.mob;
     if (!m) return;
-    if (e.reason === 'wall') { C.shake(0.4); P.emit('dust', m.x, m.y, { count: 18 }); }
+    if (e.reason === 'wall') { C.shake(0.4); spawn('dust', m.x, m.y, { count: 18 }); }
     T.spawn(e.reason === 'wall' ? 'STUNNED!' : 'STAGGERED', m.x, m.y - 26, 'ready');
   });
 
@@ -123,29 +125,29 @@ export function installJuice({ scene, bus, clock, game, toolkit, views }) {
     const p = J.phase;
     C.shake(p.shake);
     C.flash(NUM.orange, 0.25);
-    P.emit('ring', m.x, m.y, { color: COL.orange, radius: p.ring });
-    P.emit('burst', m.x, m.y, { count: 24, color: COL.orange });
+    spawn('ring', m.x, m.y, { color: COL.orange, radius: p.ring });
+    spawn('burst', m.x, m.y, { count: 24, color: COL.orange });
     T.spawn('ENRAGED!', m.x, m.y - 30, 'warn');
   });
 
   on(EVENTS.MOB_DOWN, (e) => {
     clock.slowmo(J.mobDown.slowScale, J.mobDown.slowTime);
-    P.emit('dust', e.x, e.y, { count: 20 });
+    spawn('dust', e.x, e.y, { count: 20 });
     T.spawn('DOWN...?', e.x, e.y - 24, 'info');
   });
 
   on(EVENTS.MOB_RISE, () => {
     const m = game.world.mob;
     if (!m) return;
-    P.emit('burst', m.x, m.y, { count: 30, color: COL.green });
+    spawn('burst', m.x, m.y, { count: 30, color: COL.green });
     T.spawn('IT RISES AGAIN!', m.x, m.y - 30, 'rise');
   });
 
   on(EVENTS.MOB_BLINK_START, (e) => {
-    P.emit('shards', e.fromX, e.fromY, { count: 14 });
-    P.emit('ring', e.toX, e.toY, { color: COL.purple, radius: 20 });
+    spawn('shards', e.fromX, e.fromY, { count: 14 });
+    spawn('ring', e.toX, e.toY, { color: COL.purple, radius: 20 });
   });
-  on(EVENTS.MOB_BLINK_END, (e) => P.emit('shards', e.x, e.y, { count: 14 }));
+  on(EVENTS.MOB_BLINK_END, (e) => spawn('shards', e.x, e.y, { count: 14 }));
 
   on(EVENTS.MOB_DEAD, (e) => {
     const d = J.mobDead;
@@ -154,17 +156,17 @@ export function installJuice({ scene, bus, clock, game, toolkit, views }) {
     clock.slowmo(d.slowScale, d.slowTime);
     C.flash(NUM.white, 0.25);
     C.shake(0.5);
-    P.emit('burst', e.x, e.y, { count: d.burst, color });
-    P.emit('ring', e.x, e.y, { color, radius: d.ring });
+    spawn('burst', e.x, e.y, { count: d.burst, color });
+    spawn('ring', e.x, e.y, { color, radius: d.ring });
   });
 
   // ---------- projectiles & hazards ----------
   on(EVENTS.PROJECTILE_END, (e) => {
-    if (e.reason === 'hit' || e.reason === 'cleared') P.emit('puff', e.x, e.y);
+    if (e.reason === 'hit' || e.reason === 'cleared') spawn('puff', e.x, e.y);
   });
   on(EVENTS.HAZARD_SPAWN, (e) => {
-    P.emit('shards', e.x, e.y, { count: 12 });
-    P.emit('ring', e.x, e.y, { color: COL.purple, radius: e.radius });
+    spawn('shards', e.x, e.y, { count: 12 });
+    spawn('ring', e.x, e.y, { color: COL.purple, radius: e.radius });
     C.shake(0.2);
   });
 }

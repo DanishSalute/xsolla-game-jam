@@ -26,3 +26,4 @@ Test (UI/UX, max 5 steps):
 ## Log (each stage appends ONE line; newest last)
 build: done; test: PASS steps 1-5 @7d9687ce (headless Chrome CDP: presets appear+clear, text pool flat at 24, shake/zoom settle, 10 flashes/s -> 3, shake decays in hitstop, 200x spam: objects flat 85, peak 136/160 particles, 62 fps, 0 errors; shake maxOffset raised 6->12 after measuring)
 review: 0🔴 0🟡 @7d9687ce (self-review; pools fixed, no per-frame allocation, flash merge 3 Hz, shake capped; not visually checked: text/zoom/flash in motion, only sparks screenshot)
+ship: merged https://github.com/DanishSalute/xsolla-game-jam/pull/15

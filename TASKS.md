@@ -20,11 +20,11 @@ Lanes: **A** Gameplay · **B** Juice/VFX · **C** Art/Audio/UI/SDK/Ship (see CLA
 | 11 | Stage, assets, sprite, view system (placeholders) | B | Fanturu | done | #10 |
 | 12 | Telegraph, projectile, hazard, shadow/z views | B | Fanturu | done | #13 |
 | 12b | Arena dressing: wall, gate, crowd reactions | B | Fanturu | done | #14 |
-| 13 | Particles, float text, camera FX | B | Fanturu | doing | fanturu/13-fx-toolkit |  ⚠ skeleton version merged from danish/skeleton-juice: improve it, don't rebuild
-| 14 | `juice.js` event table + hitstop/slow-mo | B | | todo | |  ⚠ skeleton version merged from danish/skeleton-juice: improve it, don't rebuild
-| 15 | DOM HUD | C | | todo | |  ⚠ skeleton version merged from danish/skeleton-juice: improve it, don't rebuild
-| 16 | Screens: title, how-to, pause, game over | C | | todo | |  ⚠ skeleton version merged from danish/skeleton-juice: improve it, don't rebuild
-| 17 | Audio player + event table | C | | todo | |  ⚠ skeleton version merged from danish/skeleton-juice: improve it, don't rebuild
+| 13 | Particles, float text, camera FX | B | Fanturu | done | #15 |
+| 14 | `juice.js` event table + hitstop/slow-mo | B | Fanturu | doing | fanturu/14-juice |  ⚠ skeleton version in PR #16 (danish/skeleton-juice): improve it, don't rebuild
+| 15 | DOM HUD | C | | todo | |  ⚠ skeleton version in PR #16 (danish/skeleton-juice): improve it, don't rebuild
+| 16 | Screens: title, how-to, pause, game over | C | | todo | |  ⚠ skeleton version in PR #16 (danish/skeleton-juice): improve it, don't rebuild
+| 17 | Audio player + event table | C | | todo | |  ⚠ skeleton version in PR #16 (danish/skeleton-juice): improve it, don't rebuild
 | 3 | GamePix SDK pause/resume/focus (arch task 18) | C | | todo | |
 | 4 | Test upload of skeleton to GamePix (draft only) | C | | todo | |
 | 19 | Sprite sheets + `assets/manifest.json` | C | | todo | |
