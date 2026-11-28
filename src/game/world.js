@@ -3,6 +3,8 @@
 import { WORLD } from '../core/config.js';
 import { clamp } from '../core/math.js';
 import { Player } from './player/player.js';
+import { AttackInstance } from './combat/attack-instance.js';
+import { resolve } from './combat/resolver.js';
 
 export class World {
   /** @param {{ bus: import('../core/events.js').EventBus, rng: import('../core/rng.js').Rng }} deps */
@@ -22,8 +24,10 @@ export class World {
     this.telegraphs = [];
     /** @type {import('../core/types.js').HazardView[]} */
     this.hazards = [];
-    /** Active attack specs. Task 8 turns these into AttackInstances checked by the resolver. */
+    /** @type {AttackInstance[]} live hitboxes, checked by the resolver every step */
     this.attacks = [];
+    /** Debug: mob attacks never hurt (window.__jam.cheat.godMode). */
+    this.godMode = false;
   }
 
   nextId() {
@@ -31,12 +35,12 @@ export class World {
   }
 
   /**
-   * Register an attack hitbox for the resolver.
-   * @param {{ ownerId: number, team: 'player'|'mob', kind: string, shape: import('../core/types.js').Shape,
-   *           damage: number, knockback: number, big: boolean, duration: number, [key: string]: any }} spec
+   * Register a hitbox for the resolver. See AttackInstance for the spec fields.
+   * @param {ConstructorParameters<typeof AttackInstance>[1]} spec
+   * @returns {AttackInstance}
    */
   spawnAttack(spec) {
-    const attack = { ...spec, id: this.nextId(), activeFrom: this.time, activeTo: this.time + spec.duration, hitIds: new Set() };
+    const attack = new AttackInstance(this.nextId(), spec, this.time);
     this.attacks.push(attack);
     return attack;
   }
@@ -44,12 +48,17 @@ export class World {
   /** @param {number} step @param {import('../core/input.js').Input} input */
   update(step, input) {
     this.time += step;
-    // 1. player  2. mob (task 9)  3. projectiles (task 9)  4. resolver (task 8)
+    // 1. player  2. mob (task 9)  3. projectiles (task 9)
     this.player.update(step, input, this);
-    // 5. drop expired attacks (in place, no allocation)
+    // 4. every hit, Perfect Dodge and death
+    resolve(this, this.bus);
+    // 5. drop expired attacks and dead projectiles (in place, no allocation)
     let w = 0;
-    for (const a of this.attacks) if (a.activeTo > this.time) this.attacks[w++] = a;
+    for (const a of this.attacks) if (!a.isExpired(this.time)) this.attacks[w++] = a;
     this.attacks.length = w;
+    w = 0;
+    for (const p of this.projectiles) if (p.alive) this.projectiles[w++] = p;
+    this.projectiles.length = w;
   }
 
   /** Keep an actor's body inside the arena floor. @param {{x: number, y: number, radius: number}} actor */

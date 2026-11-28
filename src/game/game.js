@@ -3,6 +3,8 @@
 // No Phaser, no DOM in src/game (docs/architecture/README.md §1).
 import { EVENTS } from '../core/events.js';
 import { World } from './world.js';
+import { TUNING } from './tuning.js';
+import { circle } from './combat/shapes.js';
 
 /** States in which the fixed-step simulation runs. */
 const SIMULATING = new Set(['intro', 'fighting', 'between']);
@@ -24,14 +26,27 @@ export class Game {
     this._world = new World({ bus, rng });
     /** Debug helpers, reached only through window.__jam.cheat. */
     this.cheats = {
-      godMode: false,
+      godMode: (on = true) => { this._world.godMode = on; return on; },
       setFocus: (n) => { const f = this._world.player.focus; f.set(Math.max(0, Math.min(f.max, n))); },
+      /** Spawns a mob slam on the player's current spot after `delay` s (tests Perfect Dodge without mobs). */
+      testSlam: (delay = 0.5, radius = 40, damage = 18) => {
+        const p = this._world.player;
+        return this._world.spawnAttack({ ownerId: 0, team: 'mob', kind: 'slam', shape: circle(p.x, p.y, radius),
+          damage, knockback: 200, duration: 1 / 120, delay });
+      },
     };
+    /** Real seconds until gameover after the player died (death slow-mo plays meanwhile). */
+    this.deathTimer = 0;
 
     bus.on(EVENTS.UI_START, () => this.startRun());
     bus.on(EVENTS.UI_RESTART, () => this.startRun());
     bus.on(EVENTS.UI_PAUSE_TOGGLE, () => this.togglePause());
     bus.on(EVENTS.SDK_PAUSE, () => this.pause());
+    bus.on(EVENTS.PLAYER_DEAD, () => { this.deathTimer = TUNING.flow.deathDelay; });
+    bus.on(EVENTS.PLAYER_PERFECT_DODGE, () => {
+      this._score.perfects++;
+      bus.emit(EVENTS.SCORE_CHANGED, { roundsCleared: this._score.roundsCleared, perfects: this._score.perfects });
+    });
   }
 
   // ---------- read API (lanes B and C) ----------
@@ -52,6 +67,8 @@ export class Game {
     this.runIndex++;
     this.time = 0;
     this._world = new World({ bus: this.bus, rng: this.rng });
+    this._score = { roundsCleared: 0, perfects: 0, time: 0, best: this._score.best };
+    this.deathTimer = 0;
     this.clock.clearEffects();
     this.bus.emit(EVENTS.RUN_START, { runIndex: this.runIndex, seed: this.rng.seed });
     this.setState('fighting'); // task 10: intro -> fighting -> between -> ... via RoundDirector
@@ -80,6 +97,23 @@ export class Game {
   /** Runs every rendered frame, even when the sim is frozen or paused. */
   frameMeta(realDt) {
     if (this.input.consume('pause')) this.togglePause();
+    // Keyboard restart after a run ends (lane C's screens also emit ui:restart on click).
+    if ((this._state === 'gameover' || this._state === 'victory') && this.input.consume('confirm')) this.startRun();
+    if (this.deathTimer > 0 && this._state !== 'paused') {
+      this.deathTimer -= realDt;
+      if (this.deathTimer <= 0) this.endRun(false);
+    }
+  }
+
+  /** @param {boolean} won */
+  endRun(won) {
+    const s = this._score;
+    const isNewBest = won && (s.best === 0 || s.time < s.best);
+    if (isNewBest) s.best = s.time;
+    this.setState(won ? 'victory' : 'gameover');
+    this.bus.emit(EVENTS.RUN_END, {
+      won, roundsCleared: s.roundsCleared, perfects: s.perfects, time: s.time, best: s.best, isNewBest, seed: this.rng.seed,
+    });
   }
 
   // ---------- simulation ----------
