@@ -32,6 +32,7 @@ export class Ui {
     this.hud = new Hud(this.root);
     this.screens = new Screens(this.root, this.bus, () => this.requestStart());
     this.audio = new AudioPlayer(this.bus);
+    this.audio.keepOnPause = () => this.story?.active === true;
     this.story = new Story(this.root, () => this.audio, this.input);
     this.villageHub = new VillageHub(this.root, () => this.audio, this.input);
     await this.villageHub.load();
@@ -103,12 +104,13 @@ export class Ui {
     if (this.game.state === 'title' && this.input.consume('confirm')) this.requestStart();
     if (this.epilogueIn > 0 && (this.epilogueIn -= realDt) <= 0 && this.game.state === 'victory') this.story.play('epilogue');
     if (this.encounterIn > 0 && (this.encounterIn -= realDt) <= 0 && (this.game.state === 'intro' || this.game.state === 'fighting')) {
-      this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {});
-      this.story.play(this.encounterScene, () => { if (this.game.state === 'paused') this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); });
+      const scene = this.encounterScene;
+      this.story.play(scene, () => { if (this.game.state === 'paused') this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); });
+      this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); // after play(): the story is active, so the audio is not suspended
     }
     if (this.turningIn > 0 && (this.turningIn -= realDt) <= 0 && this.game.state === 'between') {
-      this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {});
       this.story.play('turning', () => { if (this.game.state === 'paused') this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); });
+      this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {});
     }
     this.story.update(realDt);
     this.music.play(this.sceneTrack());
