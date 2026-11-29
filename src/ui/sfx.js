@@ -20,6 +20,7 @@ export const POOLS = {
   slime: ['slime1', 'slime10', 'slime2', 'slime3', 'slime4', 'slime5', 'slime6', 'slime7'],
 };
 
+const CROWD_BASE = 0.3; // crowd bed volume in the stone arena
 const rand = (a, b) => a + Math.random() * (b - a);
 
 export class Sfx {
@@ -125,17 +126,28 @@ export const BLIP_RATE = { boboi: 1, nenek: 0.8, mom: 1.15, sys: 1.5, zombie: 0.
 /** Events that have samples (everything else keeps its beep). */
 export function installSfxEvents(bus, sfx) {
   const on = (n, fn) => bus.on(n, fn);
+  let swell = 0;
   let pit = false; // the arena with a crowd (Zombie and Witch rounds)
   on(EVENTS.ROUND_INTRO, (e) => {
     pit = e.mobId === 'zombie' || e.mobId === 'witch';
-    sfx.loop('crowd-loop', pit ? 0.22 : 0);
+    sfx.loop('crowd-loop', pit ? CROWD_BASE : 0);
     if (e.mobId === 'witch') sfx.play('witch-laugh', { vol: 0.7, delay: 1.4 });
   });
-  on(EVENTS.RUN_START, () => { pit = false; sfx.loop('crowd-loop', 0); });
+  on(EVENTS.RUN_START, () => { pit = false; clearTimeout(swell); sfx.loop('crowd-loop', 0); });
   on(EVENTS.RUN_END, (e) => { sfx.loop('crowd-loop', 0); if (e.won) sfx.play('victory', { vol: 0.7 }); });
   on(EVENTS.ROUND_CLEAR, () => { if (pit) sfx.play('crowd-applause', { vol: 0.5 }); });
-  on(EVENTS.PLAYER_PERFECT_DODGE, () => { if (pit) sfx.play('crowd-cheer', { vol: 0.4, every: 2 }); });
-  on(EVENTS.MOB_PHASE, (e) => { if (pit) sfx.play('crowd-cheer', { vol: 0.6, every: 2 }); if (e.mobId === 'witch') sfx.play('witch-laugh', { vol: 0.7 }); });
+  on(EVENTS.PLAYER_PERFECT_DODGE, () => { if (pit) sfx.play('crowd-cheer', { vol: 0.28, every: 2 }); });
+  on(EVENTS.MOB_PHASE, (e) => {
+    if (pit) {
+      sfx.play('crowd-cheer', { vol: 0.42, every: 2 });
+      // the crowd roars when the boss enrages: a random swell, then back to the base level
+      sfx.loop('crowd-loop', rand(0.42, 0.6), 0.4);
+      clearTimeout(swell);
+      swell = setTimeout(() => { if (pit) sfx.loop('crowd-loop', CROWD_BASE, 2.5); }, rand(3000, 5000));
+    }
+    if (e.mobId === 'witch') sfx.play('witch-laugh', { vol: 0.7 });
+  });
+  on(EVENTS.MOB_DEAD, () => clearTimeout(swell)); // stopAll() already faded the bed; do not bring it back
   on(EVENTS.PLAYER_HURT, () => { if (pit) sfx.play('crowd-ooh', { vol: 0.5, every: 1.5 }); });
   on(EVENTS.MOB_DOWN, () => { if (pit) sfx.play('crowd-ooh', { vol: 0.6, every: 1.5 }); });
   on(EVENTS.UI_START, () => sfx.play('ui-click', { vol: 0.5 }));
