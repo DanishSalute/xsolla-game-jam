@@ -53,7 +53,7 @@ export const FX_TUNING = Object.freeze({
   },
   // Map per round index (src/fx/views/arena-view.js): 'meadow' = grass field, 'pit' = the stone gladiator arena.
   // A change between rounds plays the glitch transition (src/fx/glitch.js). Past the list, the last map stays.
-  maps: ['meadow', 'pit', 'pit'],
+  maps: ['pit', 'pit', 'pit'],
   // Glitch: total seconds, delay after the mob dies before it starts, step time between scrambles,
   // max horizontal shift in px, extra slices and blocks at full strength.
   glitch: { time: 0.8, delay: 0.3, step: 0.07, maxShift: 36, slices: 9, blocks: 14 },
