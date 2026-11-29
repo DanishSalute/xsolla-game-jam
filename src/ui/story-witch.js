@@ -1,7 +1,7 @@
-// The Witch's portrait (lane C): a pixel-art picture (assets/ui/witch.png, 160x208, cut out from the team's reference art,
+// The Witch's portrait (lane C): a pixel-art picture (assets/ui/witch.png, 104x135, cut out from the team's reference art,
 // see docs/credits.md) instead of code-drawn art. One picture serves every mood. The image loads async, so portrait canvases
 // made before it arrives are filled in when it does.
-export const WITCH = Object.freeze({ w: 160, h: 208 });
+export const WITCH = Object.freeze({ w: 104, h: 135 });
 export const WITCH_MOODS = Object.freeze(['neutral', 'happy', 'angry']);
 
 const img = new Image();
