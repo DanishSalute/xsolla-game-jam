@@ -26,9 +26,9 @@ Lanes: **A** Gameplay (Danish, also lead) · **B** Juice/VFX (Fanturu) · **C** 
 ## Lane B — Juice, VFX & Atmosphere (Fanturu / Lane B)
 | # | Task | Owner | Priority | Status | Done when |
 |---|------|-------|----------|--------|-----------|
-| B14 | **Environmental VFX (wind & drifting leaves):** Ambient floating particles with drifting autumn/green leaves and soft wind streaks across the arena floor | | P1 | todo | Leaves drift across arena at varied speeds without fps drop; pooled |
-| B15 | **Audience / crowd art overhaul:** Redraw spectator sprites in stands to match Cozy Meadow palette and style so the crowd looks like natural village onlookers | | P1 | todo | Spectators share palette (`#3b2a1e` outline, warm village clothes), idle bob and cheering feel integrated |
-| B16 | **Combat overhead text declutter:** Relocate combo counter (`2 HIT!`, `FINISHER!`) and damage feedback off direct character center to margin/side stack so combat remains unobstructed | | P1 | todo | Action overhead is clean; combo text floats at screen side/flank |
+| B14 | **Environmental VFX (wind & drifting leaves):** Ambient floating particles with drifting autumn/green leaves and soft wind streaks across the arena floor | Danish | P1 | done | Leaves drift across arena at varied speeds without fps drop; pooled |
+| B15 | **Audience / crowd art overhaul:** Redraw spectator sprites in stands to match Cozy Meadow palette and style so the crowd looks like natural village onlookers | Danish | P1 | done | Spectators share palette (`#3b2a1e` outline, warm village clothes), idle bob and cheering feel integrated |
+| B16 | **Combat overhead text declutter:** Relocate combo counter (`2 HIT!`, `FINISHER!`) and damage feedback off direct character center to margin/side stack so combat remains unobstructed | Danish | P1 | done | Action overhead is clean; combo text floats at screen side/flank |
 
 ---
 
@@ -36,7 +36,7 @@ Lanes: **A** Gameplay (Danish, also lead) · **B** Juice/VFX (Fanturu) · **C** 
 | # | Task | Owner | Priority | Status | Done when |
 |---|------|-------|----------|--------|-----------|
 | C15 | **Story update & Village arrival scene:** Background scene sprite of pixel Village where Azfar is dropped into the game world; update `src/ui/story-script.js` to script the arrival transition | | P0 | todo | New village backdrop art in game; Azfar intro shows the drop into the game world before combat starts |
-| C16 | **HUD layout overhaul:** Move Boss HP bar to bottom of screen; add clean control guide UI (Space: Dodge, J: Strike, K: Skill); declutter screen center | | P0 | todo | Boss HP anchored at bottom center; controls legible on HUD; screen center clear for combat |
+| C16 | **HUD layout overhaul:** Move Boss HP bar to bottom of screen; add clean control guide UI (Space: Dodge, J: Strike, K: Skill); declutter screen center | Danish | P0 | done | Boss HP anchored at bottom center; controls legible on HUD; screen center clear for combat |
 | C17 | **Audio engine overhaul:** Add battle music loop, ambient cheering crowd sound, and randomized SFX (footsteps, dash whoosh, strike variations, impacts) with random pitch/sample modulation | | P0 | todo | Music + crowd ambiance playing; every action has randomized audio variations so sounds never repeat monotonously |
 | C1 | **GamePix SDK & packaging:** `src/sdk/gamepix.js` pause/resume/focus handling + `scripts/make-zip.mjs` zip verification | | P1 | todo | Game pauses on unfocus, resumes cleanly; zip structure verified |
 | C6 | **Store visual assets:** Square Icon (≥256×256) and Cover banner (1360×850) matching "DIE ONCE" Cozy Meadow art | | P1 | todo | PNG files ready in `assets/store/` under size limits |
@@ -50,3 +50,5 @@ Lanes: **A** Gameplay (Danish, also lead) · **B** Juice/VFX (Fanturu) · **C** 
 - PR #47: Zombie 4-frame animation strip (C12).
 - PR #48: Witch 8-frame fluid animation strip + animated bubbly acid puddle sprite (hazard.acid).
 - PR #49: 3-strike player combo system with unique animations, connection requirement, and deliberate cooldown lockout.
+- PR #50: C16 HUD overhaul (pixel pips, boss HP bar at bottom, controls guide), B14 leaf/wind VFX, B15 village crowd art, B16 combo text stack.
+- fb12be6: projectiles give no Perfect Dodge and ignore dodge i-frames.
