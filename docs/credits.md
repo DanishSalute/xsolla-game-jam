@@ -37,3 +37,4 @@ Converted to mono OGG in `assets/audio/sfx/` (45 files, 0.8 MB). Wired in `src/u
 | Victory sting | victory | Victory sting | congusbongus | https://opengameart.org/content/victory-sting |
 | UI click | ui-click | 87 Clickety Clips (click16) | OwlishMedia | https://opengameart.org/content/87-clickety-clips |
 | Dialogue blip | dialogue | Interface Sounds (click_001) | Kenney | https://opengameart.org/content/interface-sounds |
+| Witch charge-up | witch-charge (.mp3) | "Fire Magic 5" (yodguard), supplied by the team (file from their Downloads; original author and licence NOT verified, replace with a CC0 sound if unsure) | unknown | n/a |

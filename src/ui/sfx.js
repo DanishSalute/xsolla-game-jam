@@ -8,8 +8,9 @@ const NAMES = [
   'slash1', 'slash2', 'slash3', 'hit3', 'hit4', 'hit5', 'hit6', 'hit7', 'hit8', 'clash10', 'clash2', 'clash3', 'clash4', 'clash5',
   'magic7', 'step1', 'step2', 'step3', 'step4', 'step5', 'step6', 'step7', 'step8', 'hurt2', 'hurt3', 'hurt4', 'hurt5',
   'slime1', 'slime10', 'slime2', 'slime3', 'slime4', 'slime5', 'slime6', 'slime7', 'bubble', 'zombie-moan', 'witch-laugh',
-  'crowd-loop', 'crowd-ooh', 'crowd-cheer', 'crowd-applause', 'victory', 'ui-click', 'dialogue',
+  'crowd-loop', 'crowd-ooh', 'crowd-cheer', 'crowd-applause', 'victory', 'ui-click', 'dialogue', 'witch-charge',
 ];
+const EXT = { 'witch-charge': 'mp3' }; // everything else is .ogg
 
 export const POOLS = {
   slash: ['slash1', 'slash2', 'slash3'],
@@ -42,7 +43,7 @@ export class Sfx {
     this.started = true;
     for (const n of NAMES) {
       try {
-        const r = await fetch(`assets/audio/sfx/${n}.ogg`);
+        const r = await fetch(`assets/audio/sfx/${n}.${EXT[n] ?? 'ogg'}`);
         if (r.ok) this.buffers.set(n, await this.audio.ctx.decodeAudioData(await r.arrayBuffer()));
       } catch { /* a missing file just leaves the beep fallback */ }
     }
@@ -114,7 +115,7 @@ export class Sfx {
     if (!walking || player.z > 0 || player.state === 'dead') { this.lastPos = null; return; }
     if (this.lastPos) {
       this.walked += Math.hypot(player.x - this.lastPos.x, player.y - this.lastPos.y);
-      if (this.walked >= 20) { this.walked = 0; this.play(POOLS.step, { vol: 0.32, rate: [0.95, 1.05] }); }
+      if (this.walked >= 20) { this.walked = 0; this.play(POOLS.step, { vol: 0.08, rate: [0.95, 1.05] }); }
     }
     this.lastPos = { x: player.x, y: player.y };
   }

@@ -60,6 +60,40 @@ export class AudioPlayer {
     o.stop(t + d + 0.02);
   }
 
+  /** Rising magic charge-up that lasts the whole tell: swelling sine + octave shimmer + a tremolo that speeds up. */
+  chargeUp(d = 0.5) {
+    const c = this.ctx;
+    if (!c || this.muted) return;
+    const t = c.currentTime;
+    const end = t + d;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.5, end - 0.03); // swell to the release
+    g.gain.exponentialRampToValueAtTime(0.0001, end + 0.04);
+    const trem = c.createGain(); // tremolo depth on the swell
+    trem.gain.value = 0.7;
+    const lfo = c.createOscillator();
+    const lfoDepth = c.createGain();
+    lfo.frequency.setValueAtTime(8, t);
+    lfo.frequency.exponentialRampToValueAtTime(34, end);
+    lfoDepth.gain.value = 0.3;
+    lfo.connect(lfoDepth).connect(trem.gain);
+    g.connect(trem).connect(this.master);
+    for (const [type, from, to, vol] of [['sine', 220, 880, 1], ['triangle', 440, 1760, 0.45]]) {
+      const o = c.createOscillator();
+      const og = c.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(from, t);
+      o.frequency.exponentialRampToValueAtTime(to, end);
+      og.gain.value = vol;
+      o.connect(og).connect(g);
+      o.start(t);
+      o.stop(end + 0.06);
+    }
+    lfo.start(t);
+    lfo.stop(end + 0.06);
+  }
+
   noise(d, vol = 0.08, delay = 0) {
     const c = this.ctx;
     if (!c || this.muted) return;
@@ -90,7 +124,11 @@ export class AudioPlayer {
     on(EVENTS.PLAYER_SKILL_DENIED, () => this.beep(160, 0.08, 'square', 0.04));
     on(EVENTS.PLAYER_HURT, () => { if (!this.sfx.play(POOLS.hurt, { vol: 0.8, rate: [0.95, 1.05] })) { this.beep(150, 0.25, 'sawtooth', 0.08, -90); this.noise(0.12, 0.06); } });
     on(EVENTS.PLAYER_DEAD, () => this.beep(220, 0.8, 'sawtooth', 0.08, -180));
-    on(EVENTS.MOB_TELEGRAPH, () => this.beep(320, 0.06, 'square', 0.03));
+    on(EVENTS.MOB_TELEGRAPH, (e) => {
+      // Witch charges the ball: the sampled fire-magic sound, else the synth swell over the whole tell
+      if (e.attackId === 'magicBall') { if (!this.sfx.play('witch-charge', { vol: 1.5 })) this.chargeUp(e.duration); }
+      else this.beep(320, 0.06, 'square', 0.03);
+    });
     on(EVENTS.MOB_TELEGRAPH_LOCK, () => this.beep(480, 0.04, 'square', 0.03));
     on(EVENTS.MOB_ATTACK, (e) => {
       const S = this.sfx;
