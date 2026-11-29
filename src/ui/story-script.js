@@ -66,6 +66,16 @@ const WITCH = [
   { who: 'boboi', mood: 'shocked', bg: G, text: '...Okay. Dodge first, talk later.' },
 ];
 
+/** When the Witch enrages (phase 2) she says ONE of these, picked at random, once per run (red box, enraged portrait). */
+export const ENRAGE_LINES = Object.freeze([
+  "Hmph! Don't think I was going easy on you... b-baka!",
+  'You actually made me serious. Unforgivable!',
+  'Seal... RELEASED! Witness my true power!',
+  "Now you've done it. No more holding back!",
+  "Tch... you're stronger than I thought. Fine. Let's END this!",
+]);
+const enrageScene = () => [{ who: 'witch', mood: 'r-angry', bg: G, red: true, text: ENRAGE_LINES[Math.floor(Math.random() * ENRAGE_LINES.length)] }];
+
 const EPILOGUE = [
   { who: null, text: 'The final gate opens. Azfar looks back at the world, and at the people who helped him. Then he steps into the portal.' },
   { who: 'sys', hot: true, tv: 'QUEST COMPLETED: HOME SWEET HOME', text: 'QUEST COMPLETED: HOME SWEET HOME' },
@@ -130,4 +140,4 @@ export const STALL_DIALOGUE = Object.freeze({
   ]),
 });
 
-export const SCRIPTS = Object.freeze({ intro: Object.freeze(INTRO), zombie: Object.freeze(ZOMBIE), witch: Object.freeze(WITCH), exit: Object.freeze(EXIT), epilogue: Object.freeze(EPILOGUE) });
+export const SCRIPTS = Object.freeze({ intro: Object.freeze(INTRO), zombie: Object.freeze(ZOMBIE), witch: Object.freeze(WITCH), enrage: enrageScene, exit: Object.freeze(EXIT), epilogue: Object.freeze(EPILOGUE) });
