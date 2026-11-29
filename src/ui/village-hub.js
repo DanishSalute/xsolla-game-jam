@@ -47,8 +47,8 @@ export class VillageHub {
 
     this.player = { x: SPAWN.x, y: SPAWN.y, vx: 0, vy: 0, facing: 1, frame: 0, animTimer: 0, speed: 80 };
     this.npcs = [
-      { id: 'samad', name: 'PAK SAMAD', x: 188, y: 170, radius: 26, dialogue: VILLAGE_DIALOGUE.samad },
-      { id: 'guard', name: 'GUARD MEGAT', x: 272, y: 112, radius: 24, dialogue: VILLAGE_DIALOGUE.guard },
+      { id: 'samad', name: 'MASTER WONG', x: 188, y: 170, radius: 26, dialogue: VILLAGE_DIALOGUE.samad },
+      { id: 'guard', name: 'GUARD AGATHA', x: 272, y: 112, radius: 24, dialogue: VILLAGE_DIALOGUE.guard },
     ];
 
     this.npcSheets = buildNpcSheets();

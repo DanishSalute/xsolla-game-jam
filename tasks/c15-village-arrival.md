@@ -23,6 +23,6 @@ Test (UI/UX, max 5 steps, each with an expected result):
 
 ## Log (each stage appends ONE line; newest last)
 - [plan] card written; playable village mini-hub in src/ui/village-hub.js before UI_START
-- [build] village hub wired: Boboi walk, NPCs (Pak Samad & Guard Megat), dialogue box, coliseum gate trigger to Round 1
+- [build] village hub wired: Boboi walk, NPCs (Master Wong & Guard Agatha), dialogue box, coliseum gate trigger to Round 1
 - [test] sim-test 15/15 PASS, check.mjs diff-id 76cbb382 PASS
 
