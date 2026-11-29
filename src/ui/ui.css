@@ -149,6 +149,9 @@ html, body {
 
 /* ---------- title screen: pixel sign over sky, drawn in src/ui/title-art.js ---------- */
 .screen-title { position: absolute; inset: 0; background: #2f6fd8; overflow: hidden; padding: 0; cursor: pointer; }
+.screen-title { transition: background-color 0.35s steps(4); }
+.screen-title.fade-out { background: #000; }
+.screen-title.fade-out .title-canvas { opacity: 0; transition: opacity 0.35s steps(4); }
 .title-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; }
 
 /* ---------- opening story scene (src/ui/story.js) ---------- */

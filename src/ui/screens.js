@@ -14,7 +14,8 @@ export class Screens {
     this.bus = bus;
     this.screens = {};
     const T = UI_TUNING;
-    this.screens.title = this.make('title', `<canvas class="title-canvas"></canvas>`, onStart);
+    this.screens.title = this.make('title', `<canvas class="title-canvas"></canvas>`,
+      () => { this.screens.title.classList.add('fade-out'); onStart(); }); // black behind the story/village, so the title never flashes back
     startTitleArt(this.screens.title.querySelector('canvas'));
     this.screens.paused = this.make('paused', `<h2>PAUSED</h2><p class="hint">${T.pauseHint}</p>`,
       () => bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}));
