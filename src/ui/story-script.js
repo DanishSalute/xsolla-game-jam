@@ -96,16 +96,16 @@ const EPILOGUE = [
 export const VILLAGE_DIALOGUE = Object.freeze({
   samad: Object.freeze([
     { who: 'boboi', mood: 'shocked', text: "Ugh... where am I?! My bedroom... is gone!" },
-    { who: 'samad', name: 'MASTER WONG', text: "You fell straight out of that glowing crack in the sky, young traveler!" },
+    { who: 'samad', mood: 'happy', name: 'MASTER WONG', text: "You fell straight out of that glowing crack in the sky, young traveler!" },
     { who: 'boboi', mood: 'worried', text: "A crack in the sky? I was just playing that secret map on my computer..." },
     { who: 'samad', name: 'MASTER WONG', text: "This is Cozy Meadow village. But dark beasts have taken over our ancient coliseum ahead." },
     { who: 'samad', name: 'MASTER WONG', text: "The old legends say only a champion who defeats all three arena guardians can open the portal home." },
     { who: 'boboi', mood: 'neutral', text: "Three arena bosses? Okay... I'll take them all down and get back to Mom!" },
   ]),
   guard: Object.freeze([
-    { who: 'guard', name: 'GUARD AGATHA', text: "Halt! Beyond these iron doors lies the Arena of Trials." },
-    { who: 'guard', name: 'GUARD AGATHA', text: "Round 1 is guarded by the King Slime. Watch its shadow when it leaps, and dodge right before it lands!" },
-    { who: 'guard', name: 'GUARD AGATHA', text: "Step through the archway whenever you are ready for battle!" },
+    { who: 'guard', mood: 'angry', name: 'AGARTHA', text: "Halt! Beyond these iron doors lies the Arena of Trials." },
+    { who: 'guard', name: 'AGARTHA', text: "Round 1 is guarded by the King Slime. Watch its shadow when it leaps, and dodge right before it lands!" },
+    { who: 'guard', name: 'AGARTHA', text: "Step through the archway whenever you are ready for battle!" },
   ]),
 });
 

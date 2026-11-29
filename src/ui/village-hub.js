@@ -5,6 +5,10 @@
 import { VILLAGE_DIALOGUE, STALL_DIALOGUE } from './story-script.js';
 import { drawAzfar, AZFAR } from './story-azfar.js';
 import { makePortraits } from './story-art.js';
+import { drawNpc as drawNpcPortrait } from './story-npcs.js';
+
+/** Hub speakers that have a portrait drawn by story-npcs.js -> portrait id (the Old Lady uses makePortraits). */
+const NPC_PORTRAIT = { samad: 'oldman', guard: 'guard' };
 import { SPAWN, moveWithSlide, atGate } from './village-walk.js';
 import { buildNpcSheets, initNpc, updateNpc } from './village-npc.js';
 import { drawPlayer, drawNpc, drawPrompt, drawQuestMark, createVillageDom } from './village-render.js';
@@ -56,7 +60,7 @@ export class VillageHub {
     this.player = { x: SPAWN.x, y: SPAWN.y, vx: 0, vy: 0, facing: 1, frame: 0, animTimer: 0, speed: 80 };
     this.npcs = [
       { id: 'samad', name: 'MASTER WONG', x: 188, y: 170, radius: 26, dialogue: VILLAGE_DIALOGUE.samad },
-      { id: 'guard', name: 'GUARD AGATHA', x: 272, y: 112, radius: 24, dialogue: VILLAGE_DIALOGUE.guard },
+      { id: 'guard', name: 'AGARTHA', x: 272, y: 112, radius: 24, dialogue: VILLAGE_DIALOGUE.guard },
     ];
 
     this.baseNpcs = this.npcs;
@@ -171,16 +175,18 @@ export class VillageHub {
   renderDialogueLine() {
     const line = this.currentDialogue[this.dialogueIndex];
     const isBoboi = line.who === 'boboi';
+    const npc = NPC_PORTRAIT[line.who]; // Master Wong and Agartha have portraits (story-npcs.js)
     this.nameTag.textContent = isBoboi ? 'AZFAR' : (line.name || 'VILLAGER');
     const isOldLady = line.who === 'oldlady';
-    const hasPortrait = isBoboi || isOldLady;
+    const hasPortrait = isBoboi || isOldLady || Boolean(npc);
     this.portraitWrap.hidden = !hasPortrait;
     this.dialogueBox.classList.toggle('no-portrait', !hasPortrait);
 
-    if (isBoboi) {
+    if (isBoboi || npc) {
       const cv = this.portraitCanvas;
-      cv.width = AZFAR.w; cv.height = AZFAR.h; // Azfar's size (resizing also clears it)
-      drawAzfar(cv.getContext('2d'), line.mood || 'neutral');
+      cv.width = AZFAR.w; cv.height = AZFAR.h; // Azfar's size, also Master Wong's and Agartha's (resizing also clears it)
+      if (isBoboi) drawAzfar(cv.getContext('2d'), line.mood || 'neutral');
+      else drawNpcPortrait(cv.getContext('2d'), line.mood || 'neutral', npc);
     } else if (isOldLady) {
       const img = this.nenekPortraits[line.mood] ?? this.nenekPortraits.kind;
       const cv = this.portraitCanvas;
