@@ -15,10 +15,12 @@
 export const SPEAKERS = Object.freeze({
   boboi: { name: 'AZFAR', portrait: true },   // Azfar Baharum (id kept as 'boboi'); only his mom calls him Boboi
   nenek: { name: 'OLD LADY', portrait: true }, // the old woman in act 5 (id kept as 'nenek')
+  guard: { name: 'AGARTHA', portrait: true },  // Agartha, the iron sentinel at a gate (id 'guard'; moods: neutral, happy, angry)
+  oldman: { name: 'MASTER WONG', portrait: true }, // Master Wong, the grumpy old man (id 'oldman'; moods: neutral, happy, angry)
   mom: { name: 'UMMI' },                      // Azfar's mom, heard from downstairs, never seen. She calls him Boboi; he calls her Ummi
   sys: { name: 'SYSTEM', system: true },      // the game's error messages
   zombie: { name: 'ZOMBIE' },                 // grunts from the pit (no portrait)
-  witch: { name: 'WITCH' },                   // the finale boss (no portrait)
+  witch: { name: 'WITCH', portrait: true },   // the finale boss, pixel portraits (story-witch.js; moods neutral, happy, angry + enraged r-neutral, r-happy, r-angry)
   voice: { name: '???' },                     // the NPC who explains the rules of the world
 });
 
@@ -55,10 +57,11 @@ const ZOMBIE = [
 const WITCH = [
   { who: null, bg: G, text: 'The arena falls silent. A candle flame bends toward a figure floating above the sand.' },
   { who: 'boboi', mood: 'worried', bg: G, text: 'Please be the last boss. Please be the last boss.' },
-  { who: 'witch', bg: G, text: 'Little traveller... you walked all this way, and for what?' },
+  { who: 'witch', mood: 'happy', bg: G, text: 'Little traveller... you walked all this way, and for what?' },
   { who: 'boboi', mood: 'neutral', bg: G, text: 'To go home. My ummi is waiting for me.' },
-  { who: 'witch', bg: G, text: 'Home? There is only the game now. Stay, and the game never ends. No deadlines. No chores.' },
+  { who: 'witch', mood: 'neutral', bg: G, text: 'Home? There is only the game now. Stay, and the game never ends. No deadlines. No chores.' },
   { who: 'boboi', mood: 'neutral', bg: G, text: "No, thanks. I've kept her waiting long enough." },
+  { who: 'witch', mood: 'r-angry', bg: G, text: 'Then stay... forever.' },
   { who: null, bg: G, text: "The Witch's smile thins. Magic crackles round her hands." },
   { who: 'boboi', mood: 'shocked', bg: G, text: '...Okay. Dodge first, talk later.' },
 ];
@@ -77,16 +80,16 @@ const EPILOGUE = [
 export const VILLAGE_DIALOGUE = Object.freeze({
   samad: Object.freeze([
     { who: 'boboi', mood: 'worried', text: "Hello? Are you a real person, or an NPC?" },
-    { who: 'samad', name: 'MASTER WONG', text: "You fell straight out of that glowing crack in the sky, young traveler!" },
+    { who: 'samad', mood: 'happy', name: 'MASTER WONG', text: "You fell straight out of that glowing crack in the sky, young traveler!" },
     { who: 'boboi', mood: 'worried', text: "A crack in the sky? I was just playing that secret map on my computer..." },
     { who: 'samad', name: 'MASTER WONG', text: "This is Cozy Meadow village. But dark beasts have taken over our ancient coliseum ahead." },
     { who: 'samad', name: 'MASTER WONG', text: "The old legends say only a champion who defeats all three arena guardians can open the final gate home." },
     { who: 'boboi', mood: 'neutral', text: "Three arena bosses? Okay... I'll take them all down and get back to Ummi!" },
   ]),
   guard: Object.freeze([
-    { who: 'guard', name: 'GUARD AGATHA', text: "Halt! Beyond these iron doors lies the Arena of Trials." },
-    { who: 'guard', name: 'GUARD AGATHA', text: "Round 1 is guarded by the King Slime. Watch its shadow when it leaps, and dodge right before it lands!" },
-    { who: 'guard', name: 'GUARD AGATHA', text: "Step through the archway whenever you are ready for battle!" },
+    { who: 'guard', mood: 'angry', name: 'AGARTHA', text: "Halt! Beyond these iron doors lies the Arena of Trials." },
+    { who: 'guard', name: 'AGARTHA', text: "Round 1 is guarded by the King Slime. Watch its shadow when it leaps, and dodge right before it lands!" },
+    { who: 'guard', name: 'AGARTHA', text: "Step through the archway whenever you are ready for battle!" },
   ]),
 });
 

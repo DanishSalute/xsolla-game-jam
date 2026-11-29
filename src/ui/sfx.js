@@ -122,7 +122,7 @@ export class Sfx {
 }
 
 /** Per-speaker pitch of the dialogue blip. */
-export const BLIP_RATE = { boboi: 1, nenek: 0.8, mom: 1.15, sys: 1.5, zombie: 0.65, witch: 0.9, voice: 0.75 };
+export const BLIP_RATE = { boboi: 1, guard: 0.7, oldman: 0.75, nenek: 0.8, mom: 1.15, sys: 1.5, zombie: 0.65, witch: 0.9, voice: 0.75 };
 
 /** Events that have samples (everything else keeps its beep). */
 export function installSfxEvents(bus, sfx) {
