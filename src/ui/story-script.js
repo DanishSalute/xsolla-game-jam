@@ -16,8 +16,8 @@
 export const SPEAKERS = Object.freeze({
   boboi: { name: 'AZFAR', portrait: true },   // Azfar Baharum (id kept as 'boboi'); only his mom calls him Boboi
   nenek: { name: 'OLD LADY', portrait: true }, // the old woman in act 5 (id kept as 'nenek')
-  guard: { name: 'GUARD', portrait: true },   // the iron sentinel at a gate (moods: neutral, happy, angry)
-  oldman: { name: 'OLD MAN', portrait: true }, // the grumpy old man (moods: neutral, happy, angry)
+  guard: { name: 'AGARTHA', portrait: true },  // Agartha, the iron sentinel at a gate (id 'guard'; moods: neutral, happy, angry)
+  oldman: { name: 'MASTER WONG', portrait: true }, // Master Wong, the grumpy old man (id 'oldman'; moods: neutral, happy, angry)
   mom: { name: 'UMMI' },                      // Azfar's mom, heard from downstairs, never seen. She calls him Boboi; he calls her Ummi
   sys: { name: 'SYSTEM', system: true },      // the game's error messages
   zombie: { name: 'ZOMBIE' },                 // grunts from the pit (no portrait)
