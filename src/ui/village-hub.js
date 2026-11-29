@@ -2,15 +2,22 @@
 // Spawns Azfar (Boboi) in the Cozy Meadow village plaza after the bedroom intro.
 // Player can walk (WASD/Arrows), talk to NPCs (Space/E), and walk into the coliseum to begin Round 1.
 // Esc skips directly to the arena fight.
-import { VILLAGE_DIALOGUE } from './story-script.js';
+import { VILLAGE_DIALOGUE, STALL_DIALOGUE } from './story-script.js';
 import { drawAzfar } from './story-azfar.js';
 import { SPAWN, moveWithSlide, atGate } from './village-walk.js';
 import { buildNpcSheets, initNpc, updateNpc } from './village-npc.js';
-import { drawPlayer, drawNpc, drawPrompt, createVillageDom } from './village-render.js';
+import { drawPlayer, drawNpc, drawPrompt, drawQuestMark, createVillageDom } from './village-render.js';
+import { buildStallSprites, drawDrips, STALL_W, STALL_H, STALL_HITS } from './village-stall.js';
 
 const W = 480, H = 270;
 const ZOOM = 2;            // camera zoom: view shows (W/ZOOM)x(H/ZOOM) world px around the player
 const CAM_LERP = 0.12;
+// Quest mode (after the Zombie): the Old Lady's leaking stall. x = centre, y = bottom edge, in 480x270 space.
+const STALL = { x: 335, y: 170 };
+const STALL_BLOCK = [STALL.x - 17, STALL.y - 22, STALL.x + 17, STALL.y];
+const QUEST_SPAWN = { x: 240, y: 112 };
+const HINT_INTRO = 'WASD / ARROWS: Move · SPACE / E: Talk · ESC: Skip to Arena';
+const HINT_QUEST = 'WASD / ARROWS: Move · SPACE / E: Interact · ESC: Skip';
 const loadImage = (src) => new Promise((resolve) => {
   const img = new Image();
   img.onload = () => resolve(img);
@@ -40,6 +47,7 @@ export class VillageHub {
     this.nameTag = dom.nameTag;
     this.dialogueText = dom.dialogueText;
     this.nextArrow = dom.nextArrow;
+    this.hint = dom.hint;
 
     this.cam = { x: 0, y: 0 };
     this.bgImg = null;
@@ -51,9 +59,17 @@ export class VillageHub {
       { id: 'guard', name: 'GUARD AGATHA', x: 272, y: 112, radius: 24, dialogue: VILLAGE_DIALOGUE.guard },
     ];
 
+    this.baseNpcs = this.npcs;
+    this.oldLady = { id: 'oldlady', name: 'OLD LADY', x: 304, y: 186, radius: 24, dialogue: null };
+    this.stallSprites = buildStallSprites();
+    this.quest = null; // { stage: 'ask'|'repair'|'done'|'return', hits, shake, thanksIn, lockedMsg } while the stall quest runs
+    this.t = 0;
+    this.onDialogueEnd = null;
+
     this.npcSheets = buildNpcSheets();
     initNpc(this.npcs[0], { wanderX: 45, wanderY: 18, speed: 15 });
     initNpc(this.npcs[1], { wanderX: 30, wanderY: 6, speed: 12 });
+    initNpc(this.oldLady, { wanderX: 8, wanderY: 3, speed: 10 });
 
     this.currentDialogue = null;
     this.dialogueIndex = 0;
@@ -71,6 +87,7 @@ export class VillageHub {
     window.addEventListener('keydown', (e) => {
       if (!this.active) return;
       if (e.code === 'KeyE') this._ePressed = true;
+      if (e.code === 'KeyP') this.input?.consume('pause'); // P would pause/resume the game under the hub
       if (e.code === 'Escape') { this.input?.consume('pause'); this.finish(); }
     });
   }
@@ -83,9 +100,25 @@ export class VillageHub {
   }
 
   start(onDone) {
+    this.quest = null;
+    this.npcs = this.baseNpcs;
+    this.hint.textContent = HINT_INTRO;
+    this.begin(onDone, SPAWN);
+  }
+
+  /** After the Zombie: Azfar walks out of the coliseum and helps the Old Lady with her stall. onDone resumes the game. */
+  startQuest(onDone) {
+    this.quest = { stage: 'ask', hits: 0, shake: 0, thanksIn: 0, lockedMsg: 0 };
+    this.npcs = [...this.baseNpcs, this.oldLady];
+    Object.assign(this.oldLady, { x: this.oldLady.homeX, y: this.oldLady.homeY, state: 'idle', timer: 1 });
+    this.hint.textContent = HINT_QUEST;
+    this.begin(onDone, QUEST_SPAWN);
+  }
+
+  begin(onDone, spawn) {
     this.active = true;
     this.onDone = onDone;
-    Object.assign(this.player, { x: SPAWN.x, y: SPAWN.y, facing: 1, frame: 0, animTimer: 0 });
+    Object.assign(this.player, { x: spawn.x, y: spawn.y, facing: 1, frame: 0, animTimer: 0 });
     this.snapCamera();
     this.currentDialogue = null;
     this.entering = false;
@@ -105,8 +138,9 @@ export class VillageHub {
     if (this.onDone) { const cb = this.onDone; this.onDone = null; cb(); }
   }
 
-  startDialogue(script) {
+  startDialogue(script, onEnd = null) {
     this.currentDialogue = script;
+    this.onDialogueEnd = onEnd;
     this.dialogueIndex = 0;
     this.shownChars = 0;
     this.lastCharBlip = 0;
@@ -126,6 +160,9 @@ export class VillageHub {
     if (this.dialogueIndex >= this.currentDialogue.length) {
       this.currentDialogue = null;
       this.dialogueBox.hidden = true;
+      const cb = this.onDialogueEnd;
+      this.onDialogueEnd = null;
+      cb?.();
       return;
     }
     this.shownChars = 0;
@@ -135,7 +172,7 @@ export class VillageHub {
   renderDialogueLine() {
     const line = this.currentDialogue[this.dialogueIndex];
     const isBoboi = line.who === 'boboi';
-    this.nameTag.textContent = isBoboi ? 'BOBOI' : (line.name || 'VILLAGER');
+    this.nameTag.textContent = isBoboi ? 'AZFAR' : (line.name || 'VILLAGER');
     this.portraitWrap.hidden = !isBoboi;
     this.dialogueBox.classList.toggle('no-portrait', !isBoboi);
 
@@ -151,6 +188,15 @@ export class VillageHub {
 
   update(realDt) {
     if (!this.active) return;
+    this.t += realDt;
+    const q = this.quest;
+    if (q) {
+      q.shake = Math.max(0, q.shake - realDt);
+      q.lockedMsg = Math.max(0, q.lockedMsg - realDt);
+      if (q.thanksIn > 0 && !this.currentDialogue && (q.thanksIn -= realDt) <= 0) {
+        this.startDialogue(STALL_DIALOGUE.thanks, () => { q.stage = 'return'; });
+      }
+    }
     for (const npc of this.npcs) updateNpc(npc, realDt, this.player, !!this.currentDialogue || this.entering);
     if (this.entering) {
       if ((this.enteringTimer -= realDt) <= 0) this.finish();
@@ -182,7 +228,7 @@ export class VillageHub {
     if (isMoving) {
       const len = Math.hypot(mx, my) || 1;
       const step = this.player.speed * realDt;
-      const p = moveWithSlide(this.player.x, this.player.y, (mx / len) * step, (my / len) * step);
+      const p = moveWithSlide(this.player.x, this.player.y, (mx / len) * step, (my / len) * step, q ? [STALL_BLOCK] : null);
       this.player.x = p.x;
       this.player.y = p.y;
       if (mx !== 0) this.player.facing = mx > 0 ? 1 : -1;
@@ -197,17 +243,48 @@ export class VillageHub {
     this._ePressed = false;
 
     const nearGate = atGate(this.player.x, this.player.y);
-    if (nearGate && interactPressed) { this.triggerGateEntry(); this.render(); return; }
+    const gateLocked = Boolean(q && q.stage !== 'return');
+    if (nearGate && interactPressed) {
+      if (gateLocked) q.lockedMsg = 1.6;
+      else this.triggerGateEntry();
+      this.render();
+      return;
+    }
+
+    const nearStall = Boolean(q && q.stage === 'repair' && Math.hypot(this.player.x - STALL.x, this.player.y - (STALL.y + 6)) <= 24);
+    if (nearStall && interactPressed) { this.hammer(); this.render(); return; }
 
     let nearNpc = null;
     for (const npc of this.npcs) {
       if (Math.hypot(this.player.x - npc.x, this.player.y - npc.y) <= npc.radius) { nearNpc = npc; break; }
     }
-    if (nearNpc && interactPressed) { this.startDialogue(nearNpc.dialogue); this.render(); return; }
+    if (nearNpc && interactPressed) {
+      if (nearNpc.id === 'oldlady') this.talkOldLady(); else this.startDialogue(nearNpc.dialogue);
+      this.render();
+      return;
+    }
 
     this.nearNpc = nearNpc;
     this.nearGate = nearGate;
+    this.nearStall = nearStall;
+    this.gateLocked = gateLocked;
     this.render();
+  }
+
+  talkOldLady() {
+    const q = this.quest;
+    if (q.stage === 'ask') this.startDialogue(STALL_DIALOGUE.ask, () => { q.stage = 'repair'; });
+    else if (q.stage === 'repair') this.startDialogue(STALL_DIALOGUE.remind);
+    else if (q.stage === 'return') this.startDialogue(STALL_DIALOGUE.after);
+  }
+
+  /** One hammer knock on the stall awning; the third one mends it. */
+  hammer() {
+    const q = this.quest;
+    q.hits++;
+    q.shake = 0.22;
+    this.getAudio?.()?.beep?.(170 + q.hits * 45, 0.07, 'square', 0.07, 80);
+    if (q.hits >= STALL_HITS) { q.stage = 'done'; q.thanksIn = 0.7; this.getAudio?.()?.beep?.(660, 0.18, 'triangle', 0.06, 880); }
   }
 
   triggerGateEntry() {
@@ -242,13 +319,25 @@ export class VillageHub {
     if (this.bgImg) ctx.drawImage(this.bgImg, 0, 0, W, H);
     else { ctx.fillStyle = '#4e8a2e'; ctx.fillRect(0, 0, W, H); }
 
+    const q = this.quest;
     const actors = [...this.npcs.map((n) => ({ y: n.y, draw: () => drawNpc(ctx, n, this.npcSheets[n.id]) })),
       { y: this.player.y, draw: () => drawPlayer(ctx, this.player, this.playerSheet) }];
+    if (q) {
+      actors.push({ y: STALL.y, draw: () => {
+        const ox = STALL.x - STALL_W / 2 + (q.shake > 0 ? Math.round(Math.sin(this.t * 90) * 1.5) : 0), oy = STALL.y - STALL_H;
+        ctx.drawImage(this.stallSprites[Math.min(q.hits, STALL_HITS)], ox, oy);
+        drawDrips(ctx, ox, oy, this.t, q.hits);
+      } });
+    }
     actors.sort((a, b) => a.y - b.y);
     for (const a of actors) a.draw();
+    if (q?.stage === 'ask') drawQuestMark(ctx, Math.round(this.oldLady.x), Math.round(this.oldLady.y - 34), this.t);
+    if (q?.stage === 'repair') drawQuestMark(ctx, STALL.x, STALL.y - STALL_H - 6, this.t);
 
-    if (this.nearGate) drawPrompt(ctx, this.player.x, this.player.y - 38, '[SPACE / ENTER] ENTER COLISEUM', '#ffd27a');
-    else if (this.nearNpc) drawPrompt(ctx, this.nearNpc.x, this.nearNpc.y - 36, '[E / SPACE] TALK', '#fff0b0');
+    if (this.nearGate && this.gateLocked) { if (q.lockedMsg > 0) drawPrompt(ctx, this.player.x, this.player.y - 38, 'HELP THE OLD LADY FIRST', '#ffb0a0'); }
+    else if (this.nearGate) drawPrompt(ctx, this.player.x, this.player.y - 38, '[SPACE / ENTER] ENTER COLISEUM', '#ffd27a');
+    else if (this.nearStall) drawPrompt(ctx, STALL.x, this.player.y + 14, `[E / SPACE] HAMMER THE ROOF (${q.hits}/${STALL_HITS})`, '#ffe08a');
+    else if (this.nearNpc) drawPrompt(ctx, this.nearNpc.x, this.nearNpc.y - (q?.stage === 'ask' && this.nearNpc.id === 'oldlady' ? 50 : 36),'[E / SPACE] TALK', '#fff0b0');
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
 }

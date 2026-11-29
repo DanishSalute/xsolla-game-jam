@@ -68,6 +68,21 @@ export function drawPrompt(ctx, px, py, text, color) {
   ctx.restore();
 }
 
+/** Bobbing yellow "!" over a quest giver or quest object. t = seconds. */
+export function drawQuestMark(ctx, x, y, t) {
+  const by = Math.round(y + Math.sin(t * 4) * 1.5);
+  ctx.save();
+  ctx.fillStyle = '#3b2a1e';
+  ctx.fillRect(x - 3, by - 11, 6, 9);
+  ctx.fillRect(x - 2, by - 1, 4, 4);
+  ctx.fillStyle = '#ffd24a';
+  ctx.fillRect(x - 2, by - 10, 4, 7);
+  ctx.fillRect(x - 1, by, 2, 2);
+  ctx.fillStyle = '#fff2a8';
+  ctx.fillRect(x - 2, by - 10, 1, 5);
+  ctx.restore();
+}
+
 export function createVillageDom(root, w, h) {
   const container = document.createElement('div');
   container.className = 'village-hub';
@@ -113,6 +128,6 @@ export function createVillageDom(root, w, h) {
   hint.textContent = 'WASD / ARROWS: Move · SPACE / E: Talk · ESC: Skip to Arena';
   container.appendChild(hint);
 
-  return { container, canvas, dialogueBox, portraitWrap, portraitCanvas, nameTag, dialogueText, nextArrow };
+  return { container, canvas, dialogueBox, portraitWrap, portraitCanvas, nameTag, dialogueText, nextArrow, hint };
 }
 
