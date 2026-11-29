@@ -9,6 +9,12 @@ import { AudioPlayer } from './audio.js';
 import { Story } from './story.js';
 import { VillageHub } from './village-hub.js';
 import { UI_TUNING } from './tuning.js';
+import { MusicDirector } from './music-director.js';
+
+/** Soundtrack per boss fight, and the encounter scene each boss triggers. */
+const MOB_TRACK = { slime: 'slime', zombie: 'zombie', witch: 'witch' };
+const ENCOUNTER_SCENES = { zombie: 'zombie', witch: 'witch' };
+const ENCOUNTER_TRACK = { zombie: 'zombieIntro', witch: 'witchIntro' };
 
 export class Ui {
   /** @param {{ root: HTMLElement, game: import('../game/game.js').Game,
@@ -32,12 +38,18 @@ export class Ui {
     // After CHAMPION: let the victory screen sit for a moment, then play the "home sweet home" epilogue over it.
     this.epilogueIn = 0;
     this.bus.on(EVENTS.RUN_END, (e) => { this.epilogueIn = e.won && this.story.enabled() ? UI_TUNING.story.epilogueDelay : 0; });
-    this.bus.on(EVENTS.RUN_START, () => { this.epilogueIn = 0; this.turningIn = 0; this.zombieIn = 0; });
+    this.bus.on(EVENTS.RUN_START, () => { this.epilogueIn = 0; this.turningIn = 0; this.encounterIn = 0; });
     // Act 5: right after the Zombie falls, pause the game for the old woman's scene, then resume the between-rounds timer.
     this.turningIn = 0;
-    // The zombie encounter: when the Zombie enters, pause for a short scene played over the live arena.
-    this.zombieIn = 0;
-    this.bus.on(EVENTS.ROUND_INTRO, (e) => { this.zombieIn = e.mobId === 'zombie' && this.story.enabled() ? UI_TUNING.story.zombieDelay : 0; });
+    // Boss encounters: when the Zombie / the Witch enters, pause for a short scene played over the live arena.
+    this.encounterIn = 0;
+    this.encounterScene = null;
+    this.bus.on(EVENTS.ROUND_INTRO, (e) => {
+      this.encounterScene = ENCOUNTER_SCENES[e.mobId] ?? null;
+      this.encounterIn = this.encounterScene && this.story.enabled() ? UI_TUNING.story.encounterDelay : 0;
+    });
+    this.music = new MusicDirector(this.audio);
+    this.titlePrimed = false;
     this.bus.on(EVENTS.ROUND_CLEAR, (e) => { this.turningIn = e.index === 1 && this.story.enabled() ? UI_TUNING.story.turningDelay : 0; });
     this.bus.on(EVENTS.PLAYER_HURT, () => this.hud.hurt());
     this.screens.show(this.game.state);
@@ -47,6 +59,8 @@ export class Ui {
   requestStart() {
     if (this.villageHub?.active) return;
     if (this.story.active) { this.story.advance(); return; }
+    // Browsers keep audio locked until the first press: let that press only start the title music, the next one starts the game.
+    if (this.game.state === 'title' && !this.titlePrimed && !/[?&]nostory/.test(location.search)) { this.titlePrimed = true; this.music.play('title'); return; }
     if (this.story.shouldPlayIntro()) {
       this.story.play('intro', () => {
         this.villageHub.start(() => this.bus.emit(EVENTS.UI_START, {}));
@@ -56,24 +70,48 @@ export class Ui {
     this.bus.emit(EVENTS.UI_START, {});
   }
 
+  /** Which soundtrack the current scene wants (see MusicDirector). The last one keeps playing when nothing new applies. */
+  sceneTrack() {
+    const s = this.story;
+    if (s.active && s.script) {
+      switch (s.scriptName) {
+        case 'intro': return s.script[s.line]?.bg === 'dark' ? 'void' : 'calm';
+        case 'zombie': return 'zombieIntro';
+        case 'witch': return 'witchIntro';
+        case 'turning': return 'cottage';
+        case 'epilogue': return 'calm';
+        default: break;
+      }
+    }
+    if (this.villageHub?.active) return 'cottage'; // the village plaza between the bedroom and round 1
+    if (this.encounterIn > 0 && this.encounterScene) return ENCOUNTER_TRACK[this.encounterScene]; // the scene's track starts as the boss walks in
+    const state = this.game.state;
+    if (state === 'title') return 'title';
+    if (state === 'victory') return 'calm';
+    if (state === 'gameover') return 'gameover';
+    return MOB_TRACK[this.game.world.mob?.mobId] ?? this.music.want;
+  }
+
   /** @param {number} realDt */
   update(realDt) {
     this.fitToCanvas();
     if (this.villageHub?.active) {
       this.villageHub.update(realDt);
+      this.music.play(this.sceneTrack());
       return;
     }
     if (this.game.state === 'title' && this.input.consume('confirm')) this.requestStart();
     if (this.epilogueIn > 0 && (this.epilogueIn -= realDt) <= 0 && this.game.state === 'victory') this.story.play('epilogue');
-    if (this.zombieIn > 0 && (this.zombieIn -= realDt) <= 0 && (this.game.state === 'intro' || this.game.state === 'fighting')) {
+    if (this.encounterIn > 0 && (this.encounterIn -= realDt) <= 0 && (this.game.state === 'intro' || this.game.state === 'fighting')) {
       this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {});
-      this.story.play('zombie', () => { if (this.game.state === 'paused') this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); });
+      this.story.play(this.encounterScene, () => { if (this.game.state === 'paused') this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); });
     }
     if (this.turningIn > 0 && (this.turningIn -= realDt) <= 0 && this.game.state === 'between') {
       this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {});
       this.story.play('turning', () => { if (this.game.state === 'paused') this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); });
     }
     this.story.update(realDt);
+    this.music.play(this.sceneTrack());
     if (this.input.consume('mute')) {
       this.muted = !this.muted;
       this.bus.emit(EVENTS.UI_MUTE, { muted: this.muted });
