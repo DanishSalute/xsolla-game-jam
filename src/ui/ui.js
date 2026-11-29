@@ -120,6 +120,9 @@ export class Ui {
       this.muted = !this.muted;
       this.bus.emit(EVENTS.UI_MUTE, { muted: this.muted });
     }
+    const st = this.game.state;
+    const p = this.game.world.player;
+    this.audio.sfx.steps(p, (st === 'fighting' || st === 'intro' || st === 'between') && p.state === 'move');
     this.hud.update(this.game);
   }
 
