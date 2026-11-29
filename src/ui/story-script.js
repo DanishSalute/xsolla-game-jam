@@ -1,5 +1,6 @@
 // Story scripts (lane C). Full outline: docs/story.md. Two scenes are built:
 //   intro     (title -> round 1)  acts 1-3: break at home, the forgotten map, waking up inside the game
+//   zombie    (when the Zombie enters)  the arena, the crowd and the zombie that rises twice (plays over the live game)
 //   turning   (between rounds 2 and 3) act 5: the old woman, the roof and the firewood
 //   epilogue  (after CHAMPION)    act 6: home sweet home
 //
@@ -8,14 +9,15 @@
 //   mood  portrait expression (story-art MOODS) for speakers that have a portrait
 //   text  what is said
 //   hot   TV screen flares (flicker, max ~2.5 Hz)
-//   bg    'dark' = black "inside the game" backdrop, 'village' = the cottage at dusk; omitted = the bedroom
+//   bg    'game' = no backdrop, the live arena shows behind the box; 'dark' = black "inside the game" backdrop, 'village' = the cottage at dusk; omitted = the bedroom
 //   tv    text on the TV screen (stays until the next `tv`; '' clears it)
 
 export const SPEAKERS = Object.freeze({
-  boboi: { name: 'BOBOI', portrait: true },   // Azfar Baharum; his mom calls him Boboi
-  nenek: { name: 'NENEK', portrait: true },   // the old woman (nenek = grandmother) in act 5
-  mom: { name: 'MOM' },                       // heard from downstairs, never seen
+  boboi: { name: 'AZFAR', portrait: true },   // Azfar Baharum (id kept as 'boboi'); only his mom calls him Boboi
+  nenek: { name: 'OLD LADY', portrait: true }, // the old woman in act 5 (id kept as 'nenek')
+  mom: { name: 'UMMI' },                      // Azfar's mom, heard from downstairs, never seen. She calls him Boboi; he calls her Ummi
   sys: { name: 'SYSTEM', system: true },      // the game's error messages
+  zombie: { name: 'ZOMBIE' },                 // grunts from the pit (no portrait)
   voice: { name: '???' },                     // the NPC who explains the rules of the world
 });
 
@@ -25,28 +27,40 @@ const INTRO = [
   { who: 'boboi', mood: 'sleepy', text: 'Finally. Time to play that old pixel RPG again.' },
   { who: null, text: 'He unpacks, switches on his computer, launches the game, and loses hours to it.' },
   { who: 'mom', text: 'Boboi! Stop playing that old game and come help me with the housework!' },
-  { who: 'boboi', mood: 'neutral', text: "Later, Mom! I'm almost done!" },
+  { who: 'boboi', mood: 'neutral', text: "Later, Ummi! I'm almost done!" },
   { who: null, text: "He isn't almost done. He has just found a map he has never seen: no name, an unfinished area hidden outside the game's boundaries." },
-  { who: 'boboi', mood: 'worried', text: 'What is this place...? Mom can wait. Just a quick look.' },
+  { who: 'boboi', mood: 'worried', text: 'What is this place...? Ummi can wait. Just a quick look.' },
   { who: 'sys', hot: true, tv: 'ERROR', text: 'ERROR: UNKNOWN LOCATION' },
   { who: 'sys', hot: true, text: 'PLAYER DATA FOUND' },
   { who: 'sys', hot: true, text: 'ENTERING UNREGISTERED STAGE...' },
   { who: null, bg: 'dark', tv: '', text: 'Everything goes black.' },
-  { who: null, bg: 'dark', text: 'When Boboi opens his eyes, he is no longer in his bedroom. He is inside the game.' },
+  { who: null, bg: 'dark', text: 'When Azfar opens his eyes, he is no longer in his bedroom. He is inside the game.' },
   { who: 'voice', bg: 'dark', text: 'This world is split into stages, each ruled by a boss. Defeat them all and unlock the final gate. That is the only way home.' },
   { who: 'boboi', mood: 'shocked', bg: 'dark', text: "No way... Fine. Then I'll beat every one of them." },
 ];
 
+const G = 'game';
+const ZOMBIE = [
+  { who: null, bg: G, text: 'Torches flare. A roaring crowd, a sand floor, and a gate that slams shut behind Azfar.' },
+  { who: 'boboi', mood: 'shocked', bg: G, text: 'An arena? Where did all these people come from?' },
+  { who: null, bg: G, text: 'Something shambles out of the shadows. It smells like old gym socks and bad decisions.' },
+  { who: 'zombie', bg: G, text: 'Ohhh... another one... always in a hurry...' },
+  { who: 'boboi', mood: 'worried', bg: G, text: '...Please tell me you are friendly.' },
+  { who: 'zombie', bg: G, text: 'Nobody... leaves... UURGH!' },
+  { who: null, bg: G, text: 'The crowd chants it like a warning: the zombie rises twice.' },
+  { who: 'boboi', mood: 'neutral', bg: G, text: "Then I'll just have to put it down twice." },
+];
+
 const V = 'village';
 const TURNING = [
-  { who: null, bg: V, text: "Between the Zombie's pit and the Witch's tower, Boboi finds a small cottage with a hole in its roof." },
+  { who: null, bg: V, text: "Between the Zombie's pit and the Witch's tower, Azfar finds a small cottage with a hole in its roof." },
   { who: 'nenek', mood: 'sad', bg: V, text: "Oh, young one! Could you help an old woman? My roof is leaking, and I have no firewood left for the night." },
   { who: 'boboi', mood: 'neutral', bg: V, text: "Sorry, I don't have time. I need to defeat the boss and get out of here." },
   { who: 'nenek', mood: 'kind', bg: V, text: 'Everyone is always in a hurry to reach somewhere.' },
   { who: 'nenek', mood: 'kind', bg: V, text: 'But sometimes, the people waiting for us are the ones we forget along the way.' },
-  { who: null, bg: V, text: 'Boboi freezes. He hears a voice calling from downstairs, again and again, while he kept playing.' },
-  { who: 'boboi', mood: 'worried', bg: V, text: '...Mom.' },
-  { who: 'boboi', mood: 'neutral', bg: V, text: "Where's your ladder, Nenek? And your axe?" },
+  { who: null, bg: V, text: 'Azfar freezes. He hears a voice calling from downstairs, again and again, while he kept playing.' },
+  { who: 'boboi', mood: 'worried', bg: V, text: '...Ummi.' },
+  { who: 'boboi', mood: 'neutral', bg: V, text: "Where's your ladder, ma'am? And your axe?" },
   { who: 'nenek', mood: 'smile', bg: V, text: 'Bless you, child.' },
   { who: null, bg: V, text: 'He patches the roof and chops a pile of firewood. For the first time since he got here, he is not in a hurry.' },
   { who: 'sys', bg: V, text: 'SIDE QUEST COMPLETED: A ROOF OVER HER HEAD' },
@@ -54,14 +68,30 @@ const TURNING = [
 ];
 
 const EPILOGUE = [
-  { who: null, text: 'The final gate opens. Boboi looks back at the world, and at the people who helped him. Then he steps into the portal.' },
+  { who: null, text: 'The final gate opens. Azfar looks back at the world, and at the people who helped him. Then he steps into the portal.' },
   { who: 'sys', hot: true, tv: 'QUEST COMPLETED: HOME SWEET HOME', text: 'QUEST COMPLETED: HOME SWEET HOME' },
   { who: null, text: 'He wakes up in his bedroom. The computer is still running. Only a few minutes have passed.' },
   { who: 'mom', text: 'BOBOI! I told you to help me with the housework!' },
-  { who: 'boboi', mood: 'happy', text: 'Coming, Mom!' },
+  { who: 'boboi', mood: 'happy', text: 'Coming, Ummi!' },
   { who: 'mom', text: 'Eh? What happened to you? Usually I have to call you ten times!' },
-  { who: 'boboi', mood: 'happy', text: "Nothing, Mom. I just thought I'd help." },
+  { who: 'boboi', mood: 'happy', text: "Nothing, Ummi. I just thought I'd help." },
   { who: null, text: "Don't get so caught up in your own world that you forget the people waiting for you in the real one." },
 ];
 
-export const SCRIPTS = Object.freeze({ intro: Object.freeze(INTRO), turning: Object.freeze(TURNING), epilogue: Object.freeze(EPILOGUE) });
+export const VILLAGE_DIALOGUE = Object.freeze({
+  samad: Object.freeze([
+    { who: 'boboi', mood: 'shocked', text: "Ugh... where am I?! My bedroom... is gone!" },
+    { who: 'samad', name: 'MASTER WONG', text: "You fell straight out of that glowing crack in the sky, young traveler!" },
+    { who: 'boboi', mood: 'worried', text: "A crack in the sky? I was just playing that secret map on my computer..." },
+    { who: 'samad', name: 'MASTER WONG', text: "This is Cozy Meadow village. But dark beasts have taken over our ancient coliseum ahead." },
+    { who: 'samad', name: 'MASTER WONG', text: "The old legends say only a champion who defeats all three arena guardians can open the portal home." },
+    { who: 'boboi', mood: 'neutral', text: "Three arena bosses? Okay... I'll take them all down and get back to Mom!" },
+  ]),
+  guard: Object.freeze([
+    { who: 'guard', name: 'GUARD AGATHA', text: "Halt! Beyond these iron doors lies the Arena of Trials." },
+    { who: 'guard', name: 'GUARD AGATHA', text: "Round 1 is guarded by the King Slime. Watch its shadow when it leaps, and dodge right before it lands!" },
+    { who: 'guard', name: 'GUARD AGATHA', text: "Step through the archway whenever you are ready for battle!" },
+  ]),
+});
+
+export const SCRIPTS = Object.freeze({ intro: Object.freeze(INTRO), zombie: Object.freeze(ZOMBIE), turning: Object.freeze(TURNING), epilogue: Object.freeze(EPILOGUE) });
