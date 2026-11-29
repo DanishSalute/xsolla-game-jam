@@ -14,13 +14,50 @@ export class Screens {
     this.screens = {};
     const T = UI_TUNING;
     this.screens.title = this.make('title', `
-      <h1>${T.title}</h1>
-      <p class="tagline">${T.tagline}</p>
-      <div class="controls">
-        <span><b>WASD</b> move</span><span><b>SPACE</b> dodge</span><span><b>J</b> strike</span><span><b>K</b> skill</span>
-      </div>
-      <p class="rule">Dodge right before a hit lands for a <b>PERFECT DODGE</b>: +1 Focus. 3 Focus = Skill.</p>
-      <p class="hint">${T.startHint}</p>`, onStart);
+      <div class="title-bg"></div>
+      <div class="title-vignette"></div>
+      <div class="title-content">
+        <div class="title-header">
+          <h1 class="title-logo">${T.title}</h1>
+          <div class="title-badge">${T.tagline}</div>
+        </div>
+        <div class="title-stage">
+          <div class="title-fighter title-player">
+            <div class="title-shadow"></div>
+            <div class="title-sprite player-sprite"></div>
+            <div class="title-fighter-name">AZFAR</div>
+          </div>
+          <div class="title-vs">VS</div>
+          <div class="title-fighter title-mob">
+            <div class="title-shadow"></div>
+            <div class="title-sprite mob-sprite"></div>
+            <div class="title-fighter-name">SLIME</div>
+          </div>
+        </div>
+        <div class="title-controls">
+          <div class="cg-row">
+            <div class="cg-keys">
+              <span class="cg-key">W</span><span class="cg-key">A</span><span class="cg-key">S</span><span class="cg-key">D</span>
+            </div>
+            <span class="cg-act">MOVE</span>
+          </div>
+          <div class="cg-row">
+            <span class="cg-key cg-wide">SPACE</span>
+            <span class="cg-act">DODGE</span>
+          </div>
+          <div class="cg-row">
+            <span class="cg-key">J</span>
+            <span class="cg-act">STRIKE</span>
+          </div>
+          <div class="cg-row">
+            <span class="cg-key">K</span>
+            <span class="cg-act">SKILL</span>
+          </div>
+        </div>
+        <p class="title-rule">Dodge right before impact for <b>PERFECT DODGE</b>: +1 Focus · 3 Focus = <b>SKILL</b></p>
+        <p class="title-hint">${T.startHint}</p>
+        <p class="title-subhint">M: MUTE · FIRST CLICK ENABLES MUSIC</p>
+      </div>`, onStart);
     this.screens.paused = this.make('paused', `<h2>PAUSED</h2><p class="hint">${T.pauseHint}</p>`,
       () => bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}));
     this.screens.gameover = this.make('gameover', `

@@ -1,5 +1,5 @@
 # #C19 Title screen that looks part of the game
-lane: C   branch: danish/c19-title-screen   owner: (unclaimed)
+lane: C   branch: worktree-c19-title-screen   owner: Danish
 
 Goal: The first thing the player sees feels like the game (Cozy Meadow pixel art, same font and palette), not a plain HTML box over the arena.
 Files: src/ui/screens.js (title markup), src/ui/ui.css (title styles), src/ui/tuning.js (title text, +title keys), assets/sprites/ (title backdrop / logo only if a new image is needed), tasks/c19-title-screen.md
@@ -30,4 +30,6 @@ Test (UI/UX, max 5 steps, each with an expected result):
 5. Resize the window narrow → nothing overlaps or is cut off.
 
 ## Log (each stage appends ONE line; newest last)
-- [plan] card written; unclaimed
+- [plan] card written; claimed Danish
+- [build] generated 960x540 title-backdrop-960.png with jam-image; removed "The zombie rises twice"; added coliseum HUD cg-key move buttons and Azfar vs Slime pixel sprite showdown; animated logo-bob; Lane C check PASS
+- [test] sim-test 15/15 PASS; check.mjs PASS (diff-id 4dc29a69)
