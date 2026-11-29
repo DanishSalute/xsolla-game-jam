@@ -68,7 +68,7 @@ export class AudioPlayer {
     const end = t + d;
     const g = c.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.3, end - 0.03); // swell to the release
+    g.gain.exponentialRampToValueAtTime(0.5, end - 0.03); // swell to the release
     g.gain.exponentialRampToValueAtTime(0.0001, end + 0.04);
     const trem = c.createGain(); // tremolo depth on the swell
     trem.gain.value = 0.7;
@@ -125,7 +125,8 @@ export class AudioPlayer {
     on(EVENTS.PLAYER_HURT, () => { if (!this.sfx.play(POOLS.hurt, { vol: 0.8, rate: [0.95, 1.05] })) { this.beep(150, 0.25, 'sawtooth', 0.08, -90); this.noise(0.12, 0.06); } });
     on(EVENTS.PLAYER_DEAD, () => this.beep(220, 0.8, 'sawtooth', 0.08, -180));
     on(EVENTS.MOB_TELEGRAPH, (e) => {
-      if (e.attackId === 'magicBall') this.chargeUp(e.duration); // Witch charges the ball over the whole tell
+      // Witch charges the ball: the sampled fire-magic sound, else the synth swell over the whole tell
+      if (e.attackId === 'magicBall') { if (!this.sfx.play('witch-charge', { vol: 1.5 })) this.chargeUp(e.duration); }
       else this.beep(320, 0.06, 'square', 0.03);
     });
     on(EVENTS.MOB_TELEGRAPH_LOCK, () => this.beep(480, 0.04, 'square', 0.03));
