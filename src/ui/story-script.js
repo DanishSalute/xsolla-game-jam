@@ -1,8 +1,7 @@
-// Story scripts (lane C). Full outline: docs/story.md. Two scenes are built:
+// Story scripts (lane C). Full outline: docs/story.md. Scenes (plus VILLAGE_DIALOGUE and STALL_DIALOGUE below):
 //   intro     (title -> round 1)  acts 1-3: break at home, the forgotten map, waking up inside the game
 //   zombie    (when the Zombie enters)  the arena, the crowd and the zombie that rises twice (plays over the live game)
 //   witch     (when the Witch enters)   the finale encounter, played over the live arena
-//   turning   (between rounds 2 and 3) act 5: the old woman, the roof and the firewood
 //   epilogue  (after CHAMPION)    act 6: home sweet home
 //
 // Line fields:
@@ -10,7 +9,7 @@
 //   mood  portrait expression (story-art MOODS) for speakers that have a portrait
 //   text  what is said
 //   hot   TV screen flares (flicker, max ~2.5 Hz)
-//   bg    'game' = no backdrop, the live arena shows behind the box; 'dark' = black "inside the game" backdrop, 'village' = the cottage at dusk; omitted = the bedroom
+//   bg    'game' = no backdrop, the live arena shows behind the box; 'dark' = black "inside the game" backdrop, omitted = the bedroom
 //   tv    text on the TV screen (stays until the next `tv`; '' clears it)
 
 export const SPEAKERS = Object.freeze({
@@ -43,8 +42,8 @@ const INTRO = [
 
 const G = 'game';
 const ZOMBIE = [
-  { who: null, bg: G, text: 'Torches flare. A roaring crowd, a sand floor, and a gate that slams shut behind Azfar.' },
-  { who: 'boboi', mood: 'shocked', bg: G, text: 'An arena? Where did all these people come from?' },
+  { who: null, bg: G, text: 'Torches flare. A bigger crowd, a sand floor stained dark, and a gate that slams shut behind Azfar.' },
+  { who: 'boboi', mood: 'shocked', bg: G, text: 'Another arena? And a lot more people than last time.' },
   { who: null, bg: G, text: 'Something shambles out of the shadows. It smells like old gym socks and bad decisions.' },
   { who: 'zombie', bg: G, text: 'Ohhh... another one... always in a hurry...' },
   { who: 'boboi', mood: 'worried', bg: G, text: '...Please tell me you are friendly.' },
@@ -58,26 +57,10 @@ const WITCH = [
   { who: 'boboi', mood: 'worried', bg: G, text: 'Please be the last boss. Please be the last boss.' },
   { who: 'witch', bg: G, text: 'Little traveller... you walked all this way, and for what?' },
   { who: 'boboi', mood: 'neutral', bg: G, text: 'To go home. My ummi is waiting for me.' },
-  { who: 'witch', bg: G, text: 'Home? There is only the game now. Stay, and I shall give you a thousand potions.' },
+  { who: 'witch', bg: G, text: 'Home? There is only the game now. Stay, and the game never ends. No deadlines. No chores.' },
   { who: 'boboi', mood: 'neutral', bg: G, text: "No, thanks. I've kept her waiting long enough." },
   { who: null, bg: G, text: "The Witch's smile thins. Magic crackles round her hands." },
   { who: 'boboi', mood: 'shocked', bg: G, text: '...Okay. Dodge first, talk later.' },
-];
-
-const V = 'village';
-const TURNING = [
-  { who: null, bg: V, text: "Between the Zombie's pit and the Witch's tower, Azfar finds a small cottage with a hole in its roof." },
-  { who: 'nenek', mood: 'sad', bg: V, text: "Oh, young one! Could you help an old woman? My roof is leaking, and I have no firewood left for the night." },
-  { who: 'boboi', mood: 'neutral', bg: V, text: "Sorry, I don't have time. I need to defeat the boss and get out of here." },
-  { who: 'nenek', mood: 'kind', bg: V, text: 'Everyone is always in a hurry to reach somewhere.' },
-  { who: 'nenek', mood: 'kind', bg: V, text: 'But sometimes, the people waiting for us are the ones we forget along the way.' },
-  { who: null, bg: V, text: 'Azfar freezes. He hears a voice calling from downstairs, again and again, while he kept playing.' },
-  { who: 'boboi', mood: 'worried', bg: V, text: '...Ummi.' },
-  { who: 'boboi', mood: 'neutral', bg: V, text: "Where's your ladder, ma'am? And your axe?" },
-  { who: 'nenek', mood: 'smile', bg: V, text: 'Bless you, child.' },
-  { who: null, bg: V, text: 'He patches the roof and chops a pile of firewood. For the first time since he got here, he is not in a hurry.' },
-  { who: 'sys', bg: V, text: 'SIDE QUEST COMPLETED: A ROOF OVER HER HEAD' },
-  { who: 'boboi', mood: 'happy', bg: V, text: 'Okay. Now, about that Witch...' },
 ];
 
 const EPILOGUE = [
@@ -93,12 +76,12 @@ const EPILOGUE = [
 
 export const VILLAGE_DIALOGUE = Object.freeze({
   samad: Object.freeze([
-    { who: 'boboi', mood: 'shocked', text: "Ugh... where am I?! My bedroom... is gone!" },
+    { who: 'boboi', mood: 'worried', text: "Hello? Are you a real person, or an NPC?" },
     { who: 'samad', name: 'MASTER WONG', text: "You fell straight out of that glowing crack in the sky, young traveler!" },
     { who: 'boboi', mood: 'worried', text: "A crack in the sky? I was just playing that secret map on my computer..." },
     { who: 'samad', name: 'MASTER WONG', text: "This is Cozy Meadow village. But dark beasts have taken over our ancient coliseum ahead." },
-    { who: 'samad', name: 'MASTER WONG', text: "The old legends say only a champion who defeats all three arena guardians can open the portal home." },
-    { who: 'boboi', mood: 'neutral', text: "Three arena bosses? Okay... I'll take them all down and get back to Mom!" },
+    { who: 'samad', name: 'MASTER WONG', text: "The old legends say only a champion who defeats all three arena guardians can open the final gate home." },
+    { who: 'boboi', mood: 'neutral', text: "Three arena bosses? Okay... I'll take them all down and get back to Ummi!" },
   ]),
   guard: Object.freeze([
     { who: 'guard', name: 'GUARD AGATHA', text: "Halt! Beyond these iron doors lies the Arena of Trials." },
@@ -112,9 +95,9 @@ const D = 'dark';
 const EXIT = [
   { who: null, bg: D, text: 'The roar of the crowd cuts off. Everything goes quiet, and dark.' },
   { who: 'boboi', mood: 'shocked', bg: D, text: "...Where did the arena go? I didn't even walk out. One second I was in the pit, now I'm standing in the street." },
-  { who: 'boboi', mood: 'worried', bg: D, text: "And now what? Nobody told me what to do after the Zombie. Just 'defeat the bosses', and that's it." },
+  { who: 'boboi', mood: 'worried', bg: D, text: "Two bosses down, one to go. But nobody told me where to find the Witch." },
   { who: null, bg: D, text: 'Across the plaza, an old woman is wrestling with a leaking stall, trying to save her goods from the drip.' },
-  { who: 'boboi', mood: 'neutral', bg: D, text: "She looks like she's struggling. Maybe she knows what I'm supposed to do next. I'll go ask her." },
+  { who: 'boboi', mood: 'neutral', bg: D, text: "Maybe she knows the way. One quick question, then I'm gone." },
 ];
 
 // After the Zombie falls Azfar walks out of the coliseum into the village (village-hub.js, quest mode).
@@ -136,12 +119,12 @@ export const STALL_DIALOGUE = Object.freeze({
   thanks: Object.freeze([
     { who: 'oldlady', mood: 'smile', name: OL, text: 'Dry at last! Thank you, child.' },
     { who: 'boboi', mood: 'happy', text: "For the first time since I got here, I'm not in a hurry." },
+    { who: 'oldlady', name: OL, text: 'Go on now. The Witch is waiting. And do call that ummi of yours.' },
     { who: 'sys', name: 'SIDE QUEST', text: 'SIDE QUEST COMPLETED: A ROOF OVER HER HEAD' },
-    { who: 'oldlady', name: OL, text: 'Go on now. The Witch is waiting. And do call your ummi.' },
   ]),
   after: Object.freeze([
     { who: 'oldlady', name: OL, text: 'Go on now, dear. The coliseum is waiting.' },
   ]),
 });
 
-export const SCRIPTS = Object.freeze({ intro: Object.freeze(INTRO), zombie: Object.freeze(ZOMBIE), witch: Object.freeze(WITCH), turning: Object.freeze(TURNING), exit: Object.freeze(EXIT), epilogue: Object.freeze(EPILOGUE) });
+export const SCRIPTS = Object.freeze({ intro: Object.freeze(INTRO), zombie: Object.freeze(ZOMBIE), witch: Object.freeze(WITCH), exit: Object.freeze(EXIT), epilogue: Object.freeze(EPILOGUE) });
