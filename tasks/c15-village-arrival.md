@@ -26,3 +26,4 @@ Test (UI/UX, max 5 steps, each with an expected result):
 - [build] village hub wired: Boboi walk, NPCs (Master Wong & Guard Agatha), dialogue box, coliseum gate trigger to Round 1
 - [test] sim-test 15/15 PASS, check.mjs diff-id 76cbb382 PASS
 
+- [done] [stall quest] Stall is the plaza stall repainted, no new sprite (see C18 / PR #56).
