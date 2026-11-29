@@ -222,3 +222,9 @@ html, body {
 .village-dialogue[hidden] { display: none; }
 
 
+/* story: no backdrop, the live game shows behind the dialogue box (zombie encounter) */
+.story.game { background: transparent; }
+.story.game .story-bg, .story.game .story-tv, .story.game .story-shade { opacity: 0; }
+.story.game .story-hint { opacity: 0.9; }
+.story.game .story-tv { display: none; }
+#ui.story-game .screen-paused { display: none; }
