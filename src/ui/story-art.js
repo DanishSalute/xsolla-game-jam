@@ -6,6 +6,7 @@
 import { drawNenek, NENEK_MOODS } from './story-village.js';
 import { drawAzfar, AZFAR } from './story-azfar.js';
 import { drawNpc, NPC, NPC_MOODS } from './story-npcs.js';
+import { drawWitch, WITCH, WITCH_MOODS } from './story-witch.js';
 
 export const ROOM = Object.freeze({ w: 480, h: 270 });
 /** The TV screen in game pixels; a glowing overlay is placed exactly here. */
@@ -137,6 +138,7 @@ export function makePortraits() {
   const sets = {
     boboi: { draw: drawAzfar, moods: MOODS, w: AZFAR.w, h: AZFAR.h, dy: 0, edge: false },
     nenek: { draw: drawNenek, moods: NENEK_MOODS, w: PORTRAIT.w, h: PORTRAIT.h, dy: 4, edge: true }, // 4 px headroom for the bun
+    witch: { draw: drawWitch, moods: WITCH_MOODS, w: WITCH.w, h: WITCH.h, dy: 0, edge: false },
     guard: { draw: (c, m) => drawNpc(c, m, 'guard'), moods: NPC_MOODS, w: NPC.w, h: NPC.h, dy: 0, edge: false },
     oldman: { draw: (c, m) => drawNpc(c, m, 'oldman'), moods: NPC_MOODS, w: NPC.w, h: NPC.h, dy: 0, edge: false },
   };
