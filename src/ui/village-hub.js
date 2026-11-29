@@ -4,9 +4,13 @@
 // Esc skips directly to the arena fight.
 import { VILLAGE_DIALOGUE } from './story-script.js';
 import { drawAzfar } from './story-azfar.js';
+import { SPAWN, moveWithSlide, atGate } from './village-walk.js';
+import { buildNpcSheets, initNpc, updateNpc } from './village-npc.js';
 import { drawPlayer, drawNpc, drawPrompt, createVillageDom } from './village-render.js';
 
 const W = 480, H = 270;
+const ZOOM = 2;            // camera zoom: view shows (W/ZOOM)x(H/ZOOM) world px around the player
+const CAM_LERP = 0.12;
 const loadImage = (src) => new Promise((resolve) => {
   const img = new Image();
   img.onload = () => resolve(img);
@@ -36,17 +40,20 @@ export class VillageHub {
     this.nameTag = dom.nameTag;
     this.dialogueText = dom.dialogueText;
     this.nextArrow = dom.nextArrow;
-    this.enterBanner = dom.enterBanner;
 
+    this.cam = { x: 0, y: 0 };
     this.bgImg = null;
     this.playerSheet = null;
 
-    this.player = { x: 240, y: 195, vx: 0, vy: 0, facing: 1, frame: 0, animTimer: 0, speed: 80 };
+    this.player = { x: SPAWN.x, y: SPAWN.y, vx: 0, vy: 0, facing: 1, frame: 0, animTimer: 0, speed: 80 };
     this.npcs = [
-      { id: 'samad', name: 'PAK SAMAD', x: 175, y: 195, radius: 26, dialogue: VILLAGE_DIALOGUE.samad },
-      { id: 'guard', name: 'GUARD MEGAT', x: 215, y: 148, radius: 24, dialogue: VILLAGE_DIALOGUE.guard },
+      { id: 'samad', name: 'PAK SAMAD', x: 188, y: 170, radius: 26, dialogue: VILLAGE_DIALOGUE.samad },
+      { id: 'guard', name: 'GUARD MEGAT', x: 272, y: 112, radius: 24, dialogue: VILLAGE_DIALOGUE.guard },
     ];
-    this.gate = { xMin: 228, xMax: 252, yMin: 135, yMax: 146 };
+
+    this.npcSheets = buildNpcSheets();
+    initNpc(this.npcs[0], { wanderX: 45, wanderY: 18, speed: 15 });
+    initNpc(this.npcs[1], { wanderX: 30, wanderY: 6, speed: 12 });
 
     this.currentDialogue = null;
     this.dialogueIndex = 0;
@@ -70,7 +77,7 @@ export class VillageHub {
 
   async load() {
     [this.bgImg, this.playerSheet] = await Promise.all([
-      loadImage('assets/sprites/village-arrival-480.png'),
+      loadImage('assets/sprites/village-plaza-960.png'),
       loadImage('assets/sprites/player-sheet.png'),
     ]);
   }
@@ -78,10 +85,10 @@ export class VillageHub {
   start(onDone) {
     this.active = true;
     this.onDone = onDone;
-    Object.assign(this.player, { x: 240, y: 195, facing: 1, frame: 0, animTimer: 0 });
+    Object.assign(this.player, { x: SPAWN.x, y: SPAWN.y, facing: 1, frame: 0, animTimer: 0 });
+    this.snapCamera();
     this.currentDialogue = null;
     this.entering = false;
-    this.enterBanner.hidden = true;
     this.dialogueBox.hidden = true;
     this.container.hidden = false;
     this.container.classList.remove('fade-out');
@@ -130,10 +137,11 @@ export class VillageHub {
     const isBoboi = line.who === 'boboi';
     this.nameTag.textContent = isBoboi ? 'BOBOI' : (line.name || 'VILLAGER');
     this.portraitWrap.hidden = !isBoboi;
+    this.dialogueBox.classList.toggle('no-portrait', !isBoboi);
 
     if (isBoboi) {
       const pctx = this.portraitCanvas.getContext('2d');
-      pctx.clearRect(0, 0, 40, 52);
+      pctx.clearRect(0, 0, this.portraitCanvas.width, this.portraitCanvas.height);
       drawAzfar(pctx, line.mood || 'neutral');
     }
     this.dialogueText.textContent = '';
@@ -143,6 +151,7 @@ export class VillageHub {
 
   update(realDt) {
     if (!this.active) return;
+    for (const npc of this.npcs) updateNpc(npc, realDt, this.player, !!this.currentDialogue || this.entering);
     if (this.entering) {
       if ((this.enteringTimer -= realDt) <= 0) this.finish();
       this.render();
@@ -172,8 +181,10 @@ export class VillageHub {
     const isMoving = mx !== 0 || my !== 0;
     if (isMoving) {
       const len = Math.hypot(mx, my) || 1;
-      this.player.x += (mx / len) * this.player.speed * realDt;
-      this.player.y += (my / len) * this.player.speed * realDt;
+      const step = this.player.speed * realDt;
+      const p = moveWithSlide(this.player.x, this.player.y, (mx / len) * step, (my / len) * step);
+      this.player.x = p.x;
+      this.player.y = p.y;
       if (mx !== 0) this.player.facing = mx > 0 ? 1 : -1;
       this.player.animTimer += realDt * 8;
       this.player.frame = 1 + (Math.floor(this.player.animTimer) % 4);
@@ -182,15 +193,10 @@ export class VillageHub {
       this.player.animTimer = 0;
     }
 
-    this.player.x = Math.max(80, Math.min(400, this.player.x));
-    const atGateArch = this.player.x >= this.gate.xMin && this.player.x <= this.gate.xMax;
-    this.player.y = Math.max(atGateArch ? 134 : 144, Math.min(245, this.player.y));
-    if (this.player.x >= 140 && this.player.x <= 185 && this.player.y >= 225) this.player.y = 224;
-
     const interactPressed = this.input.consume('confirm') || this.input.consume('strike') || this._ePressed;
     this._ePressed = false;
 
-    const nearGate = atGateArch && this.player.y <= 145;
+    const nearGate = atGate(this.player.x, this.player.y);
     if (nearGate && interactPressed) { this.triggerGateEntry(); this.render(); return; }
 
     let nearNpc = null;
@@ -207,21 +213,42 @@ export class VillageHub {
   triggerGateEntry() {
     this.entering = true;
     this.enteringTimer = 0.8;
-    this.enterBanner.hidden = false;
     this.container.classList.add('fade-out');
     this.getAudio?.()?.beep?.(220, 0.4, 'sawtooth', 0.1, 120);
   }
 
+  camTarget() {
+    const vw = W / ZOOM, vh = H / ZOOM;
+    return {
+      x: Math.max(0, Math.min(W - vw, this.player.x - vw / 2)),
+      y: Math.max(0, Math.min(H - vh, this.player.y - 14 - vh / 2)),
+    };
+  }
+
+  snapCamera() { Object.assign(this.cam, this.camTarget()); }
+
   render() {
     const ctx = this.ctx;
+    const t = this.camTarget();
+    this.cam.x += (t.x - this.cam.x) * CAM_LERP;
+    this.cam.y += (t.y - this.cam.y) * CAM_LERP;
+    // snap to whole screen pixels so the pixel art stays crisp while scrolling
+    const cx = Math.round(this.cam.x * ZOOM) / ZOOM, cy = Math.round(this.cam.y * ZOOM) / ZOOM;
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, W, H);
+    ctx.setTransform(ZOOM, 0, 0, ZOOM, -cx * ZOOM, -cy * ZOOM);
     if (this.bgImg) ctx.drawImage(this.bgImg, 0, 0, W, H);
     else { ctx.fillStyle = '#4e8a2e'; ctx.fillRect(0, 0, W, H); }
 
-    for (const npc of this.npcs) drawNpc(ctx, npc);
-    drawPlayer(ctx, this.player, this.playerSheet);
+    const actors = [...this.npcs.map((n) => ({ y: n.y, draw: () => drawNpc(ctx, n, this.npcSheets[n.id]) })),
+      { y: this.player.y, draw: () => drawPlayer(ctx, this.player, this.playerSheet) }];
+    actors.sort((a, b) => a.y - b.y);
+    for (const a of actors) a.draw();
 
-    if (this.nearGate) drawPrompt(ctx, 240, 126, '[SPACE / ENTER] ENTER COLISEUM', '#ffd27a');
-    else if (this.nearNpc) drawPrompt(ctx, this.nearNpc.x, this.nearNpc.y - 28, '[E / SPACE] TALK', '#fff0b0');
+    if (this.nearGate) drawPrompt(ctx, this.player.x, this.player.y - 38, '[SPACE / ENTER] ENTER COLISEUM', '#ffd27a');
+    else if (this.nearNpc) drawPrompt(ctx, this.nearNpc.x, this.nearNpc.y - 36, '[E / SPACE] TALK', '#fff0b0');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
 }
