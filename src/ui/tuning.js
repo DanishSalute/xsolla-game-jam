@@ -2,8 +2,8 @@
 
 export const UI_TUNING = Object.freeze({
   title: 'DIE ONCE',
-  tagline: 'The zombie rises twice. You die once.',
-  startHint: 'Press Enter or click to enter the arena',
+  tagline: 'You die once.',
+  startHint: 'PRESS ENTER OR CLICK TO START',
   pauseHint: 'Paused — press P or click to resume',
   retryHint: 'Press Enter or click to fight again',
   // M mutes; shown on the title screen.
