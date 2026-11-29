@@ -85,7 +85,7 @@ export class Ui {
         default: break;
       }
     }
-    if (this.villageHub?.active) return this.villageHub.quest ? 'slime' : 'cottage'; // plaza before round 1 / the stall quest (the Slime track holds until the Witch)
+    if (this.villageHub?.active) return 'cottage'; // the village plaza, both on arrival (before round 1) and for the stall quest after the Zombie
     if (this.encounterIn > 0 && ENCOUNTER_TRACK[this.encounterScene]) return ENCOUNTER_TRACK[this.encounterScene]; // the scene's track starts as the boss walks in
     const state = this.game.state;
     if (state === 'title') return 'title';
