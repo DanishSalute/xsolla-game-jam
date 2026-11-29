@@ -5,6 +5,7 @@
 // (finishing the typing first), Esc skips the scene. `?nostory` in the URL turns every scene off.
 // It only draws DOM and calls onDone(); gameplay never knows it ran.
 import { UI_TUNING } from './tuning.js';
+import { BLIP_RATE } from './sfx.js';
 import { SCRIPTS, SPEAKERS } from './story-script.js';
 import { ROOM, TV, PORTRAIT, drawBedroom, makePortraits } from './story-art.js';
 import { drawVillage } from './story-village.js';
@@ -146,7 +147,10 @@ export class Story {
     if (Math.floor(this.shown) === before) return;
     this.render();
     const ch = l.text[Math.floor(this.shown) - 1];
-    if (l.who && ch !== ' ' && (this.lastBlip += 1) % 2 === 0) this.getAudio()?.beep(l.who === 'sys' ? 520 : (l.who === 'nenek' ? 200 : 260) + Math.random() * 60, 0.03, 'square', 0.015);
+    if (l.who && ch !== ' ' && (this.lastBlip += 1) % 2 === 0) {
+      const a = this.getAudio();
+      if (!a?.sfx.play('dialogue', { vol: 0.22, rate: [(BLIP_RATE[l.who] ?? 1) * 0.95, (BLIP_RATE[l.who] ?? 1) * 1.05] })) a?.beep(260 + Math.random() * 60, 0.03, 'square', 0.015);
+    }
   }
 
   /** End the scene: call onDone, then glitch the room away (intro) or fade it (epilogue). */
