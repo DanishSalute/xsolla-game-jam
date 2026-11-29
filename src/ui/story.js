@@ -81,17 +81,19 @@ export class Story {
     return this.enabled() && !this.introSeen;
   }
 
-  /** @param {'intro'|'zombie'|'witch'|'turning'|'epilogue'} name @param {() => void} [onDone] called when the scene ends (finished or skipped) */
-  play(name, onDone) {
+  /** @param {'intro'|'zombie'|'witch'|'turning'|'exit'|'epilogue'} name @param {() => void} [onDone] called when the scene ends (finished or skipped)
+   *  @param {boolean} [fadeIn] fade the scene in from the live game (to black for a 'dark' first line) instead of cutting to it */
+  play(name, onDone, fadeIn = false) {
     if (name === 'intro') this.introSeen = true;
     this.scriptName = name;
     this.script = SCRIPTS[name];
     this.style = name === 'intro' ? 'glitch' : 'fade';
     this.active = true;
     this.onDone = onDone;
-    this.root.classList.remove('out', 'fade', 'hot', 'dark', 'village', 'game');
+    this.root.classList.remove('out', 'fade', 'fadein', 'hot', 'dark', 'village', 'game');
     this.tvText.textContent = '';
     this.root.hidden = false;
+    if (fadeIn) this.root.classList.add('fadein');
     this.line = -1;
     this.advance();
   }
@@ -160,6 +162,7 @@ export class Story {
     const cls = this.style === 'glitch' ? 'out' : 'fade';
     const hide = () => { this.root.hidden = true; this.root.classList.remove('out', 'fade'); this.root.parentElement?.classList.remove('story-game'); };
     if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) { hide(); return; }
+    this.root.classList.remove('fadein'); // its animation would override the fade-out below
     this.root.classList.add(cls);
     this.root.addEventListener('animationend', (e) => { if (e.animationName === 'storyout' || e.animationName === 'storyfade') hide(); }, { once: true });
     setTimeout(hide, UI_TUNING.story.glitchMs + 300); // fallback if animationend never fires

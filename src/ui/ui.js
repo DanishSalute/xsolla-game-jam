@@ -110,9 +110,11 @@ export class Ui {
       this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); // after play(): the story is active, so the audio is not suspended
     }
     if (this.turningIn > 0 && (this.turningIn -= realDt) <= 0 && this.game.state === 'between') {
-      // Act 5: out of the coliseum into the village to help the Old Lady with her stall (hub quest mode), then back to the arena.
-      this.villageHub.startQuest(() => { if (this.game.state === 'paused') this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); });
-      this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); // after startQuest(): the hub is active, so the audio is not suspended
+      // Act 5: fade to black and a short inner monologue, then out of the coliseum into the village to help the
+      // Old Lady with her stall (hub quest mode), then back to the arena.
+      const startQuest = () => this.villageHub.startQuest(() => { if (this.game.state === 'paused') this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); });
+      this.story.play('exit', startQuest, true);
+      this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); // after play(): the story is active, so the audio is not suspended
     }
     this.story.update(realDt);
     this.music.play(this.sceneTrack());
