@@ -40,7 +40,7 @@ export class Ui {
     // After CHAMPION: let the victory screen sit for a moment, then play the "home sweet home" epilogue over it.
     this.epilogueIn = 0;
     this.bus.on(EVENTS.RUN_END, (e) => { this.epilogueIn = e.won && this.story.enabled() ? UI_TUNING.story.epilogueDelay : 0; });
-    this.bus.on(EVENTS.RUN_START, () => { this.epilogueIn = 0; this.turningIn = 0; this.encounterIn = 0; });
+    this.bus.on(EVENTS.RUN_START, () => { this.epilogueIn = 0; this.turningIn = 0; this.encounterIn = 0; this.enrageIn = 0; this.enrageSaid = false; });
     // Act 5: right after the Zombie falls, pause the game for the old woman's scene, then resume the between-rounds timer.
     this.turningIn = 0;
     // Boss encounters: when the Zombie / the Witch enters, pause for a short scene played over the live arena.
@@ -49,6 +49,14 @@ export class Ui {
     this.bus.on(EVENTS.ROUND_INTRO, (e) => {
       this.encounterScene = ENCOUNTER_SCENES[e.mobId] ?? null;
       this.encounterIn = this.encounterScene && this.story.enabled() ? UI_TUNING.story.encounterDelay : 0;
+    });
+    // The Witch enrages (phase 2): she says one random line, once per run, over the paused arena.
+    this.enrageIn = 0;
+    this.enrageSaid = false;
+    this.bus.on(EVENTS.MOB_PHASE, (e) => {
+      if (e.mobId !== 'witch' || e.phase < 2 || this.enrageSaid || !this.story.enabled()) return;
+      this.enrageSaid = true;
+      this.enrageIn = UI_TUNING.story.enrageDelay;
     });
     this.music = new MusicDirector(this.audio);
     this.titlePrimed = false;
@@ -108,6 +116,10 @@ export class Ui {
     if (this.encounterIn > 0 && (this.encounterIn -= realDt) <= 0 && (this.game.state === 'intro' || this.game.state === 'fighting')) {
       const scene = this.encounterScene;
       this.story.play(scene, () => { if (this.game.state === 'paused') this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); });
+      this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); // after play(): the story is active, so the audio is not suspended
+    }
+    if (this.enrageIn > 0 && this.game.state === 'fighting' && (this.enrageIn -= realDt) <= 0) { // waits while a scene has the game paused
+      this.story.play('enrage', () => { if (this.game.state === 'paused') this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); });
       this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); // after play(): the story is active, so the audio is not suspended
     }
     if (this.turningIn > 0 && (this.turningIn -= realDt) <= 0 && this.game.state === 'between') {

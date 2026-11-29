@@ -81,16 +81,17 @@ export class Story {
     return this.enabled() && !this.introSeen;
   }
 
-  /** @param {'intro'|'zombie'|'witch'|'turning'|'exit'|'epilogue'} name @param {() => void} [onDone] called when the scene ends (finished or skipped)
+  /** @param {'intro'|'zombie'|'witch'|'enrage'|'turning'|'exit'|'epilogue'} name @param {() => void} [onDone] called when the scene ends (finished or skipped)
    *  @param {boolean} [fadeIn] fade the scene in from the live game (to black for a 'dark' first line) instead of cutting to it */
   play(name, onDone, fadeIn = false) {
     if (name === 'intro') this.introSeen = true;
     this.scriptName = name;
-    this.script = SCRIPTS[name];
+    const sc = SCRIPTS[name];
+    this.script = typeof sc === 'function' ? sc() : sc; // 'enrage' picks its line at random each time
     this.style = name === 'intro' ? 'glitch' : 'fade';
     this.active = true;
     this.onDone = onDone;
-    this.root.classList.remove('out', 'fade', 'fadein', 'hot', 'dark', 'village', 'game');
+    this.root.classList.remove('out', 'fade', 'fadein', 'hot', 'dark', 'village', 'game', 'enrage');
     this.tvText.textContent = '';
     this.root.hidden = false;
     if (fadeIn) this.root.classList.add('fadein');
@@ -110,6 +111,7 @@ export class Story {
     const sp = l.who ? SPEAKERS[l.who] : null;
     const hasPortrait = Boolean(sp?.portrait);
     this.root.classList.toggle('hot', Boolean(l.hot));
+    this.root.classList.toggle('enrage', Boolean(l.red)); // red box and name for the enraged Witch
     this.root.classList.toggle('dark', l.bg === 'dark');
     this.root.classList.toggle('village', l.bg === 'village');
     this.root.classList.toggle('game', l.bg === 'game');
