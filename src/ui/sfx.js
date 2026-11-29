@@ -114,7 +114,7 @@ export class Sfx {
     if (!walking || player.z > 0 || player.state === 'dead') { this.lastPos = null; return; }
     if (this.lastPos) {
       this.walked += Math.hypot(player.x - this.lastPos.x, player.y - this.lastPos.y);
-      if (this.walked >= 20) { this.walked = 0; this.play(POOLS.step, { vol: 0.32, rate: [0.95, 1.05] }); }
+      if (this.walked >= 20) { this.walked = 0; this.play(POOLS.step, { vol: 0.08, rate: [0.95, 1.05] }); }
     }
     this.lastPos = { x: player.x, y: player.y };
   }
