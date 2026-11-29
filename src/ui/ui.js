@@ -62,7 +62,7 @@ export class Ui {
     if (this.villageHub?.active) return;
     if (this.story.active) { this.story.advance(); return; }
     // Browsers keep audio locked until the first press: let that press only start the title music, the next one starts the game.
-    if (this.game.state === 'title' && !this.titlePrimed && !/[?&]nostory/.test(location.search)) { this.titlePrimed = true; this.music.play('title'); return; }
+    if (this.game.state === 'title' && !this.titlePrimed && !/[?&]nostory/.test(location.search)) { this.titlePrimed = true; this.music.play('title'); } // first press unlocks audio and keeps going: one click plays
     if (this.story.shouldPlayIntro()) {
       this.story.play('intro', () => {
         this.villageHub.start(() => this.bus.emit(EVENTS.UI_START, {}));
