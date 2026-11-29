@@ -30,6 +30,7 @@ export class Sfx {
     this.last = new Map(); // pool key -> last picked name
     this.loops = new Map();
     this.cool = new Map(); // throttle: name -> time before it may play again
+    this.active = new Set(); // playing one-shot sources, so stopAll() can cut them
     this.walked = 0;
     this.lastPos = null;
   }
@@ -76,6 +77,7 @@ export class Sfx {
     g.gain.value = vol;
     src.connect(g).connect(this.audio.master);
     src.start(c.currentTime + delay);
+    this.active.add(src); src.onended = () => this.active.delete(src);
     return true;
   }
 
@@ -95,6 +97,15 @@ export class Sfx {
     l.g.gain.cancelScheduledValues(t); l.g.gain.setValueAtTime(Math.max(0.0001, l.g.gain.value), t);
     l.g.gain.linearRampToValueAtTime(Math.max(0.0001, vol), t + fade);
     if (vol <= 0) { l.src.stop(t + fade + 0.1); this.loops.delete(name); }
+  }
+
+  /** Cut every playing sample and fade out the loops (e.g. the Zombie dies, the inner monologue starts). */
+  stopAll(fade = 0.15) {
+    const c = this.audio.ctx;
+    if (!c) return;
+    for (const s of this.active) { try { s.stop(); } catch { /* already ended */ } }
+    this.active.clear();
+    for (const n of [...this.loops.keys()]) this.loop(n, 0, fade);
   }
 
   /** Footsteps: one step per ~20 px walked on the ground (read-only look at the player). */

@@ -110,7 +110,7 @@ export class AudioPlayer {
     on(EVENTS.MOB_RISE, () => { this.sfx.play('zombie-moan', { vol: 0.9, rate: 0.7 }); this.beep(110, 0.5, 'sawtooth', 0.05, 220); });
     on(EVENTS.MOB_BLINK_START, () => this.beep(900, 0.3, 'sine', 0.05, -600));
     on(EVENTS.HAZARD_SPAWN, () => { this.noise(0.25, 0.08); this.beep(300, 0.2, 'sine', 0.04, -200); });
-    on(EVENTS.MOB_DEAD, () => [523, 659, 784].forEach((f, i) => this.beep(f, i === 2 ? 0.3 : 0.15, 'square', 0.06, 0, i * 0.12)));
+    on(EVENTS.MOB_DEAD, () => { this.sfx.stopAll(); [523, 659, 784].forEach((f, i) => this.beep(f, i === 2 ? 0.3 : 0.15, 'square', 0.06, 0, i * 0.12)); });
     on(EVENTS.ROUND_INTRO, () => { this.noise(0.4, 0.05); this.beep(196, 0.3, 'square', 0.05, 0, 0.05); this.beep(262, 0.4, 'square', 0.05, 0, 0.3); });
     on(EVENTS.RUN_END, (e) => {
       if (e.won && this.sfx.ready('victory')) return; // the sampled sting plays instead (sfx.js)

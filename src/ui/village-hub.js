@@ -3,7 +3,8 @@
 // Player can walk (WASD/Arrows), talk to NPCs (Space/E), and walk into the coliseum to begin Round 1.
 // Esc skips directly to the arena fight.
 import { VILLAGE_DIALOGUE, STALL_DIALOGUE } from './story-script.js';
-import { drawAzfar } from './story-azfar.js';
+import { drawAzfar, AZFAR } from './story-azfar.js';
+import { makePortraits } from './story-art.js';
 import { SPAWN, moveWithSlide, atGate } from './village-walk.js';
 import { buildNpcSheets, initNpc, updateNpc } from './village-npc.js';
 import { drawPlayer, drawNpc, drawPrompt, drawQuestMark, createVillageDom } from './village-render.js';
@@ -47,6 +48,7 @@ export class VillageHub {
     this.nextArrow = dom.nextArrow;
     this.hint = dom.hint;
 
+    this.nenekPortraits = makePortraits().nenek; // the Old Lady portrait from the story scenes
     this.cam = { x: 0, y: 0 };
     this.bgImg = null;
     this.playerSheet = null;
@@ -170,13 +172,20 @@ export class VillageHub {
     const line = this.currentDialogue[this.dialogueIndex];
     const isBoboi = line.who === 'boboi';
     this.nameTag.textContent = isBoboi ? 'AZFAR' : (line.name || 'VILLAGER');
-    this.portraitWrap.hidden = !isBoboi;
-    this.dialogueBox.classList.toggle('no-portrait', !isBoboi);
+    const isOldLady = line.who === 'oldlady';
+    const hasPortrait = isBoboi || isOldLady;
+    this.portraitWrap.hidden = !hasPortrait;
+    this.dialogueBox.classList.toggle('no-portrait', !hasPortrait);
 
     if (isBoboi) {
-      const pctx = this.portraitCanvas.getContext('2d');
-      pctx.clearRect(0, 0, this.portraitCanvas.width, this.portraitCanvas.height);
-      drawAzfar(pctx, line.mood || 'neutral');
+      const cv = this.portraitCanvas;
+      cv.width = AZFAR.w; cv.height = AZFAR.h; // Azfar's size (resizing also clears it)
+      drawAzfar(cv.getContext('2d'), line.mood || 'neutral');
+    } else if (isOldLady) {
+      const img = this.nenekPortraits[line.mood] ?? this.nenekPortraits.kind;
+      const cv = this.portraitCanvas;
+      cv.width = img.width; cv.height = img.height; // resizing also clears it; CSS scales it into the same slot
+      cv.getContext('2d').drawImage(img, 0, 0);
     }
     this.dialogueText.textContent = '';
     const a = this.getAudio?.();

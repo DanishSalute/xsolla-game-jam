@@ -122,7 +122,7 @@ const EXIT = [
 const OL = 'OLD LADY';
 export const STALL_DIALOGUE = Object.freeze({
   ask: Object.freeze([
-    { who: 'oldlady', name: OL, text: 'Oh, young one! Could you help an old woman? The roof of my stall is leaking and all my goods are getting soaked.' },
+    { who: 'oldlady', mood: 'sad', name: OL, text: 'Oh, young one! Could you help an old woman? The roof of my stall is leaking and all my goods are getting soaked.' },
     { who: 'boboi', mood: 'neutral', text: "Sorry, I don't have time. I need to defeat the boss and get out of here." },
     { who: 'oldlady', name: OL, text: 'Everyone is always in a hurry to reach somewhere.' },
     { who: 'oldlady', name: OL, text: 'But sometimes, the people waiting for us are the ones we forget along the way.' },
@@ -134,7 +134,7 @@ export const STALL_DIALOGUE = Object.freeze({
     { who: 'oldlady', name: OL, text: 'The hole is in the awning, dear. A few good knocks with the hammer.' },
   ]),
   thanks: Object.freeze([
-    { who: 'oldlady', name: OL, text: 'Dry at last! Thank you, child.' },
+    { who: 'oldlady', mood: 'smile', name: OL, text: 'Dry at last! Thank you, child.' },
     { who: 'boboi', mood: 'happy', text: "For the first time since I got here, I'm not in a hurry." },
     { who: 'sys', name: 'SIDE QUEST', text: 'SIDE QUEST COMPLETED: A ROOF OVER HER HEAD' },
     { who: 'oldlady', name: OL, text: 'Go on now. The Witch is waiting. And do call your ummi.' },

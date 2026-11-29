@@ -81,6 +81,7 @@ export class Ui {
         case 'zombie': return 'slime';
         case 'witch': return 'witchIntro';
         case 'turning': return 'slime';
+        case 'exit': return 'cottage'; // the Celtic loop under the inner monologue
         case 'epilogue': return 'calm';
         default: break;
       }
@@ -113,6 +114,7 @@ export class Ui {
       // Act 5: fade to black and a short inner monologue, then out of the coliseum into the village to help the
       // Old Lady with her stall (hub quest mode), then back to the arena.
       const startQuest = () => this.villageHub.startQuest(() => { if (this.game.state === 'paused') this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); });
+      this.audio.sfx.stopAll(0.3); // no zombie moan or crowd under the monologue
       this.story.play('exit', startQuest, true);
       this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); // after play(): the story is active, so the audio is not suspended
     }
