@@ -29,7 +29,7 @@ Converted to mono OGG in `assets/audio/sfx/` (45 files, 0.8 MB). Wired in `src/u
 | Player hurt | hurt2-5 | RPG Sound Pack (misc random2-5) | artisticdude | https://opengameart.org/content/rpg-sound-pack |
 | Slime hops, bubbles | slime1-7, slime10, bubble | RPG Sound Pack (slime) | artisticdude | https://opengameart.org/content/rpg-sound-pack |
 | Zombie groans | zombie-moan | Zombie moans | Darsycho | https://opengameart.org/content/zombie-moans |
-| Witch laugh | witch-laugh | Sinister Laugh | WeaponGuy | https://opengameart.org/content/sinister-laugh |
+| Witch laugh | witch-laugh | "Woman Yandere Laugh (Sound Effect)", supplied by the team (file from their Downloads; original author and licence NOT verified, replace with a CC0 sound such as WeaponGuy's Sinister Laugh https://opengameart.org/content/sinister-laugh if unsure) | unknown | n/a |
 | Crowd ambience | crowd-loop | Crowd Shouting/Speaking Ambience | StarNinjas | https://opengameart.org/content/crowd-shoutingspeaking-ambience |
 | Crowd "ooh" | crowd-ooh | OoOoOo | Nocturnal_Vanguard | https://opengameart.org/content/oooooooooooooo |
 | Crowd cheer | crowd-cheer | Female Warrior Cheer (CC0 option) | SkyRae | https://opengameart.org/content/female-warrior-cheer |
