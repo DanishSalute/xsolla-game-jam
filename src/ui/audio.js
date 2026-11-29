@@ -8,6 +8,8 @@ export class AudioPlayer {
   constructor(bus) {
     this.bus = bus;
     this.ctx = null;
+    /** @type {(() => boolean) | null} return true to keep audio running while the game is paused (set by Ui for story scenes) */
+    this.keepOnPause = null;
     this.muted = false;
     this.master = null;
     const unlock = () => this.unlock();
@@ -107,6 +109,6 @@ export class AudioPlayer {
     });
     on(EVENTS.UI_MUTE, ({ muted }) => this.setMuted(muted));
     on(EVENTS.SDK_PAUSE, () => this.setPaused(true));
-    on(EVENTS.GAME_STATE, ({ to }) => this.setPaused(to === 'paused'));
+    on(EVENTS.GAME_STATE, ({ to }) => this.setPaused(to === 'paused' && !this.keepOnPause?.())); // story scenes pause the game but the music keeps playing
   }
 }

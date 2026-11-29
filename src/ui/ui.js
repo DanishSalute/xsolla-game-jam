@@ -12,9 +12,10 @@ import { UI_TUNING } from './tuning.js';
 import { MusicDirector } from './music-director.js';
 
 /** Soundtrack per boss fight, and the encounter scene each boss triggers. */
-const MOB_TRACK = { slime: 'slime', zombie: 'zombie', witch: 'witch' };
+// The Slime track carries through the Zombie scene, the Zombie fight and the cottage; the Witch is the first change.
+const MOB_TRACK = { slime: 'slime', zombie: 'slime', witch: 'witch' };
 const ENCOUNTER_SCENES = { zombie: 'zombie', witch: 'witch' };
-const ENCOUNTER_TRACK = { zombie: 'zombieIntro', witch: 'witchIntro' };
+const ENCOUNTER_TRACK = { witch: 'witchIntro' };
 
 export class Ui {
   /** @param {{ root: HTMLElement, game: import('../game/game.js').Game,
@@ -32,6 +33,7 @@ export class Ui {
     this.hud = new Hud(this.root);
     this.screens = new Screens(this.root, this.bus, () => this.requestStart());
     this.audio = new AudioPlayer(this.bus);
+    this.audio.keepOnPause = () => this.story?.active === true;
     this.story = new Story(this.root, () => this.audio, this.input);
     this.villageHub = new VillageHub(this.root, () => this.audio, this.input);
     await this.villageHub.load();
@@ -76,15 +78,15 @@ export class Ui {
     if (s.active && s.script) {
       switch (s.scriptName) {
         case 'intro': return s.script[s.line]?.bg === 'dark' ? 'void' : 'calm';
-        case 'zombie': return 'zombieIntro';
+        case 'zombie': return 'slime';
         case 'witch': return 'witchIntro';
-        case 'turning': return 'cottage';
+        case 'turning': return 'slime';
         case 'epilogue': return 'calm';
         default: break;
       }
     }
     if (this.villageHub?.active) return 'cottage'; // the village plaza between the bedroom and round 1
-    if (this.encounterIn > 0 && this.encounterScene) return ENCOUNTER_TRACK[this.encounterScene]; // the scene's track starts as the boss walks in
+    if (this.encounterIn > 0 && ENCOUNTER_TRACK[this.encounterScene]) return ENCOUNTER_TRACK[this.encounterScene]; // the scene's track starts as the boss walks in
     const state = this.game.state;
     if (state === 'title') return 'title';
     if (state === 'victory') return 'calm';
@@ -103,12 +105,13 @@ export class Ui {
     if (this.game.state === 'title' && this.input.consume('confirm')) this.requestStart();
     if (this.epilogueIn > 0 && (this.epilogueIn -= realDt) <= 0 && this.game.state === 'victory') this.story.play('epilogue');
     if (this.encounterIn > 0 && (this.encounterIn -= realDt) <= 0 && (this.game.state === 'intro' || this.game.state === 'fighting')) {
-      this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {});
-      this.story.play(this.encounterScene, () => { if (this.game.state === 'paused') this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); });
+      const scene = this.encounterScene;
+      this.story.play(scene, () => { if (this.game.state === 'paused') this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); });
+      this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); // after play(): the story is active, so the audio is not suspended
     }
     if (this.turningIn > 0 && (this.turningIn -= realDt) <= 0 && this.game.state === 'between') {
-      this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {});
       this.story.play('turning', () => { if (this.game.state === 'paused') this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); });
+      this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {});
     }
     this.story.update(realDt);
     this.music.play(this.sceneTrack());
