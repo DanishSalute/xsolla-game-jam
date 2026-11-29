@@ -33,7 +33,7 @@ export class Ui {
     this.hud = new Hud(this.root);
     this.screens = new Screens(this.root, this.bus, () => this.requestStart());
     this.audio = new AudioPlayer(this.bus);
-    this.audio.keepOnPause = () => this.story?.active === true;
+    this.audio.keepOnPause = () => this.story?.active === true || this.villageHub?.active === true;
     this.story = new Story(this.root, () => this.audio, this.input);
     this.villageHub = new VillageHub(this.root, () => this.audio, this.input);
     await this.villageHub.load();
@@ -85,7 +85,7 @@ export class Ui {
         default: break;
       }
     }
-    if (this.villageHub?.active) return 'cottage'; // the village plaza between the bedroom and round 1
+    if (this.villageHub?.active) return 'cottage'; // the village plaza, both on arrival (before round 1) and for the stall quest after the Zombie
     if (this.encounterIn > 0 && ENCOUNTER_TRACK[this.encounterScene]) return ENCOUNTER_TRACK[this.encounterScene]; // the scene's track starts as the boss walks in
     const state = this.game.state;
     if (state === 'title') return 'title';
@@ -110,8 +110,9 @@ export class Ui {
       this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); // after play(): the story is active, so the audio is not suspended
     }
     if (this.turningIn > 0 && (this.turningIn -= realDt) <= 0 && this.game.state === 'between') {
-      this.story.play('turning', () => { if (this.game.state === 'paused') this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); });
-      this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {});
+      // Act 5: out of the coliseum into the village to help the Old Lady with her stall (hub quest mode), then back to the arena.
+      this.villageHub.startQuest(() => { if (this.game.state === 'paused') this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); });
+      this.bus.emit(EVENTS.UI_PAUSE_TOGGLE, {}); // after startQuest(): the hub is active, so the audio is not suspended
     }
     this.story.update(realDt);
     this.music.play(this.sceneTrack());

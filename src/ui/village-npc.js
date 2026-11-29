@@ -71,6 +71,22 @@ function drawSamad(g, f) {
   px(g, 16, 7 + bob, 12, 1, '#4a4a55');
 }
 
+function drawOldLady(g, f) {
+  const c = { skin: '#e0b07a', boots: '#4a2c1a', pants: '#6a5a70', top: '#7a4a8a', topDark: '#5a3366', sleeve: '#7a4a8a', belt: '#d8c58a' };
+  // walking stick behind
+  px(g, 34, 16, 2, 26, '#7a4a28');
+  px(g, 33, 14, 4, 3, '#a8742f');
+  const bob = drawBase(g, f, c);
+  px(g, 31, 31 + bob, 4, 3, c.skin); // hand on stick
+  // grey hair, bun and shawl edge
+  px(g, 14, 12 + bob, 3, 9, '#d8d4cc');
+  px(g, 17, 8 + bob, 11, 3, '#d8d4cc');
+  ell(g, 22, 6 + bob, 4, 3, '#e8e4dc');
+  px(g, 15, 25 + bob, 14, 2, '#a878b8');
+  px(g, 25, 16 + bob, 3, 1, '#b8b4ac'); // brows
+  px(g, 29, 16 + bob, 3, 1, '#b8b4ac');
+}
+
 function drawGuard(g, f) {
   const c = { skin: '#e0b07a', boots: '#3a2418', pants: '#4a4a55', top: '#c23b3b', topDark: '#8e2a2a', sleeve: '#6a7080', belt: '#e0b13b' };
   // spear behind
@@ -91,7 +107,7 @@ function drawGuard(g, f) {
   px(g, 29, 17 + bob, 1, 2, '#2a1a1e');
 }
 
-function addOutline(g, w, h) {
+export function addOutline(g, w, h) {
   const img = g.getImageData(0, 0, w, h);
   const d = img.data;
   const solid = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 0;
@@ -118,7 +134,7 @@ export function buildNpcSheets() {
     addOutline(g, cv.width, cv.height);
     return cv;
   };
-  return { samad: make(drawSamad), guard: make(drawGuard) };
+  return { samad: make(drawSamad), guard: make(drawGuard), oldlady: make(drawOldLady) };
 }
 
 // Wander AI: idle for a while, then walk to a random nearby spot; stop and face the player when close.

@@ -107,4 +107,31 @@ export const VILLAGE_DIALOGUE = Object.freeze({
   ]),
 });
 
+// After the Zombie falls Azfar walks out of the coliseum into the village (village-hub.js, quest mode).
+// The Old Lady (the "!" over her head) asks for help; he hammers her leaking stall awning; then back to the arena.
+const OL = 'OLD LADY';
+export const STALL_DIALOGUE = Object.freeze({
+  ask: Object.freeze([
+    { who: 'oldlady', name: OL, text: 'Oh, young one! Could you help an old woman? The roof of my stall is leaking and all my goods are getting soaked.' },
+    { who: 'boboi', mood: 'neutral', text: "Sorry, I don't have time. I need to defeat the boss and get out of here." },
+    { who: 'oldlady', name: OL, text: 'Everyone is always in a hurry to reach somewhere.' },
+    { who: 'oldlady', name: OL, text: 'But sometimes, the people waiting for us are the ones we forget along the way.' },
+    { who: 'boboi', mood: 'worried', text: '...Ummi.' },
+    { who: 'boboi', mood: 'neutral', text: "Where's your hammer, ma'am? I'll fix it." },
+    { who: 'oldlady', name: OL, text: 'Bless you, child. The hole is in the awning. Give it a few good knocks.' },
+  ]),
+  remind: Object.freeze([
+    { who: 'oldlady', name: OL, text: 'The hole is in the awning, dear. A few good knocks with the hammer.' },
+  ]),
+  thanks: Object.freeze([
+    { who: 'oldlady', name: OL, text: 'Dry at last! Thank you, child.' },
+    { who: 'boboi', mood: 'happy', text: "For the first time since I got here, I'm not in a hurry." },
+    { who: 'sys', name: 'SIDE QUEST', text: 'SIDE QUEST COMPLETED: A ROOF OVER HER HEAD' },
+    { who: 'oldlady', name: OL, text: 'Go on now. The Witch is waiting. And do call your ummi.' },
+  ]),
+  after: Object.freeze([
+    { who: 'oldlady', name: OL, text: 'Go on now, dear. The coliseum is waiting.' },
+  ]),
+});
+
 export const SCRIPTS = Object.freeze({ intro: Object.freeze(INTRO), zombie: Object.freeze(ZOMBIE), witch: Object.freeze(WITCH), turning: Object.freeze(TURNING), epilogue: Object.freeze(EPILOGUE) });
