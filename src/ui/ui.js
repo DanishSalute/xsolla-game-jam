@@ -12,9 +12,10 @@ import { UI_TUNING } from './tuning.js';
 import { MusicDirector } from './music-director.js';
 
 /** Soundtrack per boss fight, and the encounter scene each boss triggers. */
-const MOB_TRACK = { slime: 'slime', zombie: 'zombie', witch: 'witch' };
+// The Slime track carries through the Zombie scene, the Zombie fight and the cottage; the Witch is the first change.
+const MOB_TRACK = { slime: 'slime', zombie: 'slime', witch: 'witch' };
 const ENCOUNTER_SCENES = { zombie: 'zombie', witch: 'witch' };
-const ENCOUNTER_TRACK = { zombie: 'zombieIntro', witch: 'witchIntro' };
+const ENCOUNTER_TRACK = { witch: 'witchIntro' };
 
 export class Ui {
   /** @param {{ root: HTMLElement, game: import('../game/game.js').Game,
@@ -77,15 +78,15 @@ export class Ui {
     if (s.active && s.script) {
       switch (s.scriptName) {
         case 'intro': return s.script[s.line]?.bg === 'dark' ? 'void' : 'calm';
-        case 'zombie': return 'zombieIntro';
+        case 'zombie': return 'slime';
         case 'witch': return 'witchIntro';
-        case 'turning': return 'cottage';
+        case 'turning': return 'slime';
         case 'epilogue': return 'calm';
         default: break;
       }
     }
     if (this.villageHub?.active) return 'cottage'; // the village plaza between the bedroom and round 1
-    if (this.encounterIn > 0 && this.encounterScene) return ENCOUNTER_TRACK[this.encounterScene]; // the scene's track starts as the boss walks in
+    if (this.encounterIn > 0 && ENCOUNTER_TRACK[this.encounterScene]) return ENCOUNTER_TRACK[this.encounterScene]; // the scene's track starts as the boss walks in
     const state = this.game.state;
     if (state === 'title') return 'title';
     if (state === 'victory') return 'calm';
