@@ -33,18 +33,16 @@ function inPoly(x, y) {
   return inside;
 }
 
-/** @param {number[][]} [extra] extra [xMin, yMin, xMax, yMax] blocks, e.g. the quest stall */
-export function walkable(x, y, extra) {
+export function walkable(x, y) {
   if (!inPoly(x, y)) return false;
-  const hit = (r) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
-  return !BLOCK.some(hit) && !(extra && extra.some(hit));
+  return !BLOCK.some((r) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]);
 }
 
 /** Move (x, y) by (dx, dy), sliding along obstacles. */
-export function moveWithSlide(x, y, dx, dy, extra) {
+export function moveWithSlide(x, y, dx, dy) {
   let nx = x, ny = y;
-  if (walkable(x + dx, y, extra)) nx = x + dx;
-  if (walkable(nx, y + dy, extra)) ny = y + dy;
+  if (walkable(x + dx, y)) nx = x + dx;
+  if (walkable(nx, y + dy)) ny = y + dy;
   return { x: nx, y: ny };
 }
 

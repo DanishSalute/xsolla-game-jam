@@ -7,14 +7,12 @@ import { drawAzfar } from './story-azfar.js';
 import { SPAWN, moveWithSlide, atGate } from './village-walk.js';
 import { buildNpcSheets, initNpc, updateNpc } from './village-npc.js';
 import { drawPlayer, drawNpc, drawPrompt, drawQuestMark, createVillageDom } from './village-render.js';
-import { buildStallSprites, drawDrips, STALL_W, STALL_H, STALL_HITS } from './village-stall.js';
+import { STALL, STALL_HITS, drawStallDamage } from './village-stall.js';
 
 const W = 480, H = 270;
 const ZOOM = 2;            // camera zoom: view shows (W/ZOOM)x(H/ZOOM) world px around the player
 const CAM_LERP = 0.12;
-// Quest mode (after the Zombie): the Old Lady's leaking stall. x = centre, y = bottom edge, in 480x270 space.
-const STALL = { x: 335, y: 170 };
-const STALL_BLOCK = [STALL.x - 17, STALL.y - 22, STALL.x + 17, STALL.y];
+// Quest mode (after the Zombie): the red/cream stall painted in the plaza art leaks (see village-stall.js).
 const QUEST_SPAWN = { x: 240, y: 112 };
 const HINT_INTRO = 'WASD / ARROWS: Move · SPACE / E: Talk · ESC: Skip to Arena';
 const HINT_QUEST = 'WASD / ARROWS: Move · SPACE / E: Interact · ESC: Skip';
@@ -60,8 +58,7 @@ export class VillageHub {
     ];
 
     this.baseNpcs = this.npcs;
-    this.oldLady = { id: 'oldlady', name: 'OLD LADY', x: 304, y: 186, radius: 24, dialogue: null };
-    this.stallSprites = buildStallSprites();
+    this.oldLady = { id: 'oldlady', name: 'OLD LADY', x: 284, y: 198, radius: 24, dialogue: null };
     this.quest = null; // { stage: 'ask'|'repair'|'done'|'return', hits, shake, thanksIn, lockedMsg } while the stall quest runs
     this.t = 0;
     this.onDialogueEnd = null;
@@ -69,7 +66,7 @@ export class VillageHub {
     this.npcSheets = buildNpcSheets();
     initNpc(this.npcs[0], { wanderX: 45, wanderY: 18, speed: 15 });
     initNpc(this.npcs[1], { wanderX: 30, wanderY: 6, speed: 12 });
-    initNpc(this.oldLady, { wanderX: 8, wanderY: 3, speed: 10 });
+    initNpc(this.oldLady, { wanderX: 6, wanderY: 3, speed: 10 });
 
     this.currentDialogue = null;
     this.dialogueIndex = 0;
@@ -228,7 +225,7 @@ export class VillageHub {
     if (isMoving) {
       const len = Math.hypot(mx, my) || 1;
       const step = this.player.speed * realDt;
-      const p = moveWithSlide(this.player.x, this.player.y, (mx / len) * step, (my / len) * step, q ? [STALL_BLOCK] : null);
+      const p = moveWithSlide(this.player.x, this.player.y, (mx / len) * step, (my / len) * step);
       this.player.x = p.x;
       this.player.y = p.y;
       if (mx !== 0) this.player.facing = mx > 0 ? 1 : -1;
@@ -251,7 +248,7 @@ export class VillageHub {
       return;
     }
 
-    const nearStall = Boolean(q && q.stage === 'repair' && Math.hypot(this.player.x - STALL.x, this.player.y - (STALL.y + 6)) <= 24);
+    const nearStall = Boolean(q && q.stage === 'repair' && Math.hypot(this.player.x - STALL.x, this.player.y - STALL.y) <= STALL.nearR);
     if (nearStall && interactPressed) { this.hammer(); this.render(); return; }
 
     let nearNpc = null;
@@ -320,23 +317,17 @@ export class VillageHub {
     else { ctx.fillStyle = '#4e8a2e'; ctx.fillRect(0, 0, W, H); }
 
     const q = this.quest;
+    if (q) drawStallDamage(ctx, q.hits, this.t, q.shake > 0 ? Math.round(Math.sin(this.t * 90) * 1.5) : 0);
     const actors = [...this.npcs.map((n) => ({ y: n.y, draw: () => drawNpc(ctx, n, this.npcSheets[n.id]) })),
       { y: this.player.y, draw: () => drawPlayer(ctx, this.player, this.playerSheet) }];
-    if (q) {
-      actors.push({ y: STALL.y, draw: () => {
-        const ox = STALL.x - STALL_W / 2 + (q.shake > 0 ? Math.round(Math.sin(this.t * 90) * 1.5) : 0), oy = STALL.y - STALL_H;
-        ctx.drawImage(this.stallSprites[Math.min(q.hits, STALL_HITS)], ox, oy);
-        drawDrips(ctx, ox, oy, this.t, q.hits);
-      } });
-    }
     actors.sort((a, b) => a.y - b.y);
     for (const a of actors) a.draw();
     if (q?.stage === 'ask') drawQuestMark(ctx, Math.round(this.oldLady.x), Math.round(this.oldLady.y - 34), this.t);
-    if (q?.stage === 'repair') drawQuestMark(ctx, STALL.x, STALL.y - STALL_H - 6, this.t);
+    if (q?.stage === 'repair') drawQuestMark(ctx, STALL.x, STALL.markY, this.t);
 
     if (this.nearGate && this.gateLocked) { if (q.lockedMsg > 0) drawPrompt(ctx, this.player.x, this.player.y - 38, 'HELP THE OLD LADY FIRST', '#ffb0a0'); }
     else if (this.nearGate) drawPrompt(ctx, this.player.x, this.player.y - 38, '[SPACE / ENTER] ENTER COLISEUM', '#ffd27a');
-    else if (this.nearStall) drawPrompt(ctx, STALL.x, this.player.y + 14, `[E / SPACE] HAMMER THE ROOF (${q.hits}/${STALL_HITS})`, '#ffe08a');
+    else if (this.nearStall) drawPrompt(ctx, this.player.x, this.player.y - 38, `[E / SPACE] HAMMER THE ROOF (${q.hits}/${STALL_HITS})`, '#ffe08a');
     else if (this.nearNpc) drawPrompt(ctx, this.nearNpc.x, this.nearNpc.y - (q?.stage === 'ask' && this.nearNpc.id === 'oldlady' ? 50 : 36),'[E / SPACE] TALK', '#fff0b0');
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
