@@ -35,7 +35,7 @@ Lanes: **A** Gameplay (Danish, also lead) · **B** Juice/VFX (Fanturu) · **C** 
 ## Lane C — Art, Audio, UI & Story (Lane C / Danish)
 | # | Task | Owner | Priority | Status | Done when |
 |---|------|-------|----------|--------|-----------|
-| C15 | **Story update & Village arrival scene:** Background scene sprite of pixel Village where Azfar is dropped into the game world; update `src/ui/story-script.js` to script the arrival transition | | P0 | todo | New village backdrop art in game; Azfar intro shows the drop into the game world before combat starts |
+| C15 | **Story update & Village arrival scene:** Background scene sprite of pixel Village where Azfar is dropped into the game world; update `src/ui/story-script.js` to script the arrival transition | Danish | P0 | done | New village backdrop art in game; Azfar intro shows the drop into the game world before combat starts |
 | C16 | **HUD layout overhaul:** Move Boss HP bar to bottom of screen; add clean control guide UI (Space: Dodge, J: Strike, K: Skill); declutter screen center | Danish | P0 | done | Boss HP anchored at bottom center; controls legible on HUD; screen center clear for combat |
 | C17 | **Audio engine overhaul:** Add battle music loop, ambient cheering crowd sound, and randomized SFX (footsteps, dash whoosh, strike variations, impacts) with random pitch/sample modulation | | P0 | todo | Music + crowd ambiance playing; every action has randomized audio variations so sounds never repeat monotonously |
 | C1 | **GamePix SDK & packaging:** `src/sdk/gamepix.js` pause/resume/focus handling + `scripts/make-zip.mjs` zip verification | | P1 | todo | Game pauses on unfocus, resumes cleanly; zip structure verified |

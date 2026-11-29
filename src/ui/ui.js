@@ -7,6 +7,7 @@ import { Hud } from './hud.js';
 import { Screens } from './screens.js';
 import { AudioPlayer } from './audio.js';
 import { Story } from './story.js';
+import { VillageHub } from './village-hub.js';
 import { UI_TUNING } from './tuning.js';
 
 export class Ui {
@@ -26,6 +27,8 @@ export class Ui {
     this.screens = new Screens(this.root, this.bus, () => this.requestStart());
     this.audio = new AudioPlayer(this.bus);
     this.story = new Story(this.root, () => this.audio, this.input);
+    this.villageHub = new VillageHub(this.root, () => this.audio, this.input);
+    await this.villageHub.load();
     // After CHAMPION: let the victory screen sit for a moment, then play the "home sweet home" epilogue over it.
     this.epilogueIn = 0;
     this.bus.on(EVENTS.RUN_END, (e) => { this.epilogueIn = e.won && this.story.enabled() ? UI_TUNING.story.epilogueDelay : 0; });
@@ -37,16 +40,26 @@ export class Ui {
     this.screens.show(this.game.state);
   }
 
-  /** Title "start": the first time, play the bedroom story and start the run when it ends. */
+  /** Title "start": the first time, play bedroom story -> village arrival hub -> start run when coliseum entered. */
   requestStart() {
+    if (this.villageHub?.active) return;
     if (this.story.active) { this.story.advance(); return; }
-    if (this.story.shouldPlayIntro()) { this.story.play('intro', () => this.bus.emit(EVENTS.UI_START, {})); return; }
+    if (this.story.shouldPlayIntro()) {
+      this.story.play('intro', () => {
+        this.villageHub.start(() => this.bus.emit(EVENTS.UI_START, {}));
+      });
+      return;
+    }
     this.bus.emit(EVENTS.UI_START, {});
   }
 
   /** @param {number} realDt */
   update(realDt) {
     this.fitToCanvas();
+    if (this.villageHub?.active) {
+      this.villageHub.update(realDt);
+      return;
+    }
     if (this.game.state === 'title' && this.input.consume('confirm')) this.requestStart();
     if (this.epilogueIn > 0 && (this.epilogueIn -= realDt) <= 0 && this.game.state === 'victory') this.story.play('epilogue');
     if (this.turningIn > 0 && (this.turningIn -= realDt) <= 0 && this.game.state === 'between') {
