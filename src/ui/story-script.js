@@ -21,7 +21,7 @@ export const SPEAKERS = Object.freeze({
   mom: { name: 'UMMI' },                      // Azfar's mom, heard from downstairs, never seen. She calls him Boboi; he calls her Ummi
   sys: { name: 'SYSTEM', system: true },      // the game's error messages
   zombie: { name: 'ZOMBIE' },                 // grunts from the pit (no portrait)
-  witch: { name: 'WITCH', portrait: true },   // the finale boss, anime-style portrait (story-witch.js; moods neutral, happy, angry)
+  witch: { name: 'WITCH', portrait: true },   // the finale boss, pixel portraits (story-witch.js; moods neutral, happy, angry + enraged r-neutral, r-happy, r-angry)
   voice: { name: '???' },                     // the NPC who explains the rules of the world
 });
 
@@ -62,6 +62,7 @@ const WITCH = [
   { who: 'boboi', mood: 'neutral', bg: G, text: 'To go home. My ummi is waiting for me.' },
   { who: 'witch', mood: 'neutral', bg: G, text: 'Home? There is only the game now. Stay, and I shall give you a thousand potions.' },
   { who: 'boboi', mood: 'neutral', bg: G, text: "No, thanks. I've kept her waiting long enough." },
+  { who: 'witch', mood: 'r-angry', bg: G, text: 'Then stay... forever.' },
   { who: null, bg: G, text: "The Witch's smile thins. Magic crackles round her hands." },
   { who: 'boboi', mood: 'shocked', bg: G, text: '...Okay. Dodge first, talk later.' },
 ];

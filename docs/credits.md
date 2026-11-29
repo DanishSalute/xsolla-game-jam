@@ -39,4 +39,4 @@ Converted to mono OGG in `assets/audio/sfx/` (45 files, 0.8 MB). Wired in `src/u
 | Dialogue blip | dialogue | Interface Sounds (click_001) | Kenney | https://opengameart.org/content/interface-sounds |
 | Witch charge-up | witch-charge (.mp3) | "Fire Magic 5" (yodguard), supplied by the team (file from their Downloads; original author and licence NOT verified, replace with a CC0 sound if unsure) | unknown | n/a |
 
-- Witch portrait (assets/ui/witch.png): pixel-art picture supplied by the team as reference art (AI-generated), cut out and downscaled; not a third-party asset.
+- Witch portraits (assets/ui/witch-*.png): pixel-art sheet supplied by the team (AI-generated), cut out, flower removed and downscaled; not a third-party asset.
