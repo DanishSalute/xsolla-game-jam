@@ -107,6 +107,16 @@ export const VILLAGE_DIALOGUE = Object.freeze({
   ]),
 });
 
+// Zombie falls -> screen fades to black -> Azfar's inner voice, then he finds himself outside the coliseum (the stall quest below).
+const D = 'dark';
+const EXIT = [
+  { who: null, bg: D, text: 'The roar of the crowd cuts off. Everything goes quiet, and dark.' },
+  { who: 'boboi', mood: 'shocked', bg: D, text: "...Where did the arena go? I didn't even walk out. One second I was in the pit, now I'm standing in the street." },
+  { who: 'boboi', mood: 'worried', bg: D, text: "And now what? Nobody told me what to do after the Zombie. Just 'defeat the bosses', and that's it." },
+  { who: null, bg: D, text: 'Across the plaza, an old woman is wrestling with a leaking stall, trying to save her goods from the drip.' },
+  { who: 'boboi', mood: 'neutral', bg: D, text: "She looks like she's struggling. Maybe she knows what I'm supposed to do next. I'll go ask her." },
+];
+
 // After the Zombie falls Azfar walks out of the coliseum into the village (village-hub.js, quest mode).
 // The Old Lady (the "!" over her head) asks for help; he hammers her leaking stall awning; then back to the arena.
 const OL = 'OLD LADY';
@@ -134,4 +144,4 @@ export const STALL_DIALOGUE = Object.freeze({
   ]),
 });
 
-export const SCRIPTS = Object.freeze({ intro: Object.freeze(INTRO), zombie: Object.freeze(ZOMBIE), witch: Object.freeze(WITCH), turning: Object.freeze(TURNING), epilogue: Object.freeze(EPILOGUE) });
+export const SCRIPTS = Object.freeze({ intro: Object.freeze(INTRO), zombie: Object.freeze(ZOMBIE), witch: Object.freeze(WITCH), turning: Object.freeze(TURNING), exit: Object.freeze(EXIT), epilogue: Object.freeze(EPILOGUE) });
