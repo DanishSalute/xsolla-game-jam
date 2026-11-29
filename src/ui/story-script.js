@@ -1,6 +1,7 @@
 // Story scripts (lane C). Full outline: docs/story.md. Two scenes are built:
 //   intro     (title -> round 1)  acts 1-3: break at home, the forgotten map, waking up inside the game
 //   zombie    (when the Zombie enters)  the arena, the crowd and the zombie that rises twice (plays over the live game)
+//   witch     (when the Witch enters)   the finale encounter, played over the live arena
 //   turning   (between rounds 2 and 3) act 5: the old woman, the roof and the firewood
 //   epilogue  (after CHAMPION)    act 6: home sweet home
 //
@@ -18,6 +19,7 @@ export const SPEAKERS = Object.freeze({
   mom: { name: 'UMMI' },                      // Azfar's mom, heard from downstairs, never seen. She calls him Boboi; he calls her Ummi
   sys: { name: 'SYSTEM', system: true },      // the game's error messages
   zombie: { name: 'ZOMBIE' },                 // grunts from the pit (no portrait)
+  witch: { name: 'WITCH' },                   // the finale boss (no portrait)
   voice: { name: '???' },                     // the NPC who explains the rules of the world
 });
 
@@ -51,6 +53,17 @@ const ZOMBIE = [
   { who: 'boboi', mood: 'neutral', bg: G, text: "Then I'll just have to put it down twice." },
 ];
 
+const WITCH = [
+  { who: null, bg: G, text: 'The arena falls silent. A candle flame bends toward a figure floating above the sand.' },
+  { who: 'boboi', mood: 'worried', bg: G, text: 'Please be the last boss. Please be the last boss.' },
+  { who: 'witch', bg: G, text: 'Little traveller... you walked all this way, and for what?' },
+  { who: 'boboi', mood: 'neutral', bg: G, text: 'To go home. My ummi is waiting for me.' },
+  { who: 'witch', bg: G, text: 'Home? There is only the game now. Stay, and I shall give you a thousand potions.' },
+  { who: 'boboi', mood: 'neutral', bg: G, text: "No, thanks. I've kept her waiting long enough." },
+  { who: null, bg: G, text: "The Witch's smile thins. Magic crackles round her hands." },
+  { who: 'boboi', mood: 'shocked', bg: G, text: '...Okay. Dodge first, talk later.' },
+];
+
 const V = 'village';
 const TURNING = [
   { who: null, bg: V, text: "Between the Zombie's pit and the Witch's tower, Azfar finds a small cottage with a hole in its roof." },
@@ -78,4 +91,4 @@ const EPILOGUE = [
   { who: null, text: "Don't get so caught up in your own world that you forget the people waiting for you in the real one." },
 ];
 
-export const SCRIPTS = Object.freeze({ intro: Object.freeze(INTRO), zombie: Object.freeze(ZOMBIE), turning: Object.freeze(TURNING), epilogue: Object.freeze(EPILOGUE) });
+export const SCRIPTS = Object.freeze({ intro: Object.freeze(INTRO), zombie: Object.freeze(ZOMBIE), witch: Object.freeze(WITCH), turning: Object.freeze(TURNING), epilogue: Object.freeze(EPILOGUE) });

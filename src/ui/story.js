@@ -25,6 +25,7 @@ export class Story {
     this.introSeen = false;
     this.active = false;
     this.script = null;
+    this.scriptName = null;
     this.style = 'glitch';
     this.line = -1;
     this.shown = 0;
@@ -82,6 +83,7 @@ export class Story {
   /** @param {'intro'|'epilogue'} name @param {() => void} [onDone] called when the scene ends (finished or skipped) */
   play(name, onDone) {
     if (name === 'intro') this.introSeen = true;
+    this.scriptName = name;
     this.script = SCRIPTS[name];
     this.style = name === 'intro' ? 'glitch' : 'fade';
     this.active = true;
